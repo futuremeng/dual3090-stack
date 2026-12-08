@@ -138,13 +138,22 @@
 <section id="roster" aria-label="services"></section>
 <section id="feed" class="wrap" aria-label="queue and recent jobs"></section>
 <div id="offline" class="wrap">Can't reach the collector — retrying every few seconds.</div>
-<footer>stackctl serve · one truth per page: is the gate open?</footer>
+<footer>stackctl serve · one truth per page: is the gate open? · <span id="ledger-since"></span></footer>
 <script>
 "use strict";
 const el = (id) => document.getElementById(id);
 const GiB = (m) => (m / 1024).toFixed(1);
 const gib = (b) => (b / 1024 ** 3).toFixed(1);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const dur = (sec) => {
+  sec = Math.max(0, Math.round(sec));
+  if (sec < 90) return sec + "s";
+  const m = Math.floor(sec / 60);
+  if (m < 90) return m + "m";
+  const h = Math.floor(m / 60);
+  if (h < 48) return h + "h" + (m % 60 ? " " + (m % 60) + "m" : "");
+  return Math.floor(h / 24) + "d " + (h % 24) + "h";
+};
 
 /* ---------- tally: translate gate state into what it means for you ---------- */
 function renderTally(data) {
@@ -180,23 +189,47 @@ function renderWiring(data) {
   const probeLive = !!(primary && primary.busy);
   const hookLive = gs === "busy";
 
-  const node = (s, x, w) => {
-    const y = 88, h = 64;
+  // block area ∝ declared VRAM footprint (sqrt on each side); bar inside = live usage
+  const REF_GIB = 44;
+  const geo = (s, cx) => {
+    const k = s.vram_gib ? Math.min(1.35, Math.max(0.65, Math.sqrt(s.vram_gib / REF_GIB))) : 1;
+    const w = Math.round(316 * k);
+    const h = Math.max(46, Math.round(64 * k)) + (s.vram_gib ? 16 : 0);
+    const x = Math.round(Math.min(1176 - w, Math.max(16, cx - w / 2)));
+    return { x, y: Math.round(120 - h / 2), w, h };
+  };
+  const node = (s, g) => {
     const lamp = s.busy ? "var(--phos)" : s.active ? "var(--safe)" : "var(--steel)";
     const status = s.busy ? "busy now" : s.active ? "running" : "on call";
+    const up = s.uptime_seconds ? " · up " + dur(s.uptime_seconds) : "";
     const sub = [s.gpus && s.gpus.length ? "gpu " + s.gpus.join("+") : null, s.pinned ? "cpu " + s.pinned : s.cpu_tier, s.policy].filter(Boolean).join(" · ");
-    return `<g role="img" aria-label="${esc(s.name)}, ${status}">
-      <title>${esc(s.name)} — ${status}${s.relations && s.relations.note ? "\n" + esc(s.relations.note) : ""}</title>
-      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="var(--surface)" stroke="var(--hair2)"/>
-      <circle cx="${x + 20}" cy="${y + 24}" r="5" fill="${lamp}"/>
-      <text x="${x + 34}" y="${y + 29}" font-size="15" font-weight="700">${esc(s.name)}</text>
-      <text x="${x + w - 14}" y="${y + 28}" text-anchor="end" font-size="11" fill="var(--steel)">${status}</text>
-      <text x="${x + 20}" y="${y + 50}" font-size="11.5" fill="var(--steel)">${esc(sub)}</text>
+    const showSub = g.h >= 72;
+    let seg = "";
+    if (s.vram_gib) {
+      const cur = s.vram_mib != null ? s.vram_mib / 1024 : 0;
+      const frac = Math.min(1, cur / s.vram_gib);
+      const col = frac > 0.92 ? "var(--phos)" : "var(--ivory)";
+      const mx = g.x + 14, mw = g.w - 28, my = g.y + g.h - 13;
+      seg = `<rect x="${mx}" y="${my}" width="${mw}" height="5" rx="2.5" fill="var(--surface2)"/>
+        <rect x="${mx}" y="${my}" width="${(mw * frac).toFixed(1)}" height="5" rx="2.5" fill="${col}" opacity=".8"/>`;
+    }
+    const vramLine = s.vram_gib ? `\nVRAM in use: ${s.vram_mib != null ? (s.vram_mib / 1024).toFixed(1) : "?"} of ${s.vram_gib} GiB declared footprint` : "";
+    return `<g role="img" aria-label="${esc(s.name)}, ${status}${up}">
+      <title>${esc(s.name)} — ${status}${up}${vramLine}${s.relations && s.relations.note ? "\n" + esc(s.relations.note) : ""}</title>
+      <rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="10" fill="var(--surface)" stroke="var(--hair2)"/>
+      <circle cx="${g.x + 20}" cy="${g.y + 24}" r="5" fill="${lamp}"/>
+      <text x="${g.x + 34}" y="${g.y + 29}" font-size="15" font-weight="700">${esc(s.name)}</text>
+      <text x="${g.x + g.w - 14}" y="${g.y + 28}" text-anchor="end" font-size="11" fill="var(--steel)">${status}${up}</text>
+      ${showSub ? `<text x="${g.x + 20}" y="${g.y + 50}" font-size="11.5" fill="var(--steel)">${esc(sub)}</text>` : ""}
+      ${seg}
     </g>`;
   };
 
   const wire = (d, live, label, lx, ly) => `<path d="${d}" fill="none" stroke="${live ? "var(--phos)" : "var(--hair2)"}" stroke-width="1.5"${live ? ' class="wflow" stroke-dasharray="8 5"' : ""}" marker-end="url(#w${live ? "b" : "a"})"/>
     <text class="lbl" x="${lx}" y="${ly}" text-anchor="middle">${label}</text>`;
+
+  const pg = primary ? geo(primary, 182) : null;
+  const cg = coex[0] ? geo(coex[0], 1014) : null;
 
   let body = `<defs>
     <marker id="wa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="rgba(234,227,214,.4)"/></marker>
@@ -204,20 +237,20 @@ function renderWiring(data) {
   </defs>`;
 
   // CPU bus taps
-  if (primary) {
+  if (pg) {
     body += `<line x1="24" y1="44" x2="340" y2="44" stroke="var(--hair2)"/>
-      <line x1="182" y1="44" x2="182" y2="86" stroke="var(--hair2)"/>
+      <line x1="182" y1="44" x2="182" y2="${pg.y - 4}" stroke="var(--hair2)"/>
       <text class="lbl" x="24" y="32">P 0–15 · latency tier — never yields</text>`;
   }
-  if (coex[0]) {
+  if (cg) {
     body += `<line x1="852" y1="44" x2="1176" y2="44" stroke="var(--hair2)"/>
-      <line x1="1014" y1="44" x2="1014" y2="86" stroke="var(--hair2)"/>
+      <line x1="1014" y1="44" x2="1014" y2="${cg.y - 4}" stroke="var(--hair2)"/>
       <text class="lbl" x="1176" y="32" text-anchor="end">E 16–31 · batch tier — yields on call</text>`;
   }
 
-  if (primary) {
-    body += node(primary, 24, 316);
-    body += wire("M 340 120 H 552", probeLive, "busy signal", 446, 108);
+  if (pg) {
+    body += node(primary, pg);
+    body += wire(`M ${pg.x + pg.w + 6} 120 H 552`, probeLive, "busy signal", (pg.x + pg.w + 552) / 2, 108);
   }
   body += `<g role="img" aria-label="gate ${gs}">
     <title>gate: ${gs}</title>
@@ -225,12 +258,16 @@ function renderWiring(data) {
     <text x="600" y="117" text-anchor="middle" font-size="13" font-weight="700" fill="${gateColor}">GATE</text>
     <text x="600" y="133" text-anchor="middle" font-size="10.5" fill="${gateColor}">${esc(gs.toUpperCase())}</text>
   </g>`;
-  if (coex[0]) {
-    body += node(coex[0], 852, 324);
-    body += wire("M 648 120 H 844", hookLive, "stand-down hook", 746, 108);
+  if (cg) {
+    body += node(coex[0], cg);
+    body += wire(`M 648 120 H ${cg.x - 6}`, hookLive, "stand-down hook", 746, 108);
     // coexistence arc: the primary and the tenant share one box
-    body += `<path d="M 182 156 C 420 206, 780 206, 1014 156" fill="none" stroke="rgba(234,227,214,.25)" stroke-dasharray="3 5"/>
-      <text class="lbl" x="600" y="204" text-anchor="middle">coexist on one box — VRAM yields the moment a call starts</text>`;
+    body += `<path d="M 182 ${pg.y + pg.h + 6} C 420 210, 780 210, 1014 ${cg.y + cg.h + 6}" fill="none" stroke="rgba(234,227,214,.25)" stroke-dasharray="3 5"/>
+      <text class="lbl" x="600" y="206" text-anchor="middle">coexist on one box — VRAM yields the moment a call starts</text>`;
+  }
+
+  if (svcs.some(s => s.vram_gib)) {
+    body += `<text class="lbl" x="1176" y="239" text-anchor="end">block area ∝ VRAM footprint · bar = VRAM in use now</text>`;
   }
 
   if (oncall.length) {
@@ -305,6 +342,7 @@ function renderRoster(data) {
     const onDemandManual = s.policy === "on-demand" && !s.installed;
     const lamp = busy ? "busylamp" : onDemandManual || !s.active ? "off" : "on";
     const stateWord = busy ? "busy now" : onDemandManual ? "on call, not running" : !s.active ? (s.installed ? "stopped" : "not installed") : "running";
+    const up = s.uptime_seconds ? " · up " + dur(s.uptime_seconds) : "";
     const role = [s.cpu_tier === "latency" ? "guards the call" : s.policy === "on-demand" ? "on call" : "coexists", s.pinned ? "cpu " + s.pinned : null, s.policy].filter(Boolean).join(" · ");
     const tags = [];
     if (s.probe) tags.push(`<span class="tag hot">watches the gate</span>`);
@@ -316,7 +354,7 @@ function renderRoster(data) {
     rows.push(`<div class="svc${onDemandManual ? " dim" : ""}">
       <span class="lamp ${lamp}"></span>
       <span class="who">${esc(s.name)}<small>${esc(role)}</small></span>
-      <span class="state${s.active || busy ? " live" : ""}">${stateWord}</span>
+      <span class="state${s.active || busy ? " live" : ""}">${stateWord}${up}</span>
       <span class="tags">${tags.join("")}</span>
       ${s.relations && (s.relations.note || s.relations.coexists_with) ? `<span class="note">${s.relations.coexists_with ? esc(s.name) + " stands down for " + esc(s.relations.coexists_with) + " — " : ""}${esc(s.relations.note || "")}</span>` : ""}
     </div>`);
@@ -365,6 +403,7 @@ async function tick() {
     renderMachine(data);
     renderRoster(data);
     renderFeed(data);
+    el("ledger-since").textContent = data.uptime_since ? "uptime ledger since " + new Date(data.uptime_since * 1000).toLocaleDateString() : "";
   } catch (e) {
     if (++failures === 3) el("offline").style.display = "block";
   }

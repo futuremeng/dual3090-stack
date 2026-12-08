@@ -159,6 +159,7 @@ class Service:
     policy: str
     cpu: str | None = None              # latency | batch | None (unpinned)
     gpus: list[int] | None = None       # which GPUs this service runs on, e.g. [0, 1]
+    vram_gib: float | None = None       # declared working VRAM footprint (sum over its gpus), GiB
     start_cmd: str | None = None        # how to launch it (installer makes a unit from it)
     stop_cmd: str | None = None         # how to stop it (default: stop the unit)
     unit: str | None = None             # pre-existing systemd unit to manage instead
@@ -423,6 +424,7 @@ class StackConfig:
                 policy=str(raw_service.get("policy", "on-demand")),
                 cpu=raw_service.get("cpu"),
                 gpus=_parse_gpus(raw_service.get("gpus"), where),
+                vram_gib=float(raw_service["vram_gib"]) if raw_service.get("vram_gib") is not None else None,
                 start_cmd=raw_service.get("start_cmd"),
                 stop_cmd=raw_service.get("stop_cmd"),
                 unit=raw_service.get("unit"),
@@ -453,6 +455,8 @@ class StackConfig:
                         raise ConfigError(f"{where}: {s.name!r} blocks unknown service {b!r}")
             if s.gpus is not None and any(g < 0 for g in s.gpus):
                 raise ConfigError(f"{where}: {s.name!r} declares a negative gpu id")
+            if s.vram_gib is not None and s.vram_gib <= 0:
+                raise ConfigError(f"{where}: {s.name!r} declares a non-positive vram_gib")
         if cfg.serve.enabled and not cfg.served:
             raise ConfigError("[serve]: enabled but no service declares [service.serve]")
         return cfg

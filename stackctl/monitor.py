@@ -29,14 +29,70 @@ log = logging.getLogger(__name__)
 HTML_PATH = Path(__file__).with_name("monitor.html")
 
 
+class UptimeLedger:
+    """Accumulated active seconds per service, persisted so restarts don't lose history.
+
+    A service counts while its unit is active; the ledger ticks every collect
+    and saves after each change. Both the serve daemon and a standalone
+    monitor can own one — run only one of them at a time to avoid double
+    counting.
+    """
+
+    def __init__(self, path: str | Path) -> None:
+        self.path = Path(path)
+        self._data: dict = {"first": None, "services": {}}
+        try:
+            self._data = json.loads(self.path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, ValueError):
+            pass
+
+    def tick(self, states: dict[str, bool], now: float) -> None:
+        services = self._data.setdefault("services", {})
+        if self._data.get("first") is None:
+            self._data["first"] = now
+        changed = False
+        for name, active in states.items():
+            rec = services.setdefault(name, {"seconds": 0.0, "since": None})
+            if active and rec["since"] is None:
+                rec["since"] = now
+                changed = True
+            elif not active and rec["since"] is not None:
+                rec["seconds"] += max(0.0, now - rec["since"])
+                rec["since"] = None
+                changed = True
+        if changed:
+            self.save()
+
+    def total(self, name: str, now: float) -> float:
+        rec = self._data.get("services", {}).get(name)
+        if not rec:
+            return 0.0
+        return rec.get("seconds", 0.0) + (now - rec["since"] if rec.get("since") else 0.0)
+
+    @property
+    def first(self) -> float | None:
+        return self._data.get("first")
+
+    def save(self) -> None:
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(self._data), encoding="utf-8")
+            tmp.replace(self.path)
+        except OSError:
+            log.debug("uptime ledger not writable at %s", self.path)
+
+
 class Collector:
-    def __init__(self, cfg: StackConfig, *, user: bool = True, probe=run_probe, run=None, fetch=None, meminfo_path: str = "/proc/meminfo") -> None:
+    def __init__(self, cfg: StackConfig, *, user: bool = True, probe=run_probe, run=None, fetch=None, meminfo_path: str = "/proc/meminfo", ledger_path=None, clock=time.time) -> None:
         self.cfg = cfg
         self.user = user
         self._probe = probe
         self._run = run
         self._fetch = fetch or self._http_get_text
         self.meminfo_path = meminfo_path
+        self._clock = clock
+        self._ledger = UptimeLedger(ledger_path if ledger_path is not None else self._default_ledger_path())
 
     @staticmethod
     def _http_get_text(url: str, timeout: float = 5.0) -> str:
@@ -44,6 +100,11 @@ class Collector:
 
         with urlopen(Request(url, method="GET"), timeout=timeout) as response:  # noqa: S310
             return response.read(1 << 16).decode("utf-8", "replace")
+
+    def _default_ledger_path(self) -> Path:
+        state = str(self.cfg.gate.state_file)
+        stem = state.rsplit(".", 1)[0] if state else "/tmp/stackctl-state"
+        return Path(stem + "-uptime.json")
 
     # -- sources -----------------------------------------------------------
 
@@ -58,13 +119,18 @@ class Collector:
 
     def unit_state(self, unit: str) -> dict:
         try:
-            out = self._systemctl("show", unit, "-p", "LoadState", "-p", "ActiveState", "--value")
+            out = self._systemctl("show", unit, "-p", "LoadState", "-p", "ActiveState", "-p", "MainPID", "--value")
         except Exception:  # noqa: BLE001 — a dead systemctl must not kill the page
-            return {"installed": False, "active": False}
+            return {"installed": False, "active": False, "main_pid": 0}
         lines = out.strip().splitlines()
         load = lines[0] if lines else "not-found"
         active = lines[1] if len(lines) > 1 else "inactive"
-        return {"installed": load == "loaded", "active": active == "active"}
+        pid = 0
+        try:
+            pid = int(lines[2]) if len(lines) > 2 else 0
+        except ValueError:
+            pass
+        return {"installed": load == "loaded", "active": active == "active", "main_pid": pid}
 
     def gpu(self) -> list[dict]:
         argv = [
@@ -127,6 +193,50 @@ class Collector:
             return len(data)
         return None
 
+    # -- vram attribution ---------------------------------------------------
+
+    def vram_map(self, main_pids: dict[str, int]) -> dict[str, int]:
+        """Live MiB per service: nvidia-smi compute apps attributed through the process tree."""
+        main_pids = {n: p for n, p in main_pids.items() if p > 0}
+        if not main_pids:
+            return {}
+        try:
+            if self._run:
+                smi = self._run(["nvidia-smi", "--query-compute-apps=pid,used_memory", "--format=csv,noheader,nounits"])
+                ps = self._run(["ps", "-eo", "pid,ppid"])
+            else:
+                smi = subprocess.run(["nvidia-smi", "--query-compute-apps=pid,used_memory", "--format=csv,noheader,nounits"], capture_output=True, text=True, check=False).stdout  # noqa: S603
+                ps = subprocess.run(["ps", "-eo", "pid,ppid"], capture_output=True, text=True, check=False).stdout  # noqa: S603
+        except Exception:  # noqa: BLE001 — no attribution beats a broken page
+            return {}
+        apps: dict[int, int] = {}
+        for line in smi.strip().splitlines():
+            parts = [p.strip() for p in line.split(",")]
+            if len(parts) >= 2:
+                try:
+                    apps[int(parts[0])] = apps.get(int(parts[0]), 0) + int(parts[1])
+                except ValueError:
+                    continue
+        children: dict[int, list[int]] = {}
+        for line in ps.strip().splitlines()[1:]:
+            parts = line.split()
+            if len(parts) >= 2:
+                try:
+                    children.setdefault(int(parts[1]), []).append(int(parts[0]))
+                except ValueError:
+                    continue
+        out: dict[str, int] = {}
+        for name, root in main_pids.items():
+            stack, seen, total = [root], {root}, 0
+            while stack:
+                cur = stack.pop()
+                total += apps.get(cur, 0)
+                stack.extend(c for c in children.get(cur, []) if c not in seen)
+                seen.update(children.get(cur, []))
+            if total > 0:
+                out[name] = total
+        return out
+
     # -- snapshot ------------------------------------------------------------
 
     def collect(self) -> dict:
@@ -159,6 +269,22 @@ class Collector:
             if s.serve is not None:
                 entry["served"] = {"when": s.serve.when, "max_parallel": s.serve.max_parallel}
             services.append(entry)
+        main_pids = {}
+        for entry in services:
+            pid = entry.pop("main_pid", 0)
+            if pid:
+                main_pids[entry["name"]] = pid
+        vram = self.vram_map(main_pids)
+        now = self._clock()
+        states = {entry["name"]: bool(entry.get("active")) for entry in services}
+        self._ledger.tick(states, now)
+        snapshot["uptime_since"] = self._ledger.first
+        for s, entry in zip(self.cfg.services, services):
+            if s.vram_gib is not None:
+                entry["vram_gib"] = s.vram_gib
+            if entry["name"] in vram:
+                entry["vram_mib"] = vram[entry["name"]]
+            entry["uptime_seconds"] = int(self._ledger.total(entry["name"], now))
         snapshot["services"] = services
         snapshot["gpu"] = self.gpu()
         snapshot["memory"] = self.memory()

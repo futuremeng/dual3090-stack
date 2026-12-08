@@ -32,9 +32,10 @@ class Installer:
         self.prefix = Path(prefix)
         # relative interpreter paths (like .venv/bin/python3) must become absolute:
         # systemd ExecStart refuses them
-        self.python = (shutil.which(python) and shutil.which(python)) or (
-            python and str(Path(python).resolve())
-        ) or shutil.which("python3") or "/usr/bin/python3"
+        if python:
+            self.python = shutil.which(python) or str(Path(python).resolve())
+        else:
+            self.python = shutil.which("python3") or "/usr/bin/python3"
         if user:
             # no root needed: units live in ~/.config/systemd/user (autologin or linger)
             self.unit_dir = Path.home() / ".config" / "systemd" / "user"

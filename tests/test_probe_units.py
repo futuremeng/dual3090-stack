@@ -89,6 +89,7 @@ class TestUnits(unittest.TestCase):
         haru = next(s for s in self.cfg.services if s.name == "haru")
         text = U.render_service(self.cfg, haru)
         self.assertIn("Slice=stack-latency.slice", text)
+        self.assertIn("CPUAffinity=0-15", text)  # works without cpuset delegation
         self.assertIn("WantedBy=multi-user.target", text)
         self.assertIn("ExecStart=/bin/sh -c '", text)
         # systemd 254+: space-separated, never comma

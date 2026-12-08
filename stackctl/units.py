@@ -78,6 +78,11 @@ def render_service(cfg: StackConfig, service) -> str | None:
     ]
     if slice_name:
         lines.append(f"Slice={slice_name}")
+        # systemd 255 ignores CPUAffinity on [Slice] in user sessions without
+        # cpuset delegation; per-service it is applied with sched_setaffinity
+        cpus = cfg.cpu.tier_cpus(service.cpu)
+        if cpus:
+            lines.append(f"CPUAffinity={cpus}")
     lines += [
         f"ExecStart=/bin/sh -c '{_escape_exec(service.start_cmd)}'",
         "Restart=on-failure",

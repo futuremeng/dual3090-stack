@@ -61,11 +61,11 @@ class TestCollector(unittest.TestCase):
         def fake_run(argv):
             joined = " ".join(argv)
             if "systemctl" in joined and "stack-haru" in joined:
-                return "loaded\nactive\n111\n"
+                return "LoadState=loaded\nActiveState=active\nMainPID=111\n"
             if "systemctl" in joined and "stack-batch" in joined:
-                return "loaded\ninactive\n0\n"
+                return "LoadState=loaded\nActiveState=inactive\nMainPID=0\n"
             if "systemctl" in joined and "strata-server" in joined:
-                return "not-found\ninactive\n0\n"
+                return "LoadState=not-found\nActiveState=inactive\nMainPID=0\n"
             if "compute-apps" in joined:
                 return "111, 42000\n112, 800\n"   # haru main + a child process
             if "ps" in joined:

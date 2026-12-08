@@ -119,18 +119,20 @@ class Collector:
 
     def unit_state(self, unit: str) -> dict:
         try:
-            out = self._systemctl("show", unit, "-p", "LoadState", "-p", "ActiveState", "-p", "MainPID", "--value")
+            out = self._systemctl("show", unit, "-p", "LoadState", "-p", "ActiveState", "-p", "MainPID")
         except Exception:  # noqa: BLE001 — a dead systemctl must not kill the page
             return {"installed": False, "active": False, "main_pid": 0}
-        lines = out.strip().splitlines()
-        load = lines[0] if lines else "not-found"
-        active = lines[1] if len(lines) > 1 else "inactive"
+        # Key=Value form: systemctl show orders --value output internally, not by flag order
+        kv: dict[str, str] = {}
+        for line in out.splitlines():
+            key, _, val = line.partition("=")
+            kv[key.strip()] = val.strip()
         pid = 0
         try:
-            pid = int(lines[2]) if len(lines) > 2 else 0
+            pid = int(kv.get("MainPID") or 0)
         except ValueError:
             pass
-        return {"installed": load == "loaded", "active": active == "active", "main_pid": pid}
+        return {"installed": kv.get("LoadState") == "loaded", "active": kv.get("ActiveState") == "active", "main_pid": pid}
 
     def gpu(self) -> list[dict]:
         argv = [

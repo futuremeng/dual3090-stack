@@ -45,6 +45,10 @@
   .chip { font: 11px var(--mono); color: var(--dim); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; }
   .chip.busy { color: var(--amber); border-color: var(--amber); }
   .chip.probe { color: var(--accent); border-color: var(--accent); }
+  .chip.queue { color: var(--green); border-color: var(--green); }
+  .chip.gate { color: var(--fg); border-color: var(--fg); }
+  .relations { margin-top: 8px; font-size: 12px; color: var(--dim); border-top: 1px dashed var(--line); padding-top: 6px; }
+  .relations b { color: var(--fg); font-weight: 600; }
   .empty { color: var(--slate); font-size: 12px; text-align: center; padding: 18px 0; }
   #offline { display: none; text-align: center; color: var(--red); padding: 30px; font-family: var(--mono); }
 </style>
@@ -130,11 +134,27 @@ function cards(data) {
       if (s.busy) chips.push(`<span class="chip busy">BUSY now</span>`);
       if (s.hooks) chips.push(`<span class="chip">on_busy/on_idle hooks</span>`);
       for (const w of s.windows || []) chips.push(`<span class="chip">${w}</span>`);
+      if (s.metrics && s.metrics.queue !== null && s.metrics.queue !== undefined) {
+        chips.push(`<span class="chip queue">${s.metrics.label}: ${s.metrics.queue}</span>`);
+      }
+      if (s.served) chips.push(`<span class="chip gate">served · ${s.served.when}${s.served.max_parallel > 1 ? " ×" + s.served.max_parallel : ""}</span>`);
+      const gw = (data.gateway && data.gateway.services || {})[s.name];
+      if (gw && (gw.queued || gw.running)) {
+        chips.push(`<span class="chip gate">gateway: ${gw.queued} queued · ${gw.running} running · ~${gw.avg_job_seconds}s</span>`);
+      }
+      let rel = "";
+      if (s.relations && (s.relations.coexists_with || s.relations.note)) {
+        rel = `<div class="relations">`;
+        if (s.relations.coexists_with) rel += `coexists with <b>${s.relations.coexists_with}</b>`;
+        if (s.relations.note) rel += (s.relations.coexists_with ? " — " : "") + s.relations.note;
+        rel += `</div>`;
+      }
       return `<div class="card">
         <div class="row"><span class="dot ${dot}"></span><span class="name">${s.name}</span>
           <span style="margin-left:auto;color:var(--dim);font:11px var(--mono)">${state}</span></div>
         <div class="unit">${s.unit}</div>
         ${chips.length ? `<div class="chips">${chips.join("")}</div>` : ""}
+        ${rel}
       </div>`;
     }).join("") : `<div class="empty">none</div>`;
     return `<section class="col"><h2>${title}<span>${list.length}</span></h2>${body}</section>`;

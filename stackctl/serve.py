@@ -1,0 +1,219 @@
+"""The unified endpoint: one daemon, one port.
+
+* ``POST /v1/jobs``          — submit ``{"service": ..., "payload": {...}}``,
+  get ``202 {"job_id", "position", "eta_seconds"}`` back immediately
+* ``GET  /v1/jobs``          — per-service queue depths and recent jobs
+* ``GET  /v1/jobs/<id>``     — state, position, ETA, result or error
+* ``DELETE /v1/jobs/<id>``   — cancel a queued job
+* ``/`` and ``/api/status``  — the monitor page and snapshot (same as
+  ``stackctl monitor``, plus live gateway numbers)
+
+A background thread runs ``Gateway.tick`` every ``[serve] tick_seconds``; for
+services declared ``when = "idle"`` it reads the gate's state file and holds
+dispatch until the gate is idle.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+
+from .config import StackConfig
+from .gateway import Gateway, NotServed, UnknownService
+from .monitor import Collector, HTML_PATH
+
+log = logging.getLogger(__name__)
+
+
+class ServeServer:
+    def __init__(
+        self,
+        cfg: StackConfig,
+        *,
+        host: str | None = None,
+        port: int | None = None,
+        user: bool | None = None,
+        gateway: Gateway | None = None,
+        collector: Collector | None = None,
+        tick_seconds: float | None = None,
+    ) -> None:
+        self.cfg = cfg
+        self.host = host or cfg.serve.host
+        self.port = port if port is not None else cfg.serve.port
+        self.tick_seconds = tick_seconds or cfg.serve.tick_seconds
+        if user is None:
+            user = (Path.home() / ".config" / "systemd" / "user" / "stack-gate.service").exists()
+        self.gateway = gateway or Gateway(cfg)
+        self.collector = collector or Collector(cfg, user=user)
+        self._lock = threading.Lock()
+        self._snapshot: dict = {"loading": True}
+        self._stop = threading.Event()
+        self._server: ThreadingHTTPServer | None = None
+
+    # -- gate ---------------------------------------------------------------
+
+    def _gate_state(self) -> str:
+        try:
+            return json.loads(Path(self.cfg.gate.state_file).read_text(encoding="utf-8")).get("gate", "unknown")
+        except (OSError, json.JSONDecodeError):
+            return "unknown"
+
+    def _tick(self) -> None:
+        while not self._stop.wait(self.tick_seconds):
+            try:
+                self.gateway.tick(self._gate_state())
+            except Exception:  # noqa: BLE001 — the loop must survive anything
+                log.exception("tick failed")
+
+    # -- serving -----------------------------------------------------------
+
+    def _handler(self):
+        server = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args):  # noqa: ANN002
+                pass
+
+            def _send(self, status: int, body: bytes, content_type: str = "application/json") -> None:
+                self.send_response(status)
+                self.send_header("Content-Type", content_type)
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(body)
+
+            def _json(self, status: int, obj) -> None:
+                self._send(status, json.dumps(obj).encode())
+
+            def _read_body(self) -> dict:
+                length = int(self.headers.get("Content-Length") or 0)
+                if not length:
+                    return {}
+                return json.loads(self.rfile.read(length).decode("utf-8"))
+
+            def do_GET(self):  # noqa: N802
+                path = urlparse(self.path).path
+                try:
+                    if path in ("/", "/index.html"):
+                        self._send(200, HTML_PATH.read_bytes(), "text/html; charset=utf-8")
+                    elif path == "/api/ready":
+                        self._json(200, {"ok": True})
+                    elif path == "/api/status":
+                        with server._lock:
+                            snapshot = dict(server._snapshot)
+                        snapshot["gateway"] = server.gateway.summary()
+                        self._json(200, snapshot)
+                    elif path == "/v1/jobs":
+                        self._json(200, server.gateway.summary())
+                    elif path.startswith("/v1/jobs/"):
+                        job = server.gateway.job(path.rsplit("/", 1)[1])
+                        if job is None:
+                            self._json(404, {"error": "no such job"})
+                            return
+                        self._json(200, server.job_view(job))
+                    else:
+                        self._send(404, b"not found", "text/plain")
+                except Exception as exc:  # noqa: BLE001
+                    self._json(500, {"error": str(exc)})
+
+            def do_POST(self):  # noqa: N802
+                path = urlparse(self.path).path
+                if path != "/v1/jobs":
+                    self._send(404, b"not found", "text/plain")
+                    return
+                try:
+                    body = self._read_body()
+                    name = body.get("service")
+                    if not name:
+                        self._json(400, {"error": "need 'service'"})
+                        return
+                    payload = body.get("payload", {})
+                    job = server.gateway.submit(name, payload)
+                except UnknownService:
+                    self._json(404, {"error": f"unknown service {name!r}", "served": [s.name for s in server.cfg.served]})
+                    return
+                except NotServed:
+                    self._json(400, {"error": f"{name!r} is not served (no [service.serve])"})
+                    return
+                except json.JSONDecodeError:
+                    self._json(400, {"error": "body must be JSON"})
+                    return
+                self._json(202, server.job_view(job, brief=True))
+
+            def do_DELETE(self):  # noqa: N802
+                path = urlparse(self.path).path
+                if not path.startswith("/v1/jobs/"):
+                    self._send(404, b"not found", "text/plain")
+                    return
+                job_id = path.rsplit("/", 1)[1]
+                if server.gateway.cancel(job_id):
+                    self._json(200, {"cancelled": job_id})
+                else:
+                    self._json(404, {"error": "no such queued job"})
+
+        return Handler
+
+    # -- lifecycle ----------------------------------------------------------
+
+    def job_view(self, job, brief: bool = False) -> dict:
+        view = {
+            "job_id": job.id,
+            "service": job.service,
+            "state": job.state,
+            "position": self.gateway.position(job),
+            "eta_seconds": round(self.gateway.eta_seconds(job), 1),
+            "created": job.created,
+            "started": job.started,
+            "finished": job.finished,
+        }
+        if job.state in ("done", "failed") or not brief:
+            view["result"] = job.result
+            view["error"] = job.error
+        return view
+
+    def refresh(self) -> None:
+        try:
+            snap = self.collector.collect()
+            snap["loading"] = False
+        except Exception:  # noqa: BLE001
+            log.exception("collect failed; keeping last snapshot")
+            return
+        with self._lock:
+            self._snapshot = snap
+
+    def start(self) -> None:
+        def loops() -> None:
+            self.refresh()
+            while not self._stop.wait(5):
+                self.refresh()
+
+        threading.Thread(target=loops, daemon=True).start()
+        threading.Thread(target=self._tick, daemon=True).start()
+        self._server = ThreadingHTTPServer((self.host, self.port), self._handler())
+        threading.Thread(target=self._server.serve_forever, daemon=True).start()
+
+    def serve_forever(self) -> None:
+        self.start()
+        log.info("serve on http://%s:%d — page + /v1/jobs", self.host, self._bound_port)
+        try:
+            while not self._stop.wait(0.5):
+                pass
+        except KeyboardInterrupt:
+            pass
+        finally:
+            self.stop()
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self._server:
+            self._server.shutdown()
+            self._server.server_close()
+            self._server = None
+
+    @property
+    def _bound_port(self) -> int:
+        return self._server.server_address[1] if self._server else self.port

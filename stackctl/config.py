@@ -67,6 +67,71 @@ class Probe:
 
 
 @dataclass
+class MetricsSpec:
+    """Read-only live number for the monitor card (e.g. a service's own queue)."""
+
+    url: str
+    queue_path: str = ""            # dotted JSON path; a list yields its length, an int its value
+    label: str = "queued"
+
+    def validate(self, where: str) -> None:
+        if not self.url.startswith(("http://", "https://")):
+            raise ConfigError(f"{where}: metrics url must be http(s)")
+        if not self.queue_path:
+            raise ConfigError(f"{where}: metrics needs 'queue_path'")
+
+
+@dataclass
+class RelationsSpec:
+    """Static, human-written facts shown on the card: who this can coexist with."""
+
+    coexists_with: str | None = None
+    note: str | None = None
+
+
+@dataclass
+class ServeSpec:
+    """Expose this service through the /v1/jobs gateway."""
+
+    when: str = "any"               # any | idle (dispatch only while the gate is idle)
+    avg_job_seconds: float = 60.0   # default ETA guess, refined by measurement
+    max_parallel: int = 1
+
+    def validate(self, where: str) -> None:
+        if self.when not in ("any", "idle"):
+            raise ConfigError(f"{where}: serve.when {self.when!r}, expected 'any' or 'idle'")
+        if self.avg_job_seconds <= 0:
+            raise ConfigError(f"{where}: serve.avg_job_seconds must be > 0")
+        if self.max_parallel < 1:
+            raise ConfigError(f"{where}: serve.max_parallel must be >= 1")
+
+
+@dataclass
+class DispatchSpec:
+    """How the gateway hands one job to the service and detects completion."""
+
+    kind: str = "http"              # http | command
+    url: str | None = None          # http: POST target; payload becomes the request body
+    id_field: str | None = None     # http: response field identifying the job
+    done_url: str | None = None     # http: polled with {id} substituted
+    done_match: str | None = None   # substring meaning "done" in the done_url body
+    fail_match: str | None = None   # substring meaning "failed"
+    cmd: str | None = None          # command: run with the payload JSON on stdin; done = exit 0
+
+    def validate(self, where: str) -> None:
+        if self.kind == "http":
+            if not self.url or not self.id_field or not self.done_url:
+                raise ConfigError(
+                    f"{where}: http dispatch needs 'url', 'id_field' and 'done_url'"
+                )
+        elif self.kind == "command":
+            if not self.cmd:
+                raise ConfigError(f"{where}: command dispatch needs 'cmd'")
+        else:
+            raise ConfigError(f"{where}: dispatch kind {self.kind!r}, expected http or command")
+
+
+@dataclass
 class Service:
     """One model service the stack schedules. Never more than a declaration."""
 
@@ -80,6 +145,10 @@ class Service:
     on_busy: str | None = None          # hook run when the gate turns busy (shared services)
     on_idle: str | None = None          # hook run when the gate turns idle
     windows: list[str] = field(default_factory=list)  # nightly: "HH:MM-HH:MM" ranges
+    metrics: MetricsSpec | None = None
+    relations: RelationsSpec | None = None
+    serve: ServeSpec | None = None
+    dispatch: DispatchSpec | None = None
 
     @property
     def managed_by_gate(self) -> bool:
@@ -117,6 +186,16 @@ class Service:
                 f"{where}: 'shared' service needs 'on_busy' and/or 'on_idle' "
                 f"(it keeps running; hooks free or reclaim its resources)"
             )
+        if self.metrics is not None:
+            self.metrics.validate(where)
+        if self.serve is not None:
+            self.serve.validate(where)
+            if self.dispatch is None:
+                raise ConfigError(f"{where}: 'serve' needs a 'dispatch' section")
+        if self.dispatch is not None and self.serve is None:
+            raise ConfigError(f"{where}: 'dispatch' without 'serve' does nothing — add [service.serve]")
+        if self.dispatch is not None:
+            self.dispatch.validate(where)
 
 
 @dataclass
@@ -176,12 +255,29 @@ class MonitorConfig:
 
 
 @dataclass
+class ServeDaemonConfig:
+    """The unified endpoint: gateway (/v1/jobs) + monitor page on one port."""
+
+    enabled: bool = False
+    host: str = "127.0.0.1"
+    port: int = 8080
+    tick_seconds: float = 2.0
+
+    def validate(self) -> None:
+        if not 0 <= self.port <= 65535:
+            raise ConfigError("[serve]: port must be 0-65535")
+        if self.tick_seconds <= 0:
+            raise ConfigError("[serve]: tick_seconds must be > 0")
+
+
+@dataclass
 class StackConfig:
     name: str = "stack"
     cpu: CpuLayout = field(default_factory=CpuLayout)
     gate: GateConfig = field(default_factory=GateConfig)
     tune: TuneConfig = field(default_factory=TuneConfig)
     monitor: MonitorConfig = field(default_factory=MonitorConfig)
+    serve: ServeDaemonConfig = field(default_factory=ServeDaemonConfig)
     services: list[Service] = field(default_factory=list)
 
     # -- derived views ----------------------------------------------------
@@ -193,6 +289,11 @@ class StackConfig:
     def gate_inputs(self) -> list[Service]:
         """Services whose busy probe feeds the gate."""
         return [s for s in self.services if s.busy_probe is not None and s.policy in ("always", "shared")]
+
+    @property
+    def served(self) -> list[Service]:
+        """Services exposed through the /v1/jobs gateway."""
+        return [s for s in self.services if s.serve is not None]
 
     def unit_name(self, service: Service) -> str:
         return service.unit or f"stack-{service.name}"
@@ -239,6 +340,15 @@ class StackConfig:
         )
         cfg.monitor.validate()
 
+        serve = raw.get("serve", {})
+        cfg.serve = ServeDaemonConfig(
+            enabled=bool(serve.get("enabled", False)),
+            host=str(serve.get("host", "127.0.0.1")),
+            port=int(serve.get("port", 8080)),
+            tick_seconds=float(serve.get("tick_seconds", 2.0)),
+        )
+        cfg.serve.validate()
+
         seen: set[str] = set()
         for i, raw_service in enumerate(raw.get("service", raw.get("services", []))):
             where = f"service[{i}] ({raw_service.get('name', '?')})"
@@ -255,6 +365,33 @@ class StackConfig:
                     busy_when=str(probe_raw.get("busy_when", "exit0")),
                     timeout_seconds=float(probe_raw.get("timeout_seconds", 5.0)),
                 )
+            metrics_raw = raw_service.get("metrics")
+            metrics = MetricsSpec(
+                url=str(metrics_raw.get("url", "")),
+                queue_path=str(metrics_raw.get("queue_path", "")),
+                label=str(metrics_raw.get("label", "queued")),
+            ) if metrics_raw is not None else None
+            relations_raw = raw_service.get("relations")
+            relations = RelationsSpec(
+                coexists_with=relations_raw.get("coexists_with"),
+                note=relations_raw.get("note"),
+            ) if relations_raw is not None else None
+            serve_raw = raw_service.get("serve")
+            serve_spec = ServeSpec(
+                when=str(serve_raw.get("when", "any")),
+                avg_job_seconds=float(serve_raw.get("avg_job_seconds", 60.0)),
+                max_parallel=int(serve_raw.get("max_parallel", 1)),
+            ) if serve_raw is not None else None
+            dispatch_raw = raw_service.get("dispatch")
+            dispatch = DispatchSpec(
+                kind=str(dispatch_raw.get("kind", "http")),
+                url=dispatch_raw.get("url"),
+                id_field=dispatch_raw.get("id_field"),
+                done_url=dispatch_raw.get("done_url"),
+                done_match=dispatch_raw.get("done_match"),
+                fail_match=dispatch_raw.get("fail_match"),
+                cmd=dispatch_raw.get("cmd"),
+            ) if dispatch_raw is not None else None
             service = Service(
                 name=str(raw_service["name"]),
                 policy=str(raw_service.get("policy", "on-demand")),
@@ -266,6 +403,10 @@ class StackConfig:
                 on_busy=raw_service.get("on_busy"),
                 on_idle=raw_service.get("on_idle"),
                 windows=[str(w) for w in raw_service.get("windows", [])],
+                metrics=metrics,
+                relations=relations,
+                serve=serve_spec,
+                dispatch=dispatch,
             )
             if service.name in seen:
                 raise ConfigError(f"{where}: duplicate service name {service.name!r}")
@@ -277,4 +418,6 @@ class StackConfig:
             raise ConfigError(f"{path}: no services declared")
         if not any(s.policy == "always" for s in cfg.services):
             raise ConfigError(f"{path}: no 'always' service declared — the gate needs at least one primary")
+        if cfg.serve.enabled and not cfg.served:
+            raise ConfigError("[serve]: enabled but no service declares [service.serve]")
         return cfg

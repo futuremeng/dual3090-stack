@@ -1,0 +1,279 @@
+"""The job gateway: one queue in front of all served services.
+
+External callers POST a job to ``/v1/jobs`` and get back a position and an ETA
+instead of a blocked connection. The dispatcher hands jobs to services in
+FIFO order, one service at a time per ``max_parallel``, respecting the gate for
+services declared ``when = "idle"``. ETA comes from a configured
+``avg_job_seconds`` that an exponential moving average of measured durations
+refines as jobs complete.
+
+Jobs live in memory: a restart empties the queue (documented, and fine for
+work whose result you fetch promptly).
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import queue
+import subprocess
+import threading
+import time
+import urllib.error
+import urllib.request
+import uuid
+from dataclasses import dataclass, field
+
+from .config import StackConfig
+
+log = logging.getLogger(__name__)
+
+STATE_QUEUED = "queued"
+STATE_RUNNING = "running"
+STATE_DONE = "done"
+STATE_FAILED = "failed"
+
+EWMA_ALPHA = 0.3
+
+
+@dataclass
+class Job:
+    id: str
+    service: str
+    payload: dict
+    state: str = STATE_QUEUED
+    created: float = 0.0
+    started: float | None = None
+    finished: float | None = None
+    remote_id: str | None = None    # e.g. ComfyUI prompt_id
+    result: dict | None = None
+    error: str | None = None
+
+
+class UnknownService(KeyError):
+    pass
+
+
+class NotServed(ValueError):
+    pass
+
+
+class Gateway:
+    """Queue + dispatcher. Injectable transport/clock for tests."""
+
+    def __init__(
+        self,
+        cfg: StackConfig,
+        *,
+        post=None,
+        get=None,
+        clock=time.monotonic,
+        spawn=None,
+    ) -> None:
+        self.cfg = cfg
+        self._post = post or self._http_post
+        self._get = get or self._http_get
+        self._clock = clock
+        self._spawn = spawn or self._thread_spawn
+        self._jobs: dict[str, Job] = {}
+        self._queues: dict[str, list[str]] = {s.name: [] for s in cfg.served}
+        self._running: dict[str, list[Job]] = {s.name: [] for s in cfg.served}
+        self._avg: dict[str, float] = {s.name: s.serve.avg_job_seconds for s in cfg.served}
+        self._lock = threading.RLock()
+
+    # -- transport ----------------------------------------------------------
+
+    @staticmethod
+    def _http_post(url: str, body: dict, timeout: float = 15.0):
+        request = urllib.request.Request(  # noqa: S310 — config is trusted
+            url,
+            data=json.dumps(body).encode(),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.status, response.read().decode("utf-8", "replace")
+
+    @staticmethod
+    def _http_get(url: str, timeout: float = 10.0):
+        request = urllib.request.Request(url, method="GET")  # noqa: S310
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.status, response.read().decode("utf-8", "replace")
+
+    @staticmethod
+    def _thread_spawn(target) -> None:
+        threading.Thread(target=target, daemon=True).start()
+
+    # -- public API ---------------------------------------------------------
+
+    def service(self, name: str):
+        for s in self.cfg.served:
+            if s.name == name:
+                return s
+        raise UnknownService(name)
+
+    def submit(self, service_name: str, payload: dict) -> Job:
+        with self._lock:
+            service = self.service(service_name)  # raises UnknownService
+            if service.serve is None:
+                raise NotServed(service_name)
+            job = Job(id=uuid.uuid4().hex[:12], service=service_name, payload=payload, created=self._clock())
+            self._jobs[job.id] = job
+            self._queues[service_name].append(job.id)
+            log.info("job %s queued for %s (position %d)", job.id, service_name, len(self._queues[service_name]))
+            return job
+
+    def cancel(self, job_id: str) -> bool:
+        with self._lock:
+            job = self._jobs.get(job_id)
+            if job is None or job.state != STATE_QUEUED:
+                return False
+            self._queues[job.service].remove(job_id)
+            del self._jobs[job_id]
+            return True
+
+    def job(self, job_id: str) -> Job | None:
+        return self._jobs.get(job_id)
+
+    def position(self, job: Job) -> int:
+        with self._lock:
+            q = self._queues.get(job.service, [])
+            return q.index(job.id) if job.id in q else 0
+
+    def eta_seconds(self, job: Job) -> float:
+        """Rough wait: positions ahead times average job duration."""
+        if job.state == STATE_DONE or job.state == STATE_FAILED:
+            return 0.0
+        if job.state == STATE_RUNNING:
+            service = self.service(job.service)
+            avg = self._avg.get(job.service, service.serve.avg_job_seconds)
+            elapsed = self._clock() - (job.started or self._clock())
+            return max(0.0, avg - elapsed)
+        ahead = self.position(job)
+        service = self.service(job.service)
+        avg = self._avg.get(job.service, service.serve.avg_job_seconds)
+        # jobs already running on this service finish first
+        running = len(self._running.get(job.service, []))
+        return (ahead + running) * avg
+
+    def summary(self) -> dict:
+        with self._lock:
+            services = {}
+            for name, queue_ids in self._queues.items():
+                services[name] = {
+                    "queued": len(queue_ids),
+                    "running": len(self._running.get(name, [])),
+                    "avg_job_seconds": round(self._avg.get(name, 60.0), 1),
+                }
+            recent = [
+                {
+                    "id": j.id, "service": j.service, "state": j.state,
+                    "created": j.created, "finished": j.finished,
+                }
+                for j in sorted(self._jobs.values(), key=lambda j: j.created, reverse=True)[:20]
+            ]
+            return {"services": services, "jobs": recent}
+
+    # -- dispatcher ---------------------------------------------------------
+
+    def tick(self, gate_state: str = "unknown") -> None:
+        """One pass: finish detection, then dispatch. Called by ServeServer."""
+        self._check_running()
+        self._dispatch(gate_state)
+
+    def _gate_allows(self, service, gate_state: str) -> bool:
+        if service.serve is None or service.serve.when != "idle":
+            return True
+        return gate_state == "idle"
+
+    def _dispatch(self, gate_state: str) -> None:
+        for service in self.cfg.served:
+            name = service.name
+            with self._lock:
+                while self._queues[name] and len(self._running[name]) < service.serve.max_parallel:
+                    if not self._gate_allows(service, gate_state):
+                        break
+                    job = self._jobs[self._queues[name].pop(0)]
+                    self._running[name].append(job)
+                    job.state = STATE_RUNNING
+                    job.started = self._clock()
+                pending = list(self._running[name])
+            for job in pending:
+                if job.remote_id is not None or job.state == STATE_DONE:
+                    continue
+                self._dispatch_one(service, job)
+
+    def _dispatch_one(self, service, job: Job) -> None:
+        spec = service.dispatch
+        if spec.kind == "http":
+            try:
+                status, body = self._post(spec.url, job.payload)
+                data = json.loads(body) if body else {}
+                remote = str(data.get(spec.id_field, "")) if isinstance(data, dict) else ""
+                if status < 400 and remote:
+                    job.remote_id = remote
+                else:
+                    self._fail(job, f"dispatch rejected ({status}): {body[:200]}")
+            except Exception as exc:  # noqa: BLE001
+                self._fail(job, f"dispatch failed: {exc}")
+        elif spec.kind == "command":
+            def run() -> None:
+                try:
+                    result = subprocess.run(  # noqa: S602 — config is trusted
+                        ["/bin/sh", "-c", spec.cmd],
+                        input=json.dumps(job.payload),
+                        capture_output=True, text=True, timeout=6 * 3600, check=False,
+                    )
+                    if result.returncode == 0:
+                        self._succeed(job, result.stdout[:1 << 16])
+                    else:
+                        self._fail(job, f"exit {result.returncode}: {result.stderr[:400]}")
+                except Exception as exc:  # noqa: BLE001
+                    self._fail(job, f"command failed: {exc}")
+
+            self._spawn(run)
+            job.remote_id = "spawned"  # marks: nothing to poll
+
+    def _check_running(self) -> None:
+        for service in self.cfg.served:
+            spec = service.dispatch
+            if spec.kind != "http" or spec.done_url is None:
+                continue
+            with self._lock:
+                running = [j for j in self._running[service.name] if j.remote_id and j.state == STATE_RUNNING]
+            for job in running:
+                url = spec.done_url.replace("{id}", job.remote_id)
+                try:
+                    status, body = self._get(url)
+                    if status >= 400:
+                        continue
+                except Exception:  # noqa: BLE001 — transient; try next tick
+                    continue
+                if spec.done_match and spec.done_match in body:
+                    self._succeed(job, body)
+                elif spec.fail_match and spec.fail_match in body:
+                    self._fail(job, body[:500])
+
+    def _succeed(self, job: Job, body: str) -> None:
+        with self._lock:
+            job.state = STATE_DONE
+            job.finished = self._clock()
+            try:
+                job.result = json.loads(body)
+            except json.JSONDecodeError:
+                job.result = {"raw": body}
+            duration = job.finished - (job.started or job.finished)
+            self._running[job.service].remove(job)
+            # refine the ETA estimate from reality
+            measured = max(1.0, duration)
+            self._avg[job.service] = EWMA_ALPHA * measured + (1 - EWMA_ALPHA) * self._avg.get(job.service, measured)
+            log.info("job %s done for %s in %.1fs (avg now %.1fs)", job.id, job.service, duration, self._avg[job.service])
+
+    def _fail(self, job: Job, error: str) -> None:
+        with self._lock:
+            job.state = STATE_FAILED
+            job.finished = self._clock()
+            job.error = error
+            if job in self._running.get(job.service, []):
+                self._running[job.service].remove(job)
+            log.warning("job %s failed for %s: %s", job.id, job.service, error)

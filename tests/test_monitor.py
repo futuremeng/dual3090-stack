@@ -4,7 +4,18 @@ import urllib.request
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from stackctl.config import ConfigError, Service, StackConfig, GateConfig, CpuLayout, Probe
+from stackctl.config import (
+    ConfigError,
+    CpuLayout,
+    DispatchSpec,
+    GateConfig,
+    MetricsSpec,
+    Probe,
+    RelationsSpec,
+    ServeSpec,
+    Service,
+    StackConfig,
+)
 from stackctl.monitor import Collector, Dashboard, HTML_PATH
 from stackctl import units as U
 
@@ -16,7 +27,13 @@ def build_cfg(state_file: str) -> StackConfig:
         name="test",
         services=[
             Service(name="haru", policy="always", cpu="latency", start_cmd="serve", busy_probe=Probe(kind="command", cmd="true")),
-            Service(name="batch", policy="idle", cpu="batch", start_cmd="run"),
+            Service(
+                name="batch", policy="idle", cpu="batch", start_cmd="run",
+                metrics=MetricsSpec(url="http://h/queue", queue_path="queue_pending", label="queued"),
+                relations=RelationsSpec(coexists_with="haru", note="streams from RAM"),
+                serve=ServeSpec(),
+                dispatch=DispatchSpec(kind="command", cmd="echo ok"),
+            ),
             Service(name="strata", policy="on-demand", unit="strata-server.service"),
         ],
         gate=GateConfig(state_file=state_file),
@@ -50,7 +67,8 @@ class TestCollector(unittest.TestCase):
             raise AssertionError(f"unexpected command: {argv}")
 
         self.collector = Collector(
-            self.cfg, user=True, probe=lambda p: True, run=fake_run, meminfo_path=str(self.meminfo)
+            self.cfg, user=True, probe=lambda p: True, run=fake_run, meminfo_path=str(self.meminfo),
+            fetch=lambda url: '{"queue_pending": ["a", "b"]}',
         )
 
     def test_collect_shape(self):
@@ -71,6 +89,21 @@ class TestCollector(unittest.TestCase):
         self.assertEqual(snap["memory"]["mem_available_bytes"], 116000000 * 1024)
         self.assertEqual(len(snap["loadavg"]), 3)
 
+    def test_collect_relations_and_metrics(self):
+        snap = self.collector.collect()
+        batch = snap["services"][1]
+        self.assertEqual(batch["metrics"], {"label": "queued", "queue": 2})  # list depth
+        self.assertEqual(batch["relations"]["coexists_with"], "haru")
+        self.assertEqual(batch["served"], {"when": "any", "max_parallel": 1})
+
+    def test_dead_metrics_endpoint_is_quiet(self):
+        def refuse(url):
+            raise OSError("refused")
+
+        self.collector._fetch = refuse
+        snap = self.collector.collect()
+        self.assertIsNone(snap["services"][1]["metrics"]["queue"])
+
     def test_gate_state_file_is_read(self):
         (Path(self.tmp.name) / "state.json").write_text(json.dumps({"gate": "busy", "busy": ["haru"], "stack": "test", "started_by_gate": []}))
         snap = self.collector.collect()
@@ -85,7 +118,19 @@ class TestDashboardHTTP(unittest.TestCase):
     def test_serves_page_and_api(self):
         with TemporaryDirectory() as tmp:
             cfg = build_cfg(str(Path(tmp) / "state.json"))
-            dash = Dashboard(cfg, host="127.0.0.1", port=0, user=True, poll_seconds=2)
+
+            class FastCollector:
+                def collect(self):
+                    snap = self_snapshot
+                    return snap
+
+            self_snapshot = {
+                "ts": 0.0, "loading": False,
+                "services": [{"name": n} for n in ("haru", "batch", "strata")],
+                "gpu": [], "memory": {}, "loadavg": [], "gate": None,
+            }
+            dash = Dashboard(cfg, host="127.0.0.1", port=0, user=True, poll_seconds=2,
+                             collector=FastCollector())
             dash.start()
             try:
                 base = f"http://127.0.0.1:{dash._bound_port}"
@@ -105,21 +150,24 @@ class TestDashboardHTTP(unittest.TestCase):
 
 
 class TestMonitorUnit(unittest.TestCase):
-    def test_rendered_when_enabled(self):
+    def test_serve_unit_supersedes_monitor(self):
         cfg = StackConfig.load(EXAMPLE)
-        self.assertTrue(cfg.monitor.enabled)
+        self.assertTrue(cfg.serve.enabled)
         files = U.rendered_files(cfg, "/etc/stackctl/stack.toml")
-        self.assertIn("stack-monitor.service", files)
-        unit = files["stack-monitor.service"]
-        self.assertIn("-m stackctl.cli monitor", unit)
+        self.assertIn(U.SERVE_UNIT, files)
+        self.assertNotIn(U.MONITOR_UNIT, files)
+        unit = files[U.SERVE_UNIT]
+        self.assertIn("-m stackctl.cli serve", unit)
         self.assertIn("--config /etc/stackctl/stack.toml", unit)
         self.assertIn("--port 8080", unit)
 
-    def test_absent_when_disabled(self):
+    def test_standalone_monitor_when_serve_disabled(self):
         cfg = StackConfig.load(EXAMPLE)
-        cfg.monitor.enabled = False
+        cfg.serve.enabled = False
+        cfg.monitor.enabled = True
         files = U.rendered_files(cfg, "/etc/stackctl/stack.toml")
-        self.assertNotIn("stack-monitor.service", files)
+        self.assertIn(U.MONITOR_UNIT, files)
+        self.assertNotIn(U.SERVE_UNIT, files)
 
     def test_html_is_packaged(self):
         self.assertTrue(HTML_PATH.exists())

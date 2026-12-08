@@ -15,6 +15,7 @@ from .config import ConfigError, StackConfig
 from .gate import GateDaemon
 from .install import Installer
 from .monitor import Dashboard
+from .serve import ServeServer
 from . import units as U
 
 
@@ -101,6 +102,22 @@ def cmd_monitor(args: argparse.Namespace) -> None:
         pass
 
 
+def cmd_serve(args: argparse.Namespace) -> None:
+    cfg = _load(args)
+    user = True if args.user else False if args.system else None
+    server = ServeServer(
+        cfg,
+        host=args.host or cfg.serve.host,
+        port=args.port if args.port is not None else cfg.serve.port,
+        user=user,
+        tick_seconds=args.tick,
+    )
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
 def cmd_status(args: argparse.Namespace) -> None:
     cfg = _load(args)
     state_path = Path(cfg.gate.state_file)
@@ -174,6 +191,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--user", action="store_true", help="read user-level units (default: auto-detect)")
     p.add_argument("--system", action="store_true", help="read system-level units")
     p.set_defaults(func=cmd_monitor)
+
+    p = sub.add_parser("serve", help="unified endpoint: /v1/jobs gateway + monitor page on one port")
+    add_config(p)
+    p.add_argument("--host", help="bind address (default: from [serve])")
+    p.add_argument("--port", type=int, help="bind port (default: from [serve])")
+    p.add_argument("--tick", type=float, help="dispatcher tick seconds (default: from [serve])")
+    p.add_argument("--user", action="store_true", help="read user-level units (default: auto-detect)")
+    p.add_argument("--system", action="store_true", help="read system-level units")
+    p.set_defaults(func=cmd_serve)
 
     p = sub.add_parser("status", help="gate state, unit states and GPU memory")
     add_config(p)

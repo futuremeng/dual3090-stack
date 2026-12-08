@@ -28,12 +28,15 @@ idle_after_minutes = 10  # batch work may start 10 min after the last call ends
 # "Busy" = any established WebSocket on 8998 (an active conversation).
 # --------------------------------------------------------------------------
 # --------------------------------------------------------------------------
-# Monitor: gate banner, per-policy service cards, GPU/RAM meters on one page.
-# `stackctl monitor` also runs it in the foreground for debugging.
+# Monitor + serve: stackctl serve hosts the dashboard AND the /v1/jobs gateway
+# on one port. With serve enabled it supersedes a standalone monitor.
 # --------------------------------------------------------------------------
 [monitor]
+enabled = false  # flip to true to run the page standalone (needs a free port)
+
+[serve]
 enabled = true
-host = "0.0.0.0"   # LAN view of the board
+host = "0.0.0.0"   # LAN: page + unified job endpoint
 port = 8080
 
 [[service]]
@@ -67,6 +70,28 @@ policy = "shared"
 cpu = "batch"
 start_cmd = "/mnt/data/services/ComfyUI/.venv/bin/python /mnt/data/services/ComfyUI/main.py --listen 0.0.0.0 --port 8188 --disable-auto-launch --preview-method auto"
 on_busy = "curl -s -X POST http://127.0.0.1:8188/free -H 'Content-Type: application/json' -d '{\"unload_models\": true, \"free_memory\": true}'"
+
+[service.metrics]
+url = "http://127.0.0.1:8188/queue"
+queue_path = "queue_pending"   # a list: its length is the depth
+label = "queued"
+
+[service.relations]
+coexists_with = "haru"
+note = "models stream from 128 GB RAM; ~2 GiB VRAM headroom per card suffices; 512px/12 steps in ~19s"
+
+[service.serve]
+when = "any"           # generations may run during calls; /free yields VRAM when one starts
+avg_job_seconds = 60   # refined by measurement
+max_parallel = 1
+
+[service.dispatch]
+kind = "http"
+url = "http://127.0.0.1:8188/prompt"
+id_field = "prompt_id"
+done_url = "http://127.0.0.1:8188/history/{id}"
+done_match = "\"status_str\": \"success\""
+fail_match = "error"
 
 # --------------------------------------------------------------------------
 # Idle: everything without its own auto-eviction can wait for quiet windows.

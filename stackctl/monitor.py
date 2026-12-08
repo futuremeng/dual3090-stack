@@ -30,12 +30,20 @@ HTML_PATH = Path(__file__).with_name("monitor.html")
 
 
 class Collector:
-    def __init__(self, cfg: StackConfig, *, user: bool = True, probe=run_probe, run=None, meminfo_path: str = "/proc/meminfo") -> None:
+    def __init__(self, cfg: StackConfig, *, user: bool = True, probe=run_probe, run=None, fetch=None, meminfo_path: str = "/proc/meminfo") -> None:
         self.cfg = cfg
         self.user = user
         self._probe = probe
         self._run = run
+        self._fetch = fetch or self._http_get_text
         self.meminfo_path = meminfo_path
+
+    @staticmethod
+    def _http_get_text(url: str, timeout: float = 5.0) -> str:
+        from urllib.request import Request, urlopen
+
+        with urlopen(Request(url, method="GET"), timeout=timeout) as response:  # noqa: S310
+            return response.read(1 << 16).decode("utf-8", "replace")
 
     # -- sources -----------------------------------------------------------
 
@@ -92,6 +100,33 @@ class Collector:
                 out[wanted[key]] = int(rest.strip().split()[0]) * 1024
         return out
 
+    # -- metrics -------------------------------------------------------------
+
+    def queue_depth(self, spec) -> int | None:
+        """Read a live number (queue depth) from a service's metrics URL."""
+        try:
+            data = json.loads(self._fetch(spec.url))
+        except Exception:  # noqa: BLE001 — a dead metrics endpoint is just a missing chip
+            return None
+        for part in spec.queue_path.split("."):
+            if isinstance(data, list):
+                if part.isdigit():
+                    idx = int(part)
+                    data = data[idx] if idx < len(data) else None
+                else:
+                    return None
+            elif isinstance(data, dict):
+                data = data.get(part)
+            else:
+                return None
+        if isinstance(data, bool):
+            return None
+        if isinstance(data, int):
+            return data
+        if isinstance(data, list):
+            return len(data)
+        return None
+
     # -- snapshot ------------------------------------------------------------
 
     def collect(self) -> dict:
@@ -115,6 +150,12 @@ class Collector:
             entry.update(self.unit_state(self.cfg.unit_name(s)))
             if s.busy_probe and any(s is g for g in self.cfg.gate_inputs):
                 entry["busy"] = self._probe(s.busy_probe)
+            if s.metrics is not None:
+                entry["metrics"] = {"label": s.metrics.label, "queue": self.queue_depth(s.metrics)}
+            if s.relations is not None:
+                entry["relations"] = {"coexists_with": s.relations.coexists_with, "note": s.relations.note}
+            if s.serve is not None:
+                entry["served"] = {"when": s.serve.when, "max_parallel": s.serve.max_parallel}
             services.append(entry)
         snapshot["services"] = services
         snapshot["gpu"] = self.gpu()
@@ -127,14 +168,14 @@ class Collector:
 
 
 class Dashboard:
-    def __init__(self, cfg: StackConfig, *, host: str | None = None, port: int | None = None, user: bool | None = None, poll_seconds: float | None = None) -> None:
+    def __init__(self, cfg: StackConfig, *, host: str | None = None, port: int | None = None, user: bool | None = None, poll_seconds: float | None = None, collector=None) -> None:
         self.cfg = cfg
         self.host = host or cfg.monitor.host
         self.port = port if port is not None else cfg.monitor.port
         if user is None:
             # match how the stack was installed: user units exist under ~
             user = (Path.home() / ".config" / "systemd" / "user" / "stack-gate.service").exists()
-        self.collector = Collector(cfg, user=user)
+        self.collector = collector if collector is not None else Collector(cfg, user=user)
         self.poll_seconds = poll_seconds or max(2.0, cfg.monitor.poll_seconds)
         self._lock = threading.Lock()
         self._snapshot: dict = {"loading": True}

@@ -15,6 +15,8 @@ SYSCTL_DIR = "/etc/sysctl.d"
 SYSCTL_FILE = "99-stackctl.conf"
 GATE_UNIT = "stack-gate.service"
 GATE_SLICE = "stack-gate.slice"
+SERVE_UNIT = "stack-serve.service"
+MONITOR_UNIT = "stack-monitor.service"
 USER_UNIT_DIR = "~/.config/systemd/user"
 USER_SYSCTL_FILE = "/etc/sysctl.d/99-stackctl.conf"  # system-level even in --user mode
 
@@ -156,6 +158,24 @@ def render_monitor_unit(cfg: StackConfig, config_path: str, python: str = "/usr/
     ])
 
 
+def render_serve_unit(cfg: StackConfig, config_path: str, python: str = "/usr/bin/python3") -> str:
+    return "\n".join([
+        "[Unit]",
+        f"Description=stackctl serve (gateway + monitor) for stack {cfg.name!r}",
+        "After=network-online.target",
+        "",
+        "[Service]",
+        "Type=exec",
+        f"ExecStart={python} -m stackctl.cli serve --config {config_path} --host {cfg.serve.host} --port {cfg.serve.port}",
+        "Restart=always",
+        "RestartSec=3",
+        "",
+        "[Install]",
+        "WantedBy=multi-user.target",
+        "",
+    ])
+
+
 def rendered_files(cfg: StackConfig, config_path: str, python: str = "/usr/bin/python3") -> dict[str, str]:
     """Everything ``stackctl install`` would write, keyed by path under the unit dir."""
     files: dict[str, str] = {}
@@ -172,6 +192,9 @@ def rendered_files(cfg: StackConfig, config_path: str, python: str = "/usr/bin/p
             files[f"{unit_name}.d/50-stackctl.conf"] = dropin
     files[GATE_UNIT] = render_gate_unit(cfg, config_path, python)
     files[GATE_SLICE] = render_slice(GATE_SLICE, "stackctl: gate daemon", None)
-    if cfg.monitor.enabled:
-        files["stack-monitor.service"] = render_monitor_unit(cfg, config_path, python)
+    # serve hosts the page too: it supersedes a standalone monitor on the port
+    if cfg.serve.enabled:
+        files[SERVE_UNIT] = render_serve_unit(cfg, config_path, python)
+    elif cfg.monitor.enabled:
+        files[MONITOR_UNIT] = render_monitor_unit(cfg, config_path, python)
     return files

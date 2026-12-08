@@ -214,7 +214,7 @@ function renderWiring(data) {
         <rect x="${mx}" y="${my}" width="${(mw * frac).toFixed(1)}" height="5" rx="2.5" fill="${col}" opacity=".8"/>`;
     }
     const vramLine = s.vram_gib ? `\nVRAM in use: ${s.vram_mib != null ? (s.vram_mib / 1024).toFixed(1) : "?"} of ${s.vram_gib} GiB declared footprint` : "";
-    const memLine = s.rss_gib ? `\nRAM: ${s.rss_gib.toFixed(1)} GiB resident${s.cpu_pct != null ? ` · ${Math.round(s.cpu_pct)}% cpu now` : ""}` : "";
+    const memLine = s.rss_gib ? `\nRAM: ${s.rss_gib.toFixed(1)} GiB resident${s.cpu_pct != null ? ` · ${s.cpu_pct >= 10 ? Math.round(s.cpu_pct) : s.cpu_pct.toFixed(1)}% cpu now` : ""}` : "";
     return `<g role="img" aria-label="${esc(s.name)}, ${status}${up}">
       <title>${esc(s.name)} — ${status}${up}${vramLine}${memLine}${s.relations && s.relations.note ? "\n" + esc(s.relations.note) : ""}</title>
       <rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="10" fill="var(--surface)" stroke="var(--hair2)"/>
@@ -346,7 +346,7 @@ function renderRoster(data) {
     const lamp = busy ? "busylamp" : onDemandManual || !s.active ? "off" : "on";
     const stateWord = busy ? "busy now" : onDemandManual ? "on call, not running" : !s.active ? (s.installed ? "stopped" : "not installed") : "running";
     const up = s.uptime_seconds ? " · up " + dur(s.uptime_seconds) : "";
-    const cpu = s.cpu_pct != null ? " · " + Math.round(s.cpu_pct) + "% cpu" : "";
+    const cpu = s.cpu_pct != null ? " · " + (s.cpu_pct >= 10 ? Math.round(s.cpu_pct) : s.cpu_pct.toFixed(1)) + "% cpu" : "";
     const role = [s.cpu_tier === "latency" ? "guards the call" : s.policy === "on-demand" ? "on call" : "coexists", s.pinned ? "cpu " + s.pinned : null, s.policy].filter(Boolean).join(" · ");
     const tags = [];
     if (s.probe) tags.push(`<span class="tag hot">watches the gate</span>`);

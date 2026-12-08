@@ -27,7 +27,7 @@ log = logging.getLogger(__name__)
 class Installer:
     def __init__(self, cfg: StackConfig, config_path: str | Path, *, prefix: Path = Path("/"), user: bool = False, python: str | None = None) -> None:
         self.cfg = cfg
-        self.config_path = Path(config_path)
+        self.config_path = Path(config_path).resolve()  # the gate unit runs with no cwd
         self.user = user
         self.prefix = Path(prefix)
         self.python = python or shutil.which("python3") or "/usr/bin/python3"

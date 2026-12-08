@@ -89,6 +89,17 @@ class TestUnits(unittest.TestCase):
         self.assertIn("Slice=stack-latency.slice", text)
         self.assertIn("WantedBy=multi-user.target", text)
         self.assertIn("ExecStart=/bin/sh -c '", text)
+        # systemd 254+: space-separated, never comma
+        self.assertIn("After=network-online.target stack-latency.slice", text)
+        self.assertNotIn(",stack-latency.slice", text)
+
+    def test_multiline_start_cmd_is_flattened(self):
+        from stackctl.config import Service
+        service = Service(name="m", policy="always", start_cmd='"""\ncd /tmp \\\n  && serve --x 1"""'.replace('"""\n', "").replace('"""', ""))
+        text = U.render_service(self.cfg, service)
+        exec_line = [l for l in text.splitlines() if l.startswith("ExecStart")][0]
+        self.assertNotIn("\n", exec_line)
+        self.assertEqual(exec_line.count("'"), 2)  # balanced quotes on one physical line
 
     def test_quoted_cmd_is_escaped(self):
         from stackctl.config import Service
@@ -117,6 +128,11 @@ class TestUnits(unittest.TestCase):
     def test_sysctl_rendered(self):
         text = U.render_sysctl(self.cfg)
         self.assertIn("vm.swappiness = 10", text)
+
+    def test_gate_unit_uses_config_flag_and_absolute_path(self):
+        files = U.rendered_files(self.cfg, "/etc/stackctl/stack.toml")
+        gate = files[U.GATE_UNIT]
+        self.assertIn("-m stackctl.cli gate --config /etc/stackctl/stack.toml", gate)
 
 
 class TestInstall(unittest.TestCase):

@@ -6,6 +6,8 @@ any machine and ``stackctl install`` is just copy-and-reload on top.
 
 from __future__ import annotations
 
+import re
+
 from .config import StackConfig
 
 UNIT_DIR = "/etc/systemd/system"
@@ -18,7 +20,9 @@ USER_SYSCTL_FILE = "/etc/sysctl.d/99-stackctl.conf"  # system-level even in --us
 
 
 def _escape_exec(cmd: str) -> str:
-    """Quote cmd for ExecStart=/bin/sh -c '...'; single quotes inside need shell escaping."""
+    """Flatten newlines (TOML triple-quoted strings keep a leading one) and quote for
+    ExecStart=/bin/sh -c '...'; single quotes inside need shell escaping."""
+    cmd = re.sub(r"\s*\n\s*", " ", cmd).strip()
     return cmd.replace("'", "'\\''")
 
 
@@ -57,8 +61,12 @@ def render_service(cfg: StackConfig, service) -> str | None:
     lines = [
         "[Unit]",
         f"Description=stackctl: {service.name} ({service.policy})",
-        f"After={','.join(after)}",
-        f"Wants={','.join(wants)}" if wants else "# Wants=",
+        # systemd 254+ wants space-separated dependency lists; commas are invalid
+        f"After={' '.join(after)}",
+    ]
+    if wants:
+        lines.append(f"Wants={' '.join(wants)}")
+    lines += [
         "",
         "[Service]",
         "Type=simple",
@@ -110,7 +118,7 @@ def render_gate_unit(cfg: StackConfig, config_path: str, python: str = "/usr/bin
         "[Service]",
         "Type=exec",
         f"Slice={GATE_SLICE}",
-        f"ExecStart={python} -m stackctl.cli gate {config_path}",
+        f"ExecStart={python} -m stackctl.cli gate --config {config_path}",
         "Restart=always",
         "RestartSec=3",
         "",

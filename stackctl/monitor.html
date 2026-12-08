@@ -6,379 +6,281 @@
 <title>stackctl — monitor</title>
 <style>
   :root {
-    --bg: #0d1117; --panel: #161d27; --panel2: #1d2733; --line: #2b3644;
-    --fg: #dbe4ee; --dim: #94a2b2; --accent: #4da3ff;
-    --green: #3fb960; --red: #e5534b; --amber: #d29922; --slate: #55606c;
-    --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
-    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --ink: #16130f; --surface: #1f1b16; --surface2: #26211a;
+    --hair: rgba(234, 227, 214, .09); --hair2: rgba(234, 227, 214, .16);
+    --ivory: #eae3d6; --steel: #9c9184;
+    --phos: #f2a33c; --safe: #78c98b; --alert: #e05252;
+    --sans: -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    --num: -apple-system, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 var(--sans); }
+  html { color-scheme: dark; }
+  body { margin: 0; background: var(--ink); color: var(--ivory); font: 14px/1.5 var(--sans); }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+  a { color: inherit; }
 
-  /* ---------- header ---------- */
-  header { display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-  .brand { font-weight: 700; font-size: 16px; letter-spacing: .5px; }
-  .brand small { color: var(--dim); font-weight: 400; margin-left: 8px; font-family: var(--mono); }
-  #gate { display: flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px; font: 700 13px var(--mono); border: 1px solid; }
-  #gate .lamp { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
-  #gate.idle { color: var(--green); border-color: var(--green); background: #3fb96014; }
-  #gate.busy { color: var(--amber); border-color: var(--amber); background: #d2992214; }
-  #gate.unknown { color: var(--slate); border-color: var(--slate); }
-  #gate.busy .lamp { box-shadow: 0 0 8px currentColor; }
-  #gate-detail { color: var(--dim); font-family: var(--mono); font-size: 12px; }
-  #pause { margin-left: auto; background: none; color: var(--dim); border: 1px solid var(--line); border-radius: 8px; font: 11px var(--mono); padding: 4px 10px; cursor: pointer; }
-  #pause:hover { color: var(--fg); border-color: var(--dim); }
-  #ts { color: var(--dim); font-family: var(--mono); font-size: 12px; }
-
-  /* ---------- diagram ---------- */
-  #diagram { padding: 16px 20px 0; }
-  #diagram svg { width: 100%; height: auto; display: block; }
-  .svg text { fill: var(--fg); font-family: var(--sans); }
-  .svg text.mono { font-family: var(--mono); }
-  .svg text.dim { fill: var(--dim); }
-  .svg text.small { font-size: 11px; }
-
-  /* signal flow: opt-in motion, pausable, respects reduced-motion */
-  @media (prefers-reduced-motion: no-preference) {
-    .flow { animation: dashmove 1.1s linear infinite; }
-    .pulse-ring { animation: pulsering 1.6s ease-out infinite; transform-origin: center; transform-box: fill-box; }
-    .core-live { animation: coreglow 1.8s ease-in-out infinite alternate; }
+  /* ---------- tally: the one loud thing ---------- */
+  #tally { position: relative; overflow: hidden; border-bottom: 1px solid var(--hair); }
+  #tally .wrap { display: flex; align-items: center; gap: 18px; padding-top: 26px; padding-bottom: 26px; }
+  .lamp { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--steel); }
+  #tally h1 { margin: 0; font: 800 30px/1.1 var(--num); letter-spacing: -.015em; font-variant-numeric: tabular-nums; }
+  #tally p { margin: 4px 0 0; color: var(--steel); font-size: 14px; }
+  #tally .right { margin-left: auto; text-align: right; color: var(--steel); font-size: 12px; font-variant-numeric: tabular-nums; }
+  #tally .right button {
+    display: block; margin: 6px 0 0 auto; background: none; color: var(--steel);
+    border: 1px solid var(--hair2); border-radius: 6px; padding: 3px 10px; font: 12px var(--sans); cursor: pointer;
   }
-  body.paused .flow, body.paused .pulse-ring, body.paused .core-live { animation-play-state: paused; }
-  @keyframes dashmove { to { stroke-dashoffset: -24; } }
-  @keyframes pulsering { from { opacity: .8; transform: scale(1); } to { opacity: 0; transform: scale(1.5); } }
+  #tally .right button:hover { color: var(--ivory); }
+  #tally.idle { } /* default styling carries idle */
+  #tally.idle .lamp { background: var(--safe); box-shadow: 0 0 14px rgba(120, 201, 139, .5); }
+  #tally.idle h1 { color: var(--safe); }
+  #tally.busy .lamp { background: var(--phos); box-shadow: 0 0 16px rgba(242, 163, 60, .6); }
+  #tally.busy h1 { color: var(--phos); }
+  #tally.busy::after {  /* the flowing wire: busy is the only motion on the page */
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--phos), transparent);
+    background-size: 40% 100%; background-repeat: no-repeat;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #tally.busy .lamp { animation: lampbreath 2s ease-in-out infinite alternate; }
+    #tally.busy::after { animation: wire 2.4s linear infinite; }
+  }
+  body.paused #tally.busy .lamp, body.paused #tally.busy::after { animation-play-state: paused; }
+  @keyframes lampbreath { from { box-shadow: 0 0 8px rgba(242,163,60,.35); } to { box-shadow: 0 0 20px rgba(242,163,60,.75); } }
+  @keyframes wire { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+
+  /* ---------- machine: one instrument strip, no card kit ---------- */
+  #machine { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr; border-bottom: 1px solid var(--hair); }
+  @media (max-width: 900px) { #machine { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { #machine { grid-template-columns: 1fr; } }
+  .inst { padding: 20px; border-left: 1px solid var(--hair); min-width: 0; }
+  .inst:first-child { border-left: 0; }
+  .inst-name { color: var(--steel); font-size: 12px; }
+  .bignum { margin-top: 8px; font: 800 26px/1 var(--num); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .bignum small { font: 400 13px var(--sans); color: var(--steel); letter-spacing: 0; margin-left: 6px; }
+  .meter { margin-top: 12px; height: 6px; border-radius: 3px; background: var(--surface2); overflow: hidden; }
+  .meter > span { display: block; height: 100%; border-radius: 3px; background: var(--ivory); opacity: .8; transition: inline-size .5s; }
+  .meter > span.warn { background: var(--phos); opacity: 1; }
+  .meter > span.danger { background: var(--alert); opacity: 1; }
+  .meter > span.ok { background: var(--safe); opacity: 1; }
+  .inst .foot { margin-top: 8px; color: var(--steel); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .ticks { display: flex; gap: 2px; margin-top: 12px; }
+  .ticks i { flex: 1; height: 16px; border-radius: 2px; background: var(--ivory); opacity: .14; }
+  .ticks i.p.live { opacity: .5; }
+  .ticks i.e.live { opacity: .3; }
+  .ticks i.live { background: var(--safe); opacity: .9; }
+  @media (prefers-reduced-motion: no-preference) { .ticks i.p.busy { animation: coreglow 1.6s ease-in-out infinite alternate; } }
+  body.paused .ticks i.p.busy { animation-play-state: paused; }
+  .ticks i.p.busy { background: var(--phos); opacity: 1; }
+  .ticks i.e.busy { background: var(--phos); opacity: 1; }
   @keyframes coreglow { from { opacity: .55; } to { opacity: 1; } }
 
-  /* ---------- meters ---------- */
-  #meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; padding: 16px 20px 8px; }
-  .meter { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
-  .meter h3 { margin: 0 0 10px; font-size: 11px; color: var(--dim); font-weight: 600; text-transform: uppercase; letter-spacing: .8px; display: flex; justify-content: space-between; }
-  .meter h3 b { color: var(--fg); font-family: var(--mono); font-weight: 600; text-transform: none; letter-spacing: 0; }
-  progress {
-    appearance: none; border: 0 solid; overflow: clip;
-    inline-size: 100%; block-size: 10px; display: block;
-    border-radius: 999px;
-    background: var(--panel2);
-    box-shadow: inset 0 1px 2px rgb(0 0 0 / .3);
-    --progress-bar-fill: var(--accent);
-  }
-  progress::-webkit-progress-bar { background: transparent; }
-  progress::-webkit-progress-value { background: var(--progress-bar-fill); border-radius: 999px; transition: inline-size .4s; }
-  progress::-moz-progress-bar { background: var(--progress-bar-fill); border-radius: 999px; }
-  progress.hot { --progress-bar-fill: var(--red); }
-  progress.good { --progress-bar-fill: var(--green); }
-  .sub { display: flex; justify-content: space-between; margin-top: 7px; font: 11px var(--mono); color: var(--dim); }
+  /* ---------- roster: a ledger, typography-led ---------- */
+  #roster { border-bottom: 1px solid var(--hair); }
+  .svc { display: grid; grid-template-columns: 14px minmax(140px, 1fr) auto auto; gap: 6px 14px; align-items: baseline; padding: 13px 0; border-top: 1px solid var(--hair); }
+  .svc:first-child { border-top: 0; }
+  .svc .lamp { width: 9px; height: 9px; align-self: center; box-shadow: none; }
+  .svc .lamp.on { background: var(--safe); }
+  .svc .lamp.busylamp { background: var(--phos); }
+  .svc .lamp.off { background: transparent; border: 1.5px solid var(--steel); }
+  .svc .who { font-weight: 600; font-size: 15px; }
+  .svc .who small { display: block; color: var(--steel); font-weight: 400; font-size: 12px; margin-top: 1px; }
+  .svc .state { color: var(--steel); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .svc .state.live { color: var(--ivory); }
+  .svc .tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .tag { border: 1px solid var(--hair2); color: var(--steel); border-radius: 999px; padding: 1px 9px; font-size: 11px; white-space: nowrap; }
+  .tag.hot { color: var(--phos); border-color: rgba(242, 163, 60, .45); }
+  .tag.good { color: var(--safe); border-color: rgba(120, 201, 139, .4); }
+  .svc .note { grid-column: 2 / -1; color: var(--steel); font-size: 12.5px; font-style: italic; margin-top: 2px; }
+  .svc.dim { opacity: .62; }
 
-  /* ---------- jobs ---------- */
-  .job-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--line); font: 12px var(--mono); }
-  .job-row:last-child { border-bottom: 0; }
-  .pill { font: 10px var(--mono); font-weight: 700; letter-spacing: .5px; border-radius: 6px; padding: 2px 8px; border: 1px solid; }
-  .pill.queued { color: var(--slate); border-color: var(--slate); }
-  .pill.running { color: var(--accent); border-color: var(--accent); }
-  .pill.done { color: var(--green); border-color: var(--green); }
-  .pill.failed { color: var(--red); border-color: var(--red); }
-  .job-row .jid { color: var(--dim); }
-  .job-row .dur { margin-left: auto; color: var(--dim); }
-  .empty { color: var(--slate); font-size: 12px; padding: 8px 0; }
+  /* ---------- queue + jobs ---------- */
+  #feed { padding: 6px 0 30px; }
+  .feedrow { display: flex; align-items: baseline; gap: 12px; padding: 10px 0; border-top: 1px solid var(--hair); flex-wrap: wrap; }
+  .feedrow:first-child { border-top: 0; }
+  .feedrow .name { color: var(--steel); font-size: 12px; }
+  .feedrow .idle-line { color: var(--steel); font-size: 13px; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--hair2); border-radius: 7px; padding: 3px 10px; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .chip.run { border-color: rgba(242, 163, 60, .5); color: var(--phos); }
+  .chip.wait { color: var(--steel); }
+  .chip .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .done-line { color: var(--steel); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .done-line b { color: var(--ivory); font-weight: 500; }
+  #empty-hint { color: var(--steel); font-size: 13px; padding: 10px 0; }
+  #empty-hint code { font-size: 12.5px; background: var(--surface2); padding: 2px 7px; border-radius: 5px; }
 
-  /* ---------- relations ---------- */
-  .rel-row { display: flex; gap: 10px; align-items: baseline; padding: 5px 0; font-size: 12px; }
-  .rel-row b { color: var(--accent); font-family: var(--mono); font-weight: 600; }
-  .rel-row .note { color: var(--dim); }
-
-  #offline { display: none; text-align: center; color: var(--red); padding: 12px; font-family: var(--mono); }
-  footer { text-align: center; color: var(--slate); font: 10px var(--mono); padding: 10px 0 16px; }
+  #offline { display: none; text-align: center; color: var(--alert); padding: 14px; font-size: 13px; }
+  footer { color: rgba(156, 145, 132, .55); font-size: 11px; text-align: center; padding: 18px 0 22px; }
 </style>
 </head>
 <body>
-<header>
-  <div class="brand">stackctl<small id="stack-name"></small></div>
-  <div id="gate" class="unknown"><span class="lamp"></span><span id="gate-text">GATE …</span></div>
-  <div id="gate-detail"></div>
-  <button id="pause" aria-pressed="false">❚❚ pause motion</button>
-  <div id="ts"></div>
-</header>
-<div id="offline">collector offline — retrying…</div>
-<main id="diagram"></main>
-<section id="meters"></section>
-<footer>stackctl serve · /api/status · every 5 s</footer>
+<section id="tally" aria-live="polite">
+  <div class="wrap">
+    <div class="lamp" id="lamp"></div>
+    <div><h1 id="tally-title">Reading the machine…</h1><p id="tally-sub"></p></div>
+    <div class="right">
+      <span id="ts"></span>
+      <button id="pause" aria-pressed="false">pause motion</button>
+    </div>
+  </div>
+</section>
+<section id="machine" aria-label="hardware instruments"></section>
+<section id="roster" aria-label="services"></section>
+<section id="feed" class="wrap" aria-label="queue and recent jobs"></section>
+<div id="offline" class="wrap">Can't reach the collector — retrying every few seconds.</div>
+<footer>stackctl serve · one truth per page: is the gate open?</footer>
 <script>
 "use strict";
 const el = (id) => document.getElementById(id);
-const fmtGiB = (m) => (m / 1024).toFixed(1);
-const fmtBytes = (b) => (b / 1024 ** 3).toFixed(1);
+const GiB = (m) => (m / 1024).toFixed(1);
+const gib = (b) => (b / 1024 ** 3).toFixed(1);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const STATE_COLOR = { active: "var(--green)", busy: "var(--amber)", stopped: "var(--red)", manual: "var(--slate)", off: "var(--slate)" };
 
-/* ---------- gate banner ---------- */
-function gateBanner(data) {
-  const g = data.gate, banner = el("gate"), detail = el("gate-detail");
+/* ---------- tally: translate gate state into what it means for you ---------- */
+function renderTally(data) {
+  const g = data.gate;
+  const tally = el("tally");
   const state = g ? g.gate : "unknown";
-  banner.className = state;
-  el("gate-text").textContent = "GATE " + state.toUpperCase();
-  if (!g) { detail.textContent = "no state file — is stack-gate running?"; return; }
-  detail.textContent =
-    g.busy && g.busy.length ? "busy: " + g.busy.join(", ") :
-    state === "idle" ? "batch work allowed" : "waiting for a quiet window";
-  const started = g.started_by_gate || [];
-  if (started.length) detail.textContent += " · gate started: " + started.join(", ");
+  tally.className = state;
+  const busy = (g && g.busy) || [];
+  if (state === "idle") {
+    el("tally-title").textContent = "Batch may run";
+    el("tally-sub").textContent = g ? "The gate is open — generation, video, training are all clear." : "";
+  } else if (state === "busy") {
+    el("tally-title").textContent = "Protecting Haru";
+    el("tally-sub").textContent = busy.length ? "A call is live (" + busy.join(", ") + ") — the gate will yield VRAM for it." : "A call is live — the gate will yield VRAM for it.";
+  } else if (state === "unknown") {
+    el("tally-title").textContent = "Gate unknown";
+    el("tally-sub").textContent = g ? "No state yet — the gate is still watching." : "No gate state file. Is stack-gate running?";
+  } else {
+    el("tally-title").textContent = esc(state);
+    el("tally-sub").textContent = "";
+  }
+  el("ts").textContent = data.ts || "";
 }
 
-/* ---------- the machine diagram (SVG) ---------- */
-function serviceState(s) {
-  if (s.busy) return "busy";
-  if (s.policy === "on-demand" && !s.installed) return "manual";
-  if (!s.active) return s.installed ? "stopped" : "off";
-  return "active";
-}
-
-function blockSvg(s, x, y, w, h, compact) {
-  const st = serviceState(s);
-  const color = STATE_COLOR[st];
-  const badges = [];
-  if (s.probe) badges.push("gate input");
-  if (s.hooks) badges.push("hooks");
-  if (s.served) badges.push("served·" + s.served.when);
-  if (s.metrics && s.metrics.queue > 0) badges.push(s.metrics.label + " " + s.metrics.queue);
-  const gw = (window._data?.gateway?.services || {})[s.name];
-  if (gw && (gw.queued || gw.running)) badges.push(`run ${gw.running}·q ${gw.queued}`);
-  if (s.busy) badges.push("BUSY");
-  const dash = st === "manual" || st === "off" ? ' stroke-dasharray="5 4"' : "";
-  const badgeText = badges.map(esc).join("  ·  ");
-  const meta = compact ? st : [s.pinned ? s.cpu_tier + " · cpu " + s.pinned : s.cpu_tier, st].filter(Boolean).join(" · ");
-  const nameFont = compact ? 13 : 14;
-  const policyTag = compact ? "" : `<text class="dim mono small" x="${x + w - 12}" y="${y + 24}" text-anchor="end">${esc(s.policy)}</text>`;
-  return `<g role="img" aria-label="${esc(s.name)}: ${st}">
-    <title>${esc(s.name)} — ${st}${s.relations?.note ? "\n" + esc(s.relations.note) : ""}</title>
-    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="var(--panel2)" stroke="${color}" stroke-width="1.5"${dash}/>
-    <circle cx="${x + 16}" cy="${y + 20}" r="5" fill="${color}"/>
-    <text x="${x + 30}" y="${y + 25}" font-size="${nameFont}" font-weight="700">${esc(s.name)}</text>
-    ${policyTag}
-    <text class="dim small" x="${x + 14}" y="${y + (compact ? 44 : 46)}">${esc(meta)}</text>
-    ${badgeText ? `<text class="small" x="${x + 14}" y="${y + 64}" fill="var(--accent)">${badgeText}</text>` : ""}
-    ${s.relations?.coexists_with && !compact ? `<text class="dim small" x="${x + 14}" y="${y + h - 8}" font-style="italic">coexists with ${esc(s.relations.coexists_with)}</text>` : ""}
-  </g>`;
-}
-
-function gpuCardSvg(gpu, x, y, w, h) {
-  const pct = Math.round((gpu.used_mib / gpu.total_mib) * 100);
-  const r = 32, C = 2 * Math.PI * r;
-  const rcx = x + 78, rcy = y + 72; // ring center: 44px below card top, 54px bottom margin left for caption
-  const ringColor = pct > 95 ? "var(--red)" : "var(--accent)";
-  const barX = x + 156, barW = w - 190;
-  const utilW = Math.max(2, Math.round(gpu.util_pct / 100 * barW));
-  const utilColor = gpu.util_pct > 60 ? "var(--green)" : "var(--accent)";
-  return `<g role="img" aria-label="GPU ${gpu.index} vram ${pct} percent used, utilization ${gpu.util_pct} percent">
-    <title>GPU ${gpu.index}: ${fmtGiB(gpu.used_mib)}/${fmtGiB(gpu.total_mib)} GiB VRAM, ${gpu.util_pct}% util</title>
-    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="var(--panel)" stroke="var(--line)"/>
-    <text class="mono small" x="${x + 16}" y="${y + 24}" fill="var(--dim)">GPU ${gpu.index} · ${esc(gpu.name)}</text>
-    <circle cx="${rcx}" cy="${rcy}" r="${r}" fill="none" stroke="var(--panel2)" stroke-width="8"/>
-    <circle cx="${rcx}" cy="${rcy}" r="${r}" fill="none" stroke="${ringColor}" stroke-width="8"
-      stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct / 100)).toFixed(1)}"
-      transform="rotate(-90 ${rcx} ${rcy})"/>
-    <text class="mono" x="${rcx}" y="${rcy + 5}" text-anchor="middle" font-size="15" font-weight="700">${pct}%</text>
-    <text class="dim small mono" x="${rcx}" y="${y + 126}" text-anchor="middle">VRAM</text>
-    <text x="${barX}" y="${y + 58}" font-size="14" font-weight="600">${fmtGiB(gpu.used_mib)} <tspan class="dim" font-weight="400">/ ${fmtGiB(gpu.total_mib)} GiB</tspan></text>
-    <text class="dim small" x="${barX}" y="${y + 84}">utilization ${gpu.util_pct}%</text>
-    <rect x="${barX}" y="${y + 94}" width="${barW}" height="8" rx="4" fill="var(--panel2)"/>
-    <rect x="${barX}" y="${y + 94}" width="${utilW}" height="8" rx="4" fill="${utilColor}"/>
-  </g>`;
-}
-
-function cpuStripSvg(data) {
-  const services = data.services || [];
-  const liveLatency = services.some(s => s.cpu_tier === "latency" && (s.active || s.busy));
-  const liveBatch = services.some(s => s.cpu_tier === "batch" && (s.active || s.busy));
-  let squares = "";
+/* ---------- machine instruments ---------- */
+function renderMachine(data) {
+  const out = [];
+  // CPU
+  const svcs = data.services || [];
+  const liveP = svcs.some(s => s.cpu_tier === "latency" && (s.active || s.busy));
+  const liveE = svcs.some(s => s.cpu_tier === "batch" && (s.active || s.busy));
+  let ticks = "";
   for (let i = 0; i < 32; i++) {
     const isP = i < 16;
-    const live2 = isP ? liveLatency : liveBatch;
-    const fill = isP ? "var(--accent)" : "var(--slate)";
-    const cls = live2 ? ' class="core-live"' : "";
-    const op = live2 ? 1 : isP ? .45 : .25;
-    squares += `<rect${cls} x="${28 + i * 19}" y="92" width="15" height="15" rx="3" fill="${fill}" opacity="${op}"><title>${isP ? "P" : "E"}-core thread ${i}</title></rect>`;
+    const cls = isP ? (liveP ? (svcs.some(s => s.busy && s.cpu_tier === "latency") ? "p busy" : "p live") : "")
+                    : (liveE ? (svcs.some(s => s.busy && s.cpu_tier === "batch") ? "e busy" : "e live") : "");
+    ticks += `<i class="${cls}" title="thread ${i}"></i>`;
   }
-  return `<text class="mono small dim" x="28" y="78">CPU · 32 threads</text>
-    ${squares}
-    <text class="small dim" x="28" y="126">0–15 · latency tier</text>
-    <text class="small dim" x="334" y="126">16–31 · batch tier</text>`;
-}
-
-function memoryStripSvg(data) {
+  out.push(`<div class="inst" aria-label="cpu threads">
+    <span class="inst-name">cpu</span>
+    <div class="ticks">${ticks}</div>
+    <div class="foot">0–15 guards Haru · 16–31 take everything else</div>
+  </div>`);
+  // GPUs
+  for (const g of data.gpu || []) {
+    const pct = g.total_mib ? (g.used_mib / g.total_mib) * 100 : 0;
+    const cls = pct > 95 ? "danger" : pct > 80 ? "warn" : "";
+    out.push(`<div class="inst" role="img" aria-label="GPU ${g.index}: ${GiB(g.used_mib)} of ${GiB(g.total_mib)} GiB, ${g.util_pct} percent utilization">
+      <span class="inst-name">gpu ${g.index} · vram</span>
+      <div class="bignum">${GiB(g.used_mib)}<small>of ${GiB(g.total_mib)} GiB</small></div>
+      <div class="meter"><span class="${cls}" style="inline-size:${Math.min(100, pct).toFixed(1)}%"></span></div>
+      <div class="foot">utilization ${g.util_pct}%</div>
+    </div>`);
+  }
+  // RAM
   const m = data.memory || {};
-  if (!m.mem_total_bytes) return "";
-  const x = 700, w = 472;
-  const bar = (yy, val, hi, label, color) => {
-    const p = Math.min(1, val / hi);
-    return `<text class="small dim" x="${x}" y="${yy - 8}">${esc(label)}</text>
-      <text class="small mono dim" x="${x + w}" y="${yy - 8}" text-anchor="end">${fmtBytes(val)} / ${fmtBytes(hi)} GiB</text>
-      <rect x="${x}" y="${yy}" width="${w}" height="10" rx="5" fill="var(--panel2)"/>
-      <rect x="${x}" y="${yy}" width="${Math.round(w * p)}" height="10" rx="5" fill="${color}"/>`;
-  };
-  let out = `<text class="mono small dim" x="${x}" y="78">MEMORY</text>`;
-  out += bar(102, m.mem_total_bytes - (m.mem_available_bytes || 0), m.mem_total_bytes, "RAM · resident model cache", "var(--accent)");
-  if (m.swap_total_bytes) out += bar(140, m.swap_total_bytes - m.swap_free_bytes, m.swap_total_bytes, "swap (swappiness 10)", "var(--green)");
-  return out;
-}
-
-function diagramSvg(data) {
-  const services = data.services || [];
-  const leftCol = services.filter(s => s.cpu_tier === "latency" || s.policy === "idle");
-  const rightCol = services.filter(s => !(s.cpu_tier === "latency" || s.policy === "idle") && s.policy !== "on-demand");
-  const demand = services.filter(s => s.policy === "on-demand");
-  const gateState = data.gate ? data.gate.gate : "unknown";
-  const gateColor = gateState === "busy" ? "var(--amber)" : gateState === "idle" ? "var(--green)" : "var(--slate)";
-  const anyBusy = services.some(s => s.busy);
-
-  // gate node
-  const gate = `<g role="img" aria-label="gate ${gateState}">
-    <title>gate: ${gateState}</title>
-    ${gateState === "busy" ? `<circle class="pulse-ring" cx="600" cy="228" r="46" fill="none" stroke="var(--amber)" stroke-width="2"/>` : ""}
-    <circle cx="600" cy="228" r="46" fill="var(--panel)" stroke="${gateColor}" stroke-width="2"/>
-    <text class="mono" x="600" y="224" text-anchor="middle" font-size="13" font-weight="700" fill="${gateColor}">GATE</text>
-    <text class="mono small" x="600" y="240" text-anchor="middle" fill="${gateColor}">${gateState.toUpperCase()}</text>
-  </g>`;
-
-  // signal flows
-  let flows = "";
-  const haru = leftCol[0];
-  if (haru) {
-    flows += `<path d="M 344 228 H 546" stroke="${anyBusy ? "var(--amber)" : "var(--accent)"}" stroke-width="1.5" fill="none"
-      marker-end="url(#${anyBusy ? "arr-b" : "arr-a"})" ${anyBusy ? 'class="flow" stroke-dasharray="7 5"' : "opacity:.5"}/>
-      <text class="small dim" x="445" y="218" text-anchor="middle">busy probe</text>`;
-  }
-  const firstBatch = rightCol[0];
-  if (firstBatch) {
-    const live = gateState === "busy";
-    flows += `<path d="M 654 228 H 856" stroke="${live ? "var(--amber)" : "var(--accent)"}" stroke-width="1.5" fill="none"
-      marker-end="url(#${live ? "arr-b" : "arr-a"})" ${live ? 'class="flow" stroke-dasharray="7 5"' : "opacity:.5"}/>
-      <text class="small dim" x="755" y="218" text-anchor="middle">on_busy → free</text>`;
-  }
-
-  // on-demand pool: 2 rows × 3 tiles, left half
-  let pool = "";
-  demand.slice(0, 6).forEach((s, i) => {
-    const col = i % 3, row = Math.floor(i / 3);
-    pool += blockSvg(s, 28 + col * 186, 300 + row * 64, 178, 56, true);
-  });
-  if (demand.length > 6) pool += `<text class="small dim" x="28" y="430">+${demand.length - 6} more on-demand services</text>`;
-
-  // queue panel: fills the space right of the pool, same height as 2 pool rows
-  const queueX = 620, queueY = 300, queueW = 552;
-  const gw = data.gateway || {};
-  const servedNames = Object.keys(gw.services || {});
-  let queue = `<rect x="${queueX}" y="${queueY}" width="${queueW}" height="128" rx="12" fill="var(--panel)" stroke="var(--line)"/>
-    <text class="mono small dim" x="${queueX + 16}" y="${queueY + 26}">GATEWAY · QUEUE</text>`;
-  let qy = queueY + 58;
-  for (const name of servedNames) {
-    const svc = gw.services[name];
-    const jobs = (gw.jobs || []).filter(j => j.service === name && (j.state === "running" || j.state === "queued"));
-    queue += `<text class="mono small" x="${queueX + 16}" y="${qy}" fill="var(--fg)">${esc(name)}${svc ? `  ~${Math.round(svc.avg_job_seconds)}s/job · served` : ""}</text>`;
-    qy += 26;
-    let qx = queueX + 16, pos = 0;
-    for (const j of jobs) {
-      const running = j.state === "running";
-      const label = running ? "▶ " + j.id.slice(0, 6) : "#" + (++pos) + " " + j.id.slice(0, 6);
-      const w2 = 16 + label.length * 7;
-      if (qx + w2 > queueX + queueW - 16) { qx = queueX + 16; qy += 32; }
-      queue += `<rect x="${qx}" y="${qy - 13}" width="${w2}" height="22" rx="6" fill="var(--panel2)" stroke="${running ? "var(--accent)" : "var(--slate)"}"/>
-        <text class="mono small" x="${qx + 8}" y="${qy + 2}">${esc(label)}</text>`;
-      qx += w2 + 8;
-    }
-    if (!jobs.length) queue += `<text class="small dim" x="${queueX + 16}" y="${qy}">idle — POST /v1/jobs to enqueue</text>`;
-    qy += 36;
-  }
-  if (!servedNames.length) queue += `<text class="small dim" x="${queueX + 16}" y="${qy}">no served services — declare [service.serve] in stack.toml</text>`;
-
-  const gpus = data.gpu || [];
-  return `<svg viewBox="0 0 1200 600" role="group" aria-label="stack machine diagram">
-    <defs>
-      <marker id="arr-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--accent)"/></marker>
-      <marker id="arr-b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--amber)"/></marker>
-    </defs>
-    <rect x="8" y="8" width="1184" height="584" rx="16" fill="none" stroke="var(--line)"/>
-    <text class="mono small dim" x="28" y="36">STACK ${esc(data.gate?.stack || "")} · 2× RTX 3090 · 128 GB</text>
-    ${cpuStripSvg(data)}
-    ${memoryStripSvg(data)}
-    <line x1="28" y1="152" x2="1172" y2="152" stroke="var(--line)"/>
-    ${leftCol.map((s, i) => blockSvg(s, 28, 178 + i * 108, 316, 100)).join("")}
-    ${rightCol.map((s, i) => blockSvg(s, 856, 178 + i * 108, 316, 100)).join("")}
-    ${gate}
-    ${flows}
-    ${pool}
-    ${queue}
-    ${gpus.map((g, i) => gpuCardSvg(g, 28 + i * 584, 446, 560, 140)).join("")}
-  </svg>`;
-}
-
-/* ---------- bottom meters ---------- */
-function metersHtml(data) {
-  const m = data.memory || {};
-  let html = "";
   if (m.mem_total_bytes) {
     const used = m.mem_total_bytes - (m.mem_available_bytes || 0);
-    const pct = used / m.mem_total_bytes * 100;
-    html += `<div class="meter"><h3>RAM <b>${fmtBytes(used)} / ${fmtBytes(m.mem_total_bytes)} GiB</b></h3>
-      <progress value="${pct.toFixed(1)}" max="100" aria-label="RAM ${pct.toFixed(0)} percent used" class="${pct > 90 ? "hot" : ""}"></progress>
-      <div class="sub"><span>${fmtBytes(m.mem_available_bytes || 0)} available</span><span>models stay resident</span></div></div>`;
+    const pct = (used / m.mem_total_bytes) * 100;
+    out.push(`<div class="inst" role="img" aria-label="ram: ${gib(used)} of ${gib(m.mem_total_bytes)} gibibytes in use">
+      <span class="inst-name">memory</span>
+      <div class="bignum">${gib(used)}<small>of ${gib(m.mem_total_bytes)} GiB</small></div>
+      <div class="meter"><span class="${pct > 90 ? "warn" : ""}" style="inline-size:${Math.min(100, pct).toFixed(1)}%"></span></div>
+      <div class="foot">model cache lives here${m.swap_total_bytes ? ` · swap ${gib(m.swap_total_bytes - m.swap_free_bytes)} GiB` : ""}</div>
+    </div>`);
   }
-  if (m.swap_total_bytes) {
-    const used = m.swap_total_bytes - m.swap_free_bytes;
-    const pct = used / m.swap_total_bytes * 100;
-    html += `<div class="meter"><h3>Swap <b>${fmtBytes(used)} GiB</b></h3>
-      <progress value="${pct.toFixed(1)}" max="100" aria-label="swap ${pct.toFixed(0)} percent used" class="${pct > 60 ? "hot" : "good"}"></progress>
-      <div class="sub"><span>swappiness 10 keeps spills off disk</span></div></div>`;
-  }
-  const la = data.loadavg || [];
-  if (la.length) {
-    html += `<div class="meter"><h3>Load <b>${la.map(x => x.toFixed(2)).join(" / ")}</b></h3>
-      <progress value="${(la[0] / 32 * 100).toFixed(1)}" max="100" aria-label="1-minute load versus 32 threads" class="${la[0] > 24 ? "hot" : "good"}"></progress>
-      <div class="sub"><span>1m load vs 32 threads</span><span>32 t</span></div></div>`;
-  }
-  // recent jobs
-  const jobs = ((data.gateway || {}).jobs || []).slice().reverse().slice(0, 8);
-  html += `<div class="meter" id="jobs"><h3>Gateway jobs <b>${jobs.length ? "last " + jobs.length : ""}</b></h3>`;
-  if (!jobs.length) html += `<div class="empty">no jobs yet — POST /v1/jobs</div>`;
-  for (const j of jobs) {
-    const dur = j.finished ? Math.max(0, j.finished - j.created).toFixed(1) + " s" : "";
-    html += `<div class="job-row"><span class="pill ${j.state}">${j.state.toUpperCase()}</span>
-      <span class="jid">${esc(j.id.slice(0, 8))}</span><span>${esc(j.service)}</span><span class="dur">${dur}</span></div>`;
-  }
-  html += `</div>`;
-  // relations legend
-  const rels = (data.services || []).filter(s => s.relations && (s.relations.coexists_with || s.relations.note));
-  if (rels.length) {
-    html += `<div class="meter" id="relations"><h3>Coexistence map</h3>`;
-    for (const s of rels) {
-      html += `<div class="rel-row"><b>${esc(s.name)}${s.relations.coexists_with ? " ⇄ " + esc(s.relations.coexists_with) : ""}</b>
-        <span class="note">${esc(s.relations.note || "")}</span></div>`;
-    }
-    html += `</div>`;
-  }
-  el("meters").innerHTML = html;
+  el("machine").innerHTML = out.join("");
 }
 
-/* ---------- render loop ---------- */
+/* ---------- roster ---------- */
+function renderRoster(data) {
+  const gw = (data.gateway || {}).services || {};
+  const rows = [];
+  const order = { always: 0, shared: 1, idle: 2, nightly: 3, "on-demand": 4 };
+  const sorted = [...(data.services || [])].sort((a, b) => (order[a.policy] ?? 9) - (order[b.policy] ?? 9));
+  for (const s of sorted) {
+    const busy = !!s.busy;
+    const onDemandManual = s.policy === "on-demand" && !s.installed;
+    const lamp = busy ? "busylamp" : onDemandManual || !s.active ? "off" : "on";
+    const stateWord = busy ? "busy now" : onDemandManual ? "on call, not running" : !s.active ? (s.installed ? "stopped" : "not installed") : "running";
+    const role = [s.cpu_tier === "latency" ? "guards the call" : s.policy === "on-demand" ? "on call" : "coexists", s.pinned ? "cpu " + s.pinned : null, s.policy].filter(Boolean).join(" · ");
+    const tags = [];
+    if (s.probe) tags.push(`<span class="tag hot">watches the gate</span>`);
+    if (s.hooks) tags.push(`<span class="tag hot">yields when busy</span>`);
+    if (s.metrics && s.metrics.queue > 0) tags.push(`<span class="tag good">${esc(s.metrics.label)} ${s.metrics.queue}</span>`);
+    const g = gw[s.name];
+    if (g && (g.running || g.queued)) tags.push(`<span class="tag good">${g.running} running · ${g.queued} queued</span>`);
+    else if (g && s.policy === "shared") tags.push(`<span class="tag">served · ~${Math.round(g.avg_job_seconds)}s per job</span>`);
+    rows.push(`<div class="svc${onDemandManual ? " dim" : ""}">
+      <span class="lamp ${lamp}"></span>
+      <span class="who">${esc(s.name)}<small>${esc(role)}</small></span>
+      <span class="state${s.active || busy ? " live" : ""}">${stateWord}</span>
+      <span class="tags">${tags.join("")}</span>
+      ${s.relations && (s.relations.note || s.relations.coexists_with) ? `<span class="note">${s.relations.coexists_with ? esc(s.name) + " stands down for " + esc(s.relations.coexists_with) + " — " : ""}${esc(s.relations.note || "")}</span>` : ""}
+    </div>`);
+  }
+  el("roster").innerHTML = `<div class="wrap">${rows.join("")}</div>`;
+}
+
+/* ---------- queue + recent jobs ---------- */
+function renderFeed(data) {
+  const gw = data.gateway || {};
+  const out = [];
+  for (const name of Object.keys(gw.services || {})) {
+    const svc = gw.services[name];
+    const jobs = (gw.jobs || []).filter(j => j.service === name && (j.state === "running" || j.state === "queued"));
+    let chips = "";
+    jobs.forEach((j, i) => {
+      if (j.state === "running") chips += `<span class="chip run"><span class="dot"></span>running · ${esc(j.id.slice(0, 6))}</span>`;
+      else chips += `<span class="chip wait">queued #${i + 1} · ${esc(j.id.slice(0, 6))}</span>`;
+    });
+    const eta = svc && svc.avg_job_seconds ? `~${Math.round(svc.avg_job_seconds)}s per job` : "";
+    out.push(`<div class="feedrow">
+      <span class="name">queue · ${esc(name)}${eta ? " · " + eta : ""}</span>
+      ${chips || `<span class="idle-line">empty — send work with <code>POST /v1/jobs</code></span>`}
+    </div>`);
+  }
+  const recent = (gw.jobs || []).slice(-4).reverse();
+  for (const j of recent) {
+    const dur = j.finished ? Math.max(0, j.finished - j.created).toFixed(1) + " s" : "";
+    const mark = j.state === "done" ? "done" : j.state === "failed" ? "failed" : j.state;
+    out.push(`<div class="feedrow"><span class="name">recent</span><span class="done-line"><b>${esc(j.id.slice(0, 6))}</b> · ${esc(j.service)} · ${mark}${dur ? " · " + dur : ""}</span></div>`);
+  }
+  if (!out.length) out.push(`<div id="empty-hint">No jobs yet. This page also answers <code>POST /v1/jobs</code> — work lands here the moment it's submitted.</div>`);
+  el("feed").innerHTML = out.join("");
+}
+
+/* ---------- loop ---------- */
 let failures = 0;
 async function tick() {
   try {
     const res = await fetch("/api/status", { cache: "no-store" });
     const data = await res.json();
-    window._data = data;
     failures = 0;
     el("offline").style.display = "none";
-    el("stack-name").textContent = data.gate ? " · " + data.gate.stack : "";
-    gateBanner(data);
-    el("diagram").innerHTML = diagramSvg(data);
-    metersHtml(data);
-    el("ts").textContent = data.ts || "";
+    renderTally(data);
+    renderMachine(data);
+    renderRoster(data);
+    renderFeed(data);
   } catch (e) {
     if (++failures === 3) el("offline").style.display = "block";
   }
 }
 el("pause").addEventListener("click", () => {
   const on = document.body.classList.toggle("paused");
-  el("pause").textContent = on ? "▶ resume motion" : "❚❚ pause motion";
+  el("pause").textContent = on ? "resume motion" : "pause motion";
   el("pause").setAttribute("aria-pressed", String(on));
 });
 tick();

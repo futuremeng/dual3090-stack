@@ -1,0 +1,137 @@
+"""Render systemd slices, service units, drop-ins and sysctl files from a stack config.
+
+Pure string generation — no systemd calls here, so ``stackctl render`` works on
+any machine and ``stackctl install`` is just copy-and-reload on top.
+"""
+
+from __future__ import annotations
+
+from .config import StackConfig
+
+UNIT_DIR = "/etc/systemd/system"
+SYSCTL_DIR = "/etc/sysctl.d"
+SYSCTL_FILE = "99-stackctl.conf"
+GATE_UNIT = "stack-gate.service"
+GATE_SLICE = "stack-gate.slice"
+
+
+def _escape_exec(cmd: str) -> str:
+    """Quote cmd for ExecStart=/bin/sh -c '...'; single quotes inside need shell escaping."""
+    return cmd.replace("'", "'\\''")
+
+
+def render_slice(name: str, description: str, cpus: str | None) -> str:
+    lines = [
+        "[Unit]",
+        f"Description={description}",
+        "",
+        "[Slice]",
+    ]
+    if cpus:
+        lines.append(f"AllowedCPUs={cpus}")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def render_latency_slice(cfg: StackConfig) -> str:
+    return render_slice("stack-latency.slice", "stackctl: latency-critical services", cfg.cpu.latency_cpus)
+
+
+def render_batch_slice(cfg: StackConfig) -> str:
+    return render_slice("stack-batch.slice", "stackctl: bursty / batch services", cfg.cpu.batch_cpus)
+
+
+def render_service(cfg: StackConfig, service) -> str | None:
+    """Unit for a stackctl-managed service (created from its start_cmd)."""
+    if not service.start_cmd or service.unit:
+        return None  # it lives in its own unit or nowhere; no unit to render
+    slice_name = f"stack-{service.cpu}.slice" if service.cpu in ("latency", "batch") else None
+    wants = ["multi-user.target"] if service.policy == "always" else []
+    after = ["network-online.target"]
+    if slice_name:
+        after.append(slice_name)
+
+    lines = [
+        "[Unit]",
+        f"Description=stackctl: {service.name} ({service.policy})",
+        f"After={','.join(after)}",
+        f"Wants={','.join(wants)}" if wants else "# Wants=",
+        "",
+        "[Service]",
+        "Type=simple",
+    ]
+    if slice_name:
+        lines.append(f"Slice={slice_name}")
+    lines += [
+        f"ExecStart=/bin/sh -c '{_escape_exec(service.start_cmd)}'",
+        "Restart=on-failure",
+        "RestartSec=5",
+        "",
+        "[Install]",
+        "WantedBy=multi-user.target",
+        "",
+    ]
+    return "\n".join(line for line in lines if not line.startswith("# "))
+
+
+def render_dropin(cfg: StackConfig, service) -> tuple[str, str]:
+    """Override dropping CPU affinity onto a pre-existing unit (service.unit set)."""
+    cpus = cfg.cpu.tier_cpus(service.cpu) if service.cpu else None
+    lines = [
+        "[Service]",
+        f"# installed by stackctl for stack {cfg.name!r}, service {service.name!r}",
+    ]
+    if cpus:
+        lines.append(f"CPUAffinity={cpus}")
+    else:
+        lines.append("CPUAffinity=")  # clear affinity: unpin
+    lines.append("")
+    return service.unit, "\n".join(lines)
+
+
+def render_sysctl(cfg: StackConfig) -> str | None:
+    if cfg.tune.swappiness is None:
+        return None
+    return "\n".join([
+        f"# installed by stackctl for stack {cfg.name!r}",
+        f"vm.swappiness = {cfg.tune.swappiness}",
+        "",
+    ])
+
+
+def render_gate_unit(cfg: StackConfig, config_path: str, python: str = "/usr/bin/python3") -> str:
+    return "\n".join([
+        "[Unit]",
+        f"Description=stackctl gate for stack {cfg.name!r}",
+        "After=network-online.target",
+        "",
+        "[Service]",
+        "Type=exec",
+        f"Slice={GATE_SLICE}",
+        f"ExecStart={python} -m stackctl.cli gate {config_path}",
+        "Restart=always",
+        "RestartSec=3",
+        "",
+        "[Install]",
+        "WantedBy=multi-user.target",
+        "",
+    ])
+
+
+def rendered_files(cfg: StackConfig, config_path: str, python: str = "/usr/bin/python3") -> dict[str, str]:
+    """Everything ``stackctl install`` would write, keyed by path under the unit dir."""
+    files: dict[str, str] = {}
+    if cfg.cpu.latency_cpus:
+        files["stack-latency.slice"] = render_latency_slice(cfg)
+    if cfg.cpu.batch_cpus:
+        files["stack-batch.slice"] = render_batch_slice(cfg)
+    for service in cfg.services:
+        unit = render_service(cfg, service)
+        if unit:
+            files[f"stack-{service.name}.service"] = unit
+        if service.unit and service.cpu:
+            unit_name, dropin = render_dropin(cfg, service)
+            files[f"{unit_name}.d/50-stackctl.conf"] = dropin
+    files[GATE_UNIT] = render_gate_unit(cfg, config_path, python)
+    files[GATE_SLICE] = render_slice(GATE_SLICE, "stackctl: gate daemon", None)
+    return files

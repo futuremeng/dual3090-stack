@@ -1,0 +1,106 @@
+# dual3090 — example stack for a 2x RTX 3090 + i9-13900K box.
+#
+# This file documents one real deployment; copy it, delete what you don't run,
+# keep what you do. Nothing here is special-cased in code: every service below
+# is an ordinary declaration.
+#
+# Layout assumptions:
+#   * 13900K: P-cores 0-7 (+ hyperthreads = 0-15), E-cores 16-31
+#   * Haru-122B owns ~21 GB of VRAM on each 3090 and ~60 GB of pinned-ish RAM
+#   * everything else fights for the remaining ~2 GB per card, or waits
+
+[stack]
+name = "dual3090"
+
+[cpu]
+latency_cpus = "0-15"    # realtime services (Haru decode threads are memory-bandwidth bound; keep them on P-cores)
+batch_cpus = "16-31"     # image gen, OCR, training: E-cores only
+
+[tune]
+swappiness = 10          # 128 GB RAM: paging a latency-critical model out is the worst outcome
+
+[gate]
+poll_seconds = 10
+idle_after_minutes = 10  # batch work may start 10 min after the last call ends
+
+# --------------------------------------------------------------------------
+# Primary: always on, feeds the gate. Haru-122B on llama.cpp, 2x 3090.
+# "Busy" = any established WebSocket on 8998 (an active conversation).
+# --------------------------------------------------------------------------
+[[service]]
+name = "haru"
+policy = "always"
+cpu = "latency"
+start_cmd = """
+cd /tmp && export CUDA_VISIBLE_DEVICES=0,1 \
+  && export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+  && export LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libstdc++.so.6 \
+  && haru-llama-server --host 0.0.0.0 --port 8998 \
+     --gpu-expert-layers 18 --threads 4 --dry-multiplier 1.0 \
+     --reference-dir /mnt/data/services/Haru/references
+"""
+busy_probe = {
+  kind = "command",
+  cmd = "ss -tnH state established '( sport = :8998 or dport = :8998 )' | wc -l",
+  busy_when = "stdout-gt:0",
+}
+
+# --------------------------------------------------------------------------
+# Shared: ComfyUI keeps running, but releases VRAM whenever a call starts.
+# With 128 GB RAM, drop --disable-smart-memory so evicted models stay warm in
+# RAM instead of being re-read from the 4 TB disk on the next generation.
+# --------------------------------------------------------------------------
+[[service]]
+name = "comfyui"
+policy = "shared"
+cpu = "batch"
+start_cmd = "/mnt/data/services/ComfyUI/.venv/bin/python /mnt/data/services/ComfyUI/main.py --listen 0.0.0.0 --port 8188 --disable-auto-launch --preview-method auto"
+on_busy = "curl -s -X POST http://127.0.0.1:8188/free -H 'Content-Type: application/json' -d '{\"unload_models\": true, \"free_memory\": true}'"
+on_idle = "curl -s -X POST http://127.0.0.1:8188/free -H 'Content-Type: application/json' -d '{\"unload_models\": false, \"free_memory\": false}'"
+
+# --------------------------------------------------------------------------
+# Idle: MiniMax-H3 video generation (ncnn/Vulkan — no CUDA context, only raw
+# VRAM) and MinerU document parsing run only while nobody is talking.
+# Replace the start/stop commands with your worker or queue runner.
+# --------------------------------------------------------------------------
+[[service]]
+name = "h3-video-worker"
+policy = "idle"
+cpu = "batch"
+on_idle = "/mnt/data/services/h3-ncnn-vulkan/run-worker.sh start"
+on_busy = "/mnt/data/services/h3-ncnn-vulkan/run-worker.sh stop"
+
+[[service]]
+name = "mineru-popo"
+policy = "idle"
+cpu = "batch"
+start_cmd = "/mnt/data/services/narrative-operator-MinerU-Popo/.venv/bin/python -m popo.serve"
+stop_cmd = "systemctl stop stack-mineru-popo"
+
+# --------------------------------------------------------------------------
+# Nightly: trainings and long batches that should not care about calls.
+# jev-gec / jev-llm training, SUPIR restoration, big corpus parses.
+# --------------------------------------------------------------------------
+[[service]]
+name = "jev-train"
+policy = "nightly"
+cpu = "batch"
+windows = ["01:00-08:00"]
+start_cmd = "/home/jiulu/one-pattern-env/bin/python /mnt/data/github/jev-gec/train/run.sh"
+stop_cmd = "systemctl stop stack-jev-train"
+
+# --------------------------------------------------------------------------
+# On-demand: stackctl never touches these; they just get CPU pinning if they
+# already run as units. Strata's 121 GB Qwen3.8 pack cannot coexist with
+# Haru on 2x24 GB — stop Haru (systemctl stop stack-haru) to run it.
+# --------------------------------------------------------------------------
+[[service]]
+name = "strata"
+policy = "on-demand"
+cpu = "batch"
+unit = "strata-server.service"
+
+[[service]]
+name = "openmaic"
+policy = "on-demand"
+unit = "openmaic.service"

@@ -1,0 +1,164 @@
+"""``stackctl`` command line."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from . import __version__
+from .config import ConfigError, StackConfig
+from .gate import GateDaemon
+from .install import Installer
+from . import units as U
+
+
+def _log(level: str) -> None:
+    logging.basicConfig(
+        level=getattr(logging, level.upper(), logging.INFO),
+        format="%(asctime)s %(name)s %(levelname)s %(message)s",
+    )
+
+
+def _load(args: argparse.Namespace) -> StackConfig:
+    try:
+        return StackConfig.load(args.config)
+    except ConfigError as exc:
+        sys.exit(f"config error: {exc}")
+
+
+def cmd_check(args: argparse.Namespace) -> None:
+    cfg = _load(args)
+    print(f"stack {cfg.name!r}: OK — {len(cfg.services)} service(s)")
+    for s in cfg.services:
+        cpu = f" [{s.cpu} CPUs]" if s.cpu else ""
+        probe = " (gate input)" if s in cfg.gate_inputs else ""
+        print(f"  {s.name:<24} {s.policy:<10}{cpu}{probe}")
+
+
+def cmd_render(args: argparse.Namespace) -> None:
+    cfg = _load(args)
+    installer = Installer(cfg, args.config, python=args.python or shutil.which("python3"))
+    files = installer.files()
+    if args.out_dir:
+        out = Path(args.out_dir)
+        out.mkdir(parents=True, exist_ok=True)
+        for path, text in files.items():
+            dest = out / path.relative_to(installer.unit_dir)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(text, encoding="utf-8")
+            print(dest)
+    else:
+        for path, text in sorted(files.items()):
+            print(f"===== {path} =====\n{text}")
+    sysctl = U.render_sysctl(cfg)
+    if sysctl:
+        print(f"===== {U.SYSCTL_DIR}/{U.SYSCTL_FILE} =====\n{sysctl}")
+
+
+def cmd_install(args: argparse.Namespace) -> None:
+    cfg = _load(args)
+    installer = Installer(cfg, args.config, prefix=Path(args.prefix), python=args.python)
+    written = installer.install(dry_run=args.dry_run, start=not args.no_start)
+    if args.dry_run:
+        print(f"{len(written)} file(s) would be written")
+    else:
+        print(f"installed {len(written)} file(s); gate: systemctl status {U.GATE_UNIT}")
+
+
+def cmd_uninstall(args: argparse.Namespace) -> None:
+    cfg = _load(args)
+    Installer(cfg, args.config, prefix=Path(args.prefix)).uninstall(dry_run=args.dry_run)
+
+
+def cmd_gate(args: argparse.Namespace) -> None:
+    cfg = _load(args)
+    daemon = GateDaemon(cfg)
+    try:
+        daemon.run()
+    except KeyboardInterrupt:
+        pass
+
+
+def cmd_status(args: argparse.Namespace) -> None:
+    cfg = _load(args)
+    state_path = Path(cfg.gate.state_file)
+    if state_path.exists():
+        print(json.dumps(json.loads(state_path.read_text(encoding="utf-8")), indent=2))
+    else:
+        print(f"no state file at {state_path} — is the gate running?")
+    print()
+    for service in cfg.services:
+        unit = cfg.unit_name(service)
+        result = subprocess.run(  # noqa: S603, S607
+            ["systemctl", "is-active", "--quiet", unit], check=False
+        )
+        mark = "active" if result.returncode == 0 else "inactive"
+        print(f"  {service.name:<24} {service.policy:<10} {unit:<28} {mark}")
+    if shutil.which("nvidia-smi"):
+        print()
+        result = subprocess.run(  # noqa: S603, S607
+            ["nvidia-smi", "--query-gpu=index,memory.used,memory.total", "--format=csv,noheader"],
+            capture_output=True, text=True, check=False,
+        )
+        print(result.stdout.strip())
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="stackctl",
+        description="Schedule a shared GPU/CPU box between realtime and bursty model services.",
+    )
+    parser.add_argument("--version", action="version", version=f"stackctl {__version__}")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    def add_config(p: argparse.ArgumentParser, required: bool = True) -> None:
+        p.add_argument("--config", "-c", default="stack.toml", help="stack TOML config (default: ./stack.toml)")
+
+    p = sub.add_parser("check", help="validate a config and list what it declares")
+    add_config(p)
+    p.set_defaults(func=cmd_check)
+
+    p = sub.add_parser("render", help="print or write the systemd files without installing")
+    add_config(p)
+    p.add_argument("--out-dir", help="write files here instead of printing")
+    p.add_argument("--python", help="python interpreter for the gate unit (auto-detected)")
+    p.set_defaults(func=cmd_render)
+
+    p = sub.add_parser("install", help="install units + sysctl, reload systemd, start the gate")
+    add_config(p)
+    p.add_argument("--prefix", default="/", help="install under this root instead of / (testing)")
+    p.add_argument("--python", help="python interpreter for the gate unit (auto-detected)")
+    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--no-start", action="store_true", help="install units but do not enable/start anything")
+    p.set_defaults(func=cmd_install)
+
+    p = sub.add_parser("uninstall", help="remove stackctl units and sysctl file")
+    add_config(p)
+    p.add_argument("--prefix", default="/")
+    p.add_argument("--dry-run", action="store_true")
+    p.set_defaults(func=cmd_uninstall)
+
+    p = sub.add_parser("gate", help="run the gate daemon in the foreground")
+    add_config(p)
+    p.set_defaults(func=cmd_gate)
+
+    p = sub.add_parser("status", help="gate state, unit states and GPU memory")
+    add_config(p)
+    p.set_defaults(func=cmd_status)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = build_parser().parse_args(argv)
+    _log("info")
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

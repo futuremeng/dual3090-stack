@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stackctl"
+version = "0.1.0"
+description = "Time-share a hybrid-core CPU and a handful of GPUs between latency-critical and bursty model services"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+keywords = ["gpu", "scheduling", "systemd", "inference", "llama.cpp", "comfyui"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: System Administrators",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: System :: Systems Administration",
+]
+
+# Zero runtime dependencies: tomllib, urllib and subprocess carry it.
+dependencies = []
+
+[project.scripts]
+stackctl = "stackctl.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["stackctl*"]

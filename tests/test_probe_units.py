@@ -143,10 +143,16 @@ class TestInstall(unittest.TestCase):
 
     def test_user_installer_uses_user_unit_dir(self):
         from pathlib import Path as P
+        from unittest.mock import patch
         cfg = StackConfig.load(EXAMPLE)
         installer = Installer(cfg, EXAMPLE, user=True)
         self.assertEqual(installer.unit_dir, P.home() / ".config" / "systemd" / "user")
         self.assertIsNone(installer.sysctl_dir)
+        # --user must arrive as a single argv element, never string-split
+        with patch("stackctl.install.subprocess.run") as run:
+            run.return_value.returncode = 0
+            installer._systemctl("daemon-reload")
+        self.assertEqual(run.call_args[0][0], ["systemctl", "--user", "daemon-reload"])
 
     def test_uninstall_removes(self):
         with TemporaryDirectory() as tmp:

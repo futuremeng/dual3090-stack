@@ -98,7 +98,7 @@ class Installer:
     # -- helpers -----------------------------------------------------------
 
     def _systemctl(self, *args: str, check: bool = True) -> None:
-        cmd = ["systemctl", *("--user" if self.user else []), *args]
+        cmd = ["systemctl", *(["--user"] if self.user else []), *args]
         log.info("$ %s", " ".join(cmd))
         result = subprocess.run(cmd, capture_output=True, text=True, check=False)  # noqa: S603
         if result.returncode != 0 and check:

@@ -7,7 +7,7 @@
 <style>
   :root {
     --bg: #0d1117; --panel: #161d27; --panel2: #1d2733; --line: #2b3644;
-    --fg: #dbe4ee; --dim: #8b98a8; --accent: #4da3ff;
+    --fg: #dbe4ee; --dim: #94a2b2; --accent: #4da3ff;
     --green: #3fb960; --red: #e5534b; --amber: #d29922; --slate: #55606c;
     --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
     --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -162,24 +162,26 @@ function blockSvg(s, x, y, w, h, compact) {
 
 function gpuCardSvg(gpu, x, y, w, h) {
   const pct = Math.round((gpu.used_mib / gpu.total_mib) * 100);
-  const r = 38, C = 2 * Math.PI * r;
+  const r = 32, C = 2 * Math.PI * r;
+  const rcx = x + 78, rcy = y + 72; // ring center: 44px below card top, 54px bottom margin left for caption
   const ringColor = pct > 95 ? "var(--red)" : "var(--accent)";
-  const utilW = Math.max(2, Math.round(gpu.util_pct / 100 * (w - 220)));
+  const barX = x + 156, barW = w - 190;
+  const utilW = Math.max(2, Math.round(gpu.util_pct / 100 * barW));
   const utilColor = gpu.util_pct > 60 ? "var(--green)" : "var(--accent)";
   return `<g role="img" aria-label="GPU ${gpu.index} vram ${pct} percent used, utilization ${gpu.util_pct} percent">
     <title>GPU ${gpu.index}: ${fmtGiB(gpu.used_mib)}/${fmtGiB(gpu.total_mib)} GiB VRAM, ${gpu.util_pct}% util</title>
     <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="var(--panel)" stroke="var(--line)"/>
     <text class="mono small" x="${x + 16}" y="${y + 24}" fill="var(--dim)">GPU ${gpu.index} · ${esc(gpu.name)}</text>
-    <circle cx="${x + 80}" cy="${y + h / 2 + 8}" r="${r}" fill="none" stroke="var(--panel2)" stroke-width="9"/>
-    <circle cx="${x + 80}" cy="${y + h / 2 + 8}" r="${r}" fill="none" stroke="${ringColor}" stroke-width="9"
+    <circle cx="${rcx}" cy="${rcy}" r="${r}" fill="none" stroke="var(--panel2)" stroke-width="8"/>
+    <circle cx="${rcx}" cy="${rcy}" r="${r}" fill="none" stroke="${ringColor}" stroke-width="8"
       stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct / 100)).toFixed(1)}"
-      transform="rotate(-90 ${x + 80} ${y + h / 2 + 8})"/>
-    <text class="mono" x="${x + 80}" y="${y + h / 2 + 12}" text-anchor="middle" font-size="16" font-weight="700">${pct}%</text>
-    <text class="dim small mono" x="${x + 80}" y="${y + h / 2 + 62}" text-anchor="middle">VRAM</text>
-    <text x="${x + 160}" y="${y + 62}" font-size="13">${fmtGiB(gpu.used_mib)} <tspan fill="var(--dim)">/ ${fmtGiB(gpu.total_mib)} GiB</tspan></text>
-    <text class="dim small" x="${x + 160}" y="${y + 88}">utilization ${gpu.util_pct}%</text>
-    <rect x="${x + 160}" y="${y + 96}" width="${w - 220}" height="8" rx="4" fill="var(--panel2)"/>
-    <rect x="${x + 160}" y="${y + 96}" width="${utilW}" height="8" rx="4" fill="${utilColor}"/>
+      transform="rotate(-90 ${rcx} ${rcy})"/>
+    <text class="mono" x="${rcx}" y="${rcy + 5}" text-anchor="middle" font-size="15" font-weight="700">${pct}%</text>
+    <text class="dim small mono" x="${rcx}" y="${y + 126}" text-anchor="middle">VRAM</text>
+    <text x="${barX}" y="${y + 58}" font-size="14" font-weight="600">${fmtGiB(gpu.used_mib)} <tspan class="dim" font-weight="400">/ ${fmtGiB(gpu.total_mib)} GiB</tspan></text>
+    <text class="dim small" x="${barX}" y="${y + 84}">utilization ${gpu.util_pct}%</text>
+    <rect x="${barX}" y="${y + 94}" width="${barW}" height="8" rx="4" fill="var(--panel2)"/>
+    <rect x="${barX}" y="${y + 94}" width="${utilW}" height="8" rx="4" fill="${utilColor}"/>
   </g>`;
 }
 

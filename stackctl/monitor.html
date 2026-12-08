@@ -134,7 +134,7 @@ function serviceState(s) {
   return "active";
 }
 
-function blockSvg(s, x, y, w, h) {
+function blockSvg(s, x, y, w, h, compact) {
   const st = serviceState(s);
   const color = STATE_COLOR[st];
   const badges = [];
@@ -147,22 +147,25 @@ function blockSvg(s, x, y, w, h) {
   if (s.busy) badges.push("BUSY");
   const dash = st === "manual" || st === "off" ? ' stroke-dasharray="5 4"' : "";
   const badgeText = badges.map(esc).join("  ·  ");
+  const meta = [s.pinned ? s.cpu_tier + " · cpu " + s.pinned : s.cpu_tier, st].filter(Boolean).join(" · ");
+  const nameFont = compact ? 13 : 14;
+  const policyTag = compact ? "" : `<text class="dim mono small" x="${x + w - 12}" y="${y + 24}" text-anchor="end">${esc(s.policy)}</text>`;
   return `<g role="img" aria-label="${esc(s.name)}: ${st}">
     <title>${esc(s.name)} — ${st}${s.relations?.note ? "\n" + esc(s.relations.note) : ""}</title>
     <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="var(--panel2)" stroke="${color}" stroke-width="1.5"${dash}/>
     <circle cx="${x + 16}" cy="${y + 20}" r="5" fill="${color}"/>
-    <text x="${x + 30}" y="${y + 25}" font-size="14" font-weight="700">${esc(s.name)}</text>
-    <text class="dim mono small" x="${x + w - 12}" y="${y + 24}" text-anchor="end">${esc(s.policy)}</text>
-    <text class="dim small" x="${x + 14}" y="${y + 46}">${s.pinned ? esc(s.cpu_tier) + " · cpu " + esc(s.pinned) + " · " : esc(s.cpu_tier) + " · "}${st}</text>
+    <text x="${x + 30}" y="${y + 25}" font-size="${nameFont}" font-weight="700">${esc(s.name)}</text>
+    ${policyTag}
+    <text class="dim small" x="${x + 14}" y="${y + (compact ? 44 : 46)}">${esc(meta)}</text>
     ${badgeText ? `<text class="small" x="${x + 14}" y="${y + 64}" fill="var(--accent)">${badgeText}</text>` : ""}
-    ${s.relations?.coexists_with ? `<text class="dim small" x="${x + 14}" y="${y + h - 8}" font-style="italic">coexists with ${esc(s.relations.coexists_with)}</text>` : ""}
+    ${s.relations?.coexists_with && !compact ? `<text class="dim small" x="${x + 14}" y="${y + h - 8}" font-style="italic">coexists with ${esc(s.relations.coexists_with)}</text>` : ""}
   </g>`;
 }
 
 function gpuCardSvg(gpu, x, y, w, h) {
   const pct = Math.round((gpu.used_mib / gpu.total_mib) * 100);
   const r = 38, C = 2 * Math.PI * r;
-  const ringColor = pct > 90 ? "var(--red)" : pct > 75 ? "var(--amber)" : "var(--accent)";
+  const ringColor = pct > 95 ? "var(--red)" : "var(--accent)";
   const utilW = Math.max(2, Math.round(gpu.util_pct / 100 * (w - 220)));
   const utilColor = gpu.util_pct > 60 ? "var(--green)" : "var(--accent)";
   return `<g role="img" aria-label="GPU ${gpu.index} vram ${pct} percent used, utilization ${gpu.util_pct} percent">
@@ -274,7 +277,7 @@ function diagramSvg(data) {
   // on-demand pool
   let pool = "";
   demand.slice(0, 6).forEach((s, col) => {
-    pool += blockSvg(s, 28 + col * 194, 300, 182, 58);
+    pool += blockSvg(s, 28 + col * 194, 300, 182, 58, true);
   });
   if (demand.length > 6) pool += `<text class="small dim" x="28" y="380">+${demand.length - 6} more on-demand services</text>`;
 

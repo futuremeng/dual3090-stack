@@ -82,6 +82,8 @@ class TestUnits(unittest.TestCase):
     def test_latency_slice_pins_p_cores(self):
         text = U.render_latency_slice(self.cfg)
         self.assertIn("AllowedCPUs=0-15", text)
+        # CPUAffinity works without cgroup cpuset delegation (user-level installs)
+        self.assertIn("CPUAffinity=0-15", text)
 
     def test_haru_unit_goes_in_latency_slice(self):
         haru = next(s for s in self.cfg.services if s.name == "haru")

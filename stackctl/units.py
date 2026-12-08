@@ -34,7 +34,12 @@ def render_slice(name: str, description: str, cpus: str | None) -> str:
         "[Slice]",
     ]
     if cpus:
+        # AllowedCPUs needs the cgroup cpuset controller delegated to the subtree
+        # (root installs, or Delegate= in user mode); CPUAffinity is applied by
+        # systemd itself with sched_setaffinity and always works. Both: the
+        # kernel takes the intersection, and neither can leave a service unpinned.
         lines.append(f"AllowedCPUs={cpus}")
+        lines.append(f"CPUAffinity={cpus}")
     lines.append("")
     return "\n".join(lines)
 

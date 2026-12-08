@@ -206,12 +206,12 @@ function renderWiring(data) {
   // CPU bus taps
   if (primary) {
     body += `<line x1="24" y1="44" x2="340" y2="44" stroke="var(--hair2)"/>
-      <line x1="182" y1="44" x2="182" y2="80" stroke="var(--hair2)"/>
+      <line x1="182" y1="44" x2="182" y2="86" stroke="var(--hair2)"/>
       <text class="lbl" x="24" y="32">P 0–15 · latency tier — never yields</text>`;
   }
   if (coex[0]) {
     body += `<line x1="852" y1="44" x2="1176" y2="44" stroke="var(--hair2)"/>
-      <line x1="1014" y1="44" x2="1014" y2="80" stroke="var(--hair2)"/>
+      <line x1="1014" y1="44" x2="1014" y2="86" stroke="var(--hair2)"/>
       <text class="lbl" x="1176" y="32" text-anchor="end">E 16–31 · batch tier — yields on call</text>`;
   }
 

@@ -70,7 +70,6 @@
   .sub { display: flex; justify-content: space-between; margin-top: 7px; font: 11px var(--mono); color: var(--dim); }
 
   /* ---------- jobs ---------- */
-  #jobs { grid-column: 1 / -1; }
   .job-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--line); font: 12px var(--mono); }
   .job-row:last-child { border-bottom: 0; }
   .pill { font: 10px var(--mono); font-weight: 700; letter-spacing: .5px; border-radius: 6px; padding: 2px 8px; border: 1px solid; }
@@ -83,7 +82,6 @@
   .empty { color: var(--slate); font-size: 12px; padding: 8px 0; }
 
   /* ---------- relations ---------- */
-  #relations { grid-column: 1 / -1; }
   .rel-row { display: flex; gap: 10px; align-items: baseline; padding: 5px 0; font-size: 12px; }
   .rel-row b { color: var(--accent); font-family: var(--mono); font-weight: 600; }
   .rel-row .note { color: var(--dim); }
@@ -147,7 +145,7 @@ function blockSvg(s, x, y, w, h, compact) {
   if (s.busy) badges.push("BUSY");
   const dash = st === "manual" || st === "off" ? ' stroke-dasharray="5 4"' : "";
   const badgeText = badges.map(esc).join("  ·  ");
-  const meta = [s.pinned ? s.cpu_tier + " · cpu " + s.pinned : s.cpu_tier, st].filter(Boolean).join(" · ");
+  const meta = compact ? st : [s.pinned ? s.cpu_tier + " · cpu " + s.pinned : s.cpu_tier, st].filter(Boolean).join(" · ");
   const nameFont = compact ? 13 : 14;
   const policyTag = compact ? "" : `<text class="dim mono small" x="${x + w - 12}" y="${y + 24}" text-anchor="end">${esc(s.policy)}</text>`;
   return `<g role="img" aria-label="${esc(s.name)}: ${st}">
@@ -255,39 +253,48 @@ function diagramSvg(data) {
       <text class="small dim" x="755" y="218" text-anchor="middle">on_busy → free</text>`;
   }
 
-  // queue conveyor for gateway-served services
-  let queue = "";
+  // on-demand pool: 2 rows × 3 tiles, left half
+  let pool = "";
+  demand.slice(0, 6).forEach((s, i) => {
+    const col = i % 3, row = Math.floor(i / 3);
+    pool += blockSvg(s, 28 + col * 186, 300 + row * 64, 178, 56, true);
+  });
+  if (demand.length > 6) pool += `<text class="small dim" x="28" y="430">+${demand.length - 6} more on-demand services</text>`;
+
+  // queue panel: fills the space right of the pool, same height as 2 pool rows
+  const queueX = 620, queueY = 300, queueW = 552;
   const gw = data.gateway || {};
   const servedNames = Object.keys(gw.services || {});
+  let queue = `<rect x="${queueX}" y="${queueY}" width="${queueW}" height="128" rx="12" fill="var(--panel)" stroke="var(--line)"/>
+    <text class="mono small dim" x="${queueX + 16}" y="${queueY + 26}">GATEWAY · QUEUE</text>`;
+  let qy = queueY + 52;
   for (const name of servedNames) {
     const svc = gw.services[name];
     const jobs = (gw.jobs || []).filter(j => j.service === name && (j.state === "running" || j.state === "queued"));
-    queue += `<text class="mono small dim" x="700" y="404">QUEUE · ${esc(name)}${svc ? ` · ~${Math.round(svc.avg_job_seconds)}s/job` : ""}</text>`;
-    let qx = 700;
-    const chip = (label, color) => {
-      const w = 14 + label.length * 7;
-      queue += `<rect x="${qx}" y="412" width="${w}" height="22" rx="6" fill="var(--panel2)" stroke="${color}"/>
-        <text class="mono small" x="${qx + 8}" y="427">${esc(label)}</text>`;
-      qx += w + 8;
-    };
-    for (const j of jobs) chip(j.state === "running" ? "▶ running " + j.id.slice(0, 6) : "#" + jobs.indexOf(j) + " " + j.id.slice(0, 6), j.state === "running" ? "var(--accent)" : "var(--slate)");
-    if (!jobs.length) queue += `<text class="small dim" x="700" y="427">idle — POST /v1/jobs to enqueue</text>`;
+    queue += `<text class="mono small" x="${queueX + 16}" y="${qy}">${esc(name)}</text>`;
+    if (svc) queue += `<text class="mono small dim" x="${queueX + 130}" y="${qy}">~${Math.round(svc.avg_job_seconds)}s/job · served</text>`;
+    let qx = queueX + 280, pos = 0;
+    for (const j of jobs) {
+      const running = j.state === "running";
+      const label = running ? "▶ " + j.id.slice(0, 6) : "#" + (++pos) + " " + j.id.slice(0, 6);
+      const w2 = 16 + label.length * 7;
+      if (qx + w2 > queueX + queueW - 16) { qx = queueX + 280; qy += 32; }
+      queue += `<rect x="${qx}" y="${qy - 13}" width="${w2}" height="22" rx="6" fill="var(--panel2)" stroke="${running ? "var(--accent)" : "var(--slate)"}"/>
+        <text class="mono small" x="${qx + 8}" y="${qy + 2}">${esc(label)}</text>`;
+      qx += w2 + 8;
+    }
+    if (!jobs.length) queue += `<text class="small dim" x="${queueX + 280}" y="${qy}">idle — POST /v1/jobs to enqueue</text>`;
+    qy += 36;
   }
-
-  // on-demand pool
-  let pool = "";
-  demand.slice(0, 6).forEach((s, col) => {
-    pool += blockSvg(s, 28 + col * 194, 300, 182, 58, true);
-  });
-  if (demand.length > 6) pool += `<text class="small dim" x="28" y="380">+${demand.length - 6} more on-demand services</text>`;
+  if (!servedNames.length) queue += `<text class="small dim" x="${queueX + 16}" y="${qy}">no served services — declare [service.serve] in stack.toml</text>`;
 
   const gpus = data.gpu || [];
-  return `<svg viewBox="0 0 1200 640" role="group" aria-label="stack machine diagram">
+  return `<svg viewBox="0 0 1200 600" role="group" aria-label="stack machine diagram">
     <defs>
       <marker id="arr-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--accent)"/></marker>
       <marker id="arr-b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--amber)"/></marker>
     </defs>
-    <rect x="8" y="8" width="1184" height="624" rx="16" fill="none" stroke="var(--line)"/>
+    <rect x="8" y="8" width="1184" height="584" rx="16" fill="none" stroke="var(--line)"/>
     <text class="mono small dim" x="28" y="36">STACK ${esc(data.gate?.stack || "")} · 2× RTX 3090 · 128 GB</text>
     ${cpuStripSvg(data)}
     ${memoryStripSvg(data)}
@@ -298,7 +305,7 @@ function diagramSvg(data) {
     ${flows}
     ${pool}
     ${queue}
-    ${gpus.map((g, i) => gpuCardSvg(g, 28 + i * 584, 460, 560, 158)).join("")}
+    ${gpus.map((g, i) => gpuCardSvg(g, 28 + i * 584, 446, 560, 140)).join("")}
   </svg>`;
 }
 

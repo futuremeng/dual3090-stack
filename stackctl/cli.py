@@ -62,7 +62,7 @@ def cmd_render(args: argparse.Namespace) -> None:
 
 def cmd_install(args: argparse.Namespace) -> None:
     cfg = _load(args)
-    installer = Installer(cfg, args.config, prefix=Path(args.prefix), python=args.python)
+    installer = Installer(cfg, args.config, prefix=Path(args.prefix), user=args.user, python=args.python)
     written = installer.install(dry_run=args.dry_run, start=not args.no_start)
     if args.dry_run:
         print(f"{len(written)} file(s) would be written")
@@ -132,6 +132,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("install", help="install units + sysctl, reload systemd, start the gate")
     add_config(p)
     p.add_argument("--prefix", default="/", help="install under this root instead of / (testing)")
+    p.add_argument("--user", action="store_true", help="user-level systemd in ~/.config/systemd/user, no root")
     p.add_argument("--python", help="python interpreter for the gate unit (auto-detected)")
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--no-start", action="store_true", help="install units but do not enable/start anything")

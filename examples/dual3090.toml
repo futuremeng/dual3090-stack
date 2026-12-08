@@ -143,6 +143,20 @@ unit = "strata-server.service"
 blocks = ["haru"]
 note = "121 GB model pack must evict Haru's resident experts — stop stack-haru first"
 
+# served through the gateway: a chat job cold-starts Strata by itself —
+# stop Haru, launch strata-server, poll /health until the model is loaded.
+[service.serve]
+when = "any"
+avg_job_seconds = 60
+
+[service.dispatch]
+kind = "command"  # payload JSON {"messages": [...]} goes in on stdin
+cmd = """python3 -c 'import json,sys,urllib.request as u; p=json.load(sys.stdin); r=u.urlopen(u.Request("http://127.0.0.1:8090/v1/chat/completions", data=json.dumps({"messages":p["messages"],"stream":False}).encode(), headers={"Content-Type":"application/json"}), timeout=3600); sys.stdout.write(r.read().decode())'"""
+start_cmd = "systemctl --user stop stack-haru && systemctl --user start strata-server"
+ready_url = "http://127.0.0.1:8090/health"
+ready_match = "\"loaded\": true"   # /health answers 200 while loading — wait for the flag
+ready_timeout = 900
+
 [[service]]
 name = "openmaic"
 policy = "on-demand"

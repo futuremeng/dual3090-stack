@@ -69,12 +69,16 @@ class Gateway:
         get=None,
         clock=time.monotonic,
         spawn=None,
+        active_check=None,
+        sleep=None,
     ) -> None:
         self.cfg = cfg
         self._post = post or self._http_post
         self._get = get or self._http_get
         self._clock = clock
         self._spawn = spawn or self._thread_spawn
+        self._active_check = active_check
+        self._sleep = sleep or time.sleep
         self._jobs: dict[str, Job] = {}
         self._queues: dict[str, list[str]] = {s.name: [] for s in cfg.served}
         self._running: dict[str, list[Job]] = {s.name: [] for s in cfg.served}
@@ -204,7 +208,53 @@ class Gateway:
             for job in pending:
                 if job.remote_id is not None or job.state == STATE_DONE:
                     continue
-                self._dispatch_one(service, job)
+                if service.dispatch.kind == "http" and service.dispatch.start_cmd:
+                    # cold start happens in its own thread: waiting here would
+                    # stall completion detection for every other job
+                    self._spawn(lambda s=service, j=job: self._cold_start_dispatch(s, j))
+                else:
+                    self._dispatch_one(service, job)
+
+    def _unit_active(self, service) -> bool:
+        if self._active_check is not None:
+            return bool(self._active_check(service))
+        if not service.unit:
+            return True  # no unit declared: assume it runs, dispatch anyway
+        try:
+            out = subprocess.run(  # noqa: S602 — unit name is trusted config
+                ["systemctl", "--user", "is-active", service.unit],
+                capture_output=True, text=True, check=False,
+            ).stdout.strip()
+            return out == "active"
+        except Exception:  # noqa: BLE001
+            return True
+
+    def _cold_start_dispatch(self, service, job: Job) -> None:
+        """llama-swap's on-demand idea: bring the service up, wait until it answers, then dispatch."""
+        spec = service.dispatch
+        try:
+            if not self._unit_active(service):
+                subprocess.run(  # noqa: S602 — command is trusted config
+                    ["/bin/sh", "-c", spec.start_cmd],
+                    capture_output=True, timeout=300, check=False,
+                )
+            deadline = self._clock() + spec.ready_timeout
+            ready = False
+            while self._clock() < deadline:
+                try:
+                    status, _ = self._get(spec.ready_url)
+                    if status < 400:
+                        ready = True
+                        break
+                except Exception:  # noqa: BLE001 — still booting; keep polling
+                    pass
+                self._sleep(2)
+            if not ready:
+                self._fail(job, f"service not ready within {spec.ready_timeout:.0f}s")
+                return
+            self._dispatch_one(service, job)
+        except Exception as exc:  # noqa: BLE001
+            self._fail(job, f"cold start failed: {exc}")
 
     def _dispatch_one(self, service, job: Job) -> None:
         spec = service.dispatch

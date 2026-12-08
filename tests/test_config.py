@@ -118,6 +118,30 @@ class TestValidation(unittest.TestCase):
         with self.assertRaises(ConfigError):
             self._load('\n[[service]]\nname = "x"\npolicy = "shared"\nstart_cmd = "t"\n')
 
+    def test_dispatch_start_cmd_needs_ready_url(self):
+        with self.assertRaises(ConfigError):
+            self._load(
+                '\n[[service]]\nname = "x"\npolicy = "shared"\nstart_cmd = "t"\n'
+                '[service.dispatch]\nkind = "http"\nurl = "http://x/prompt"\nid_field = "prompt_id"\n'
+                'done_url = "http://x/history/{id}"\nstart_cmd = "systemctl --user start x"\n'
+            )
+
+    def test_dispatch_ready_timeout_parses(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "stack.toml"
+            path.write_text(
+                MINIMAL
+                + '\n[[service]]\nname = "y"\npolicy = "shared"\nstart_cmd = "t"\non_busy = "free"\n'
+                '[service.dispatch]\nkind = "http"\nurl = "http://x/prompt"\nid_field = "prompt_id"\n'
+                'done_url = "http://x/history/{id}"\nstart_cmd = "boot"\nready_url = "http://x/ready"\n'
+                'ready_timeout = 900\n[service.serve]\navg_job_seconds = 60\n'
+            )
+            cfg = StackConfig.load(path)
+        spec = [s for s in cfg.services if s.name == "y"][0].dispatch
+        self.assertEqual(spec.start_cmd, "boot")
+        self.assertEqual(spec.ready_url, "http://x/ready")
+        self.assertEqual(spec.ready_timeout, 900.0)
+
     def test_probe_command_requires_cmd(self):
         with self.assertRaises(ConfigError):
             self._load('\n[[service]]\nname = "x"\npolicy = "always"\nstart_cmd = "t"\nbusy_probe = { kind = "command" }\n')

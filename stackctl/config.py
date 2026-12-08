@@ -137,6 +137,9 @@ class DispatchSpec:
     done_match: str | None = None   # substring meaning "done" in the done_url body
     fail_match: str | None = None   # substring meaning "failed"
     cmd: str | None = None          # command: run with the payload JSON on stdin; done = exit 0
+    start_cmd: str | None = None    # run before dispatch when the unit is not active
+    ready_url: str | None = None    # http: polled until it answers, proving the service is up
+    ready_timeout: float = 600.0    # seconds to wait for ready_url before failing the job
 
     def validate(self, where: str) -> None:
         if self.kind == "http":
@@ -144,6 +147,8 @@ class DispatchSpec:
                 raise ConfigError(
                     f"{where}: http dispatch needs 'url', 'id_field' and 'done_url'"
                 )
+            if self.start_cmd and not self.ready_url:
+                raise ConfigError(f"{where}: start_cmd needs 'ready_url' to know when boot finished")
         elif self.kind == "command":
             if not self.cmd:
                 raise ConfigError(f"{where}: command dispatch needs 'cmd'")
@@ -418,6 +423,9 @@ class StackConfig:
                 done_match=dispatch_raw.get("done_match"),
                 fail_match=dispatch_raw.get("fail_match"),
                 cmd=dispatch_raw.get("cmd"),
+                start_cmd=dispatch_raw.get("start_cmd"),
+                ready_url=dispatch_raw.get("ready_url"),
+                ready_timeout=float(dispatch_raw.get("ready_timeout", 600.0)),
             ) if dispatch_raw is not None else None
             service = Service(
                 name=str(raw_service["name"]),

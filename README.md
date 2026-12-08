@@ -146,6 +146,12 @@ id_field = "prompt_id"                # field holding the remote job id
 done_url = "http://127.0.0.1:8188/history/{id}"
 done_match = "\"status_str\": \"success\""
 fail_match = "error"
+# cold start (optional): if the unit is not active, run start_cmd, then poll
+# ready_url until it answers before dispatching. A job whose service never
+# comes up within ready_timeout seconds fails with a clear reason.
+start_cmd = "systemctl --user start stack-comfyui"
+ready_url = "http://127.0.0.1:8188/system_stats"
+ready_timeout = 600
 ```
 
 Then everything goes through one port — queue, position, and ETA included:

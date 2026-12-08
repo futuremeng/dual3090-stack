@@ -48,6 +48,7 @@ class FakeTransport:
         self.posts = []
         self.gets = []
         self.get_response = ("200", "{}")
+        self.get_sequence = None  # when set: popped per GET until empty
         self.post_response = ("200", '{"prompt_id": "abc123"}')
 
     def post(self, url, body, timeout=15.0):
@@ -57,6 +58,9 @@ class FakeTransport:
 
     def get(self, url, timeout=10.0):
         self.gets.append(url)
+        if self.get_sequence:
+            status, payload = self.get_sequence.pop(0)
+            return int(status), payload
         status, payload = self.get_response
         return int(status), payload
 
@@ -86,6 +90,52 @@ class TestQueueing(unittest.TestCase):
         gw = Gateway(plain, post=self.t.post, get=self.t.get)
         with self.assertRaises(KeyError):
             gw.submit("comfyui", {})
+
+    def test_cold_start_waits_for_ready(self):
+        served = ServeSpec(avg_job_seconds=30.0)
+        dispatch = DispatchSpec(
+            url="http://x/prompt", id_field="prompt_id",
+            done_url="http://x/history/{id}", done_match="success", fail_match="error",
+            start_cmd="systemctl --user start stack-comfyui",
+            ready_url="http://x/ready", ready_timeout=30,
+        )
+        cfg = build_cfg(comfy_extra={"unit": "stack-comfyui"}, dispatch=dispatch, serve=served)
+        self.now = 1000.0
+        self.gw = Gateway(
+            cfg, post=self.t.post, get=self.t.get, clock=lambda: self.now,
+            active_check=lambda s: False, sleep=lambda _s: setattr(self, "now", self.now + 2),
+            spawn=lambda t: t(),
+        )
+        # two failed readiness probes, then the service answers
+        self.t.get_sequence = [("503", "booting"), ("503", "booting"), ("200", "ok")]
+        job = self.gw.submit("comfyui", {})
+        self.gw.tick("idle")
+        self.assertEqual(len(self.t.posts), 1)
+        self.assertEqual(self.t.posts[0][0], "http://x/prompt")
+        self.assertIsNotNone(job.remote_id)
+        self.assertEqual(self.t.gets[:2], ["http://x/ready", "http://x/ready"])
+
+    def test_cold_start_timeout_fails_job(self):
+        served = ServeSpec(avg_job_seconds=30.0)
+        dispatch = DispatchSpec(
+            url="http://x/prompt", id_field="prompt_id",
+            done_url="http://x/history/{id}", done_match="success", fail_match="error",
+            start_cmd="boot", ready_url="http://x/ready", ready_timeout=10,
+        )
+        cfg = build_cfg(comfy_extra={"unit": "stack-comfyui"}, dispatch=dispatch, serve=served)
+        self.now = 1000.0
+        self.gw = Gateway(
+            cfg, post=self.t.post, get=self.t.get,
+            clock=lambda: self.now, active_check=lambda s: False,
+            sleep=lambda _s: setattr(self, "now", self.now + 2),
+            spawn=lambda t: t(),
+        )
+        self.t.get_response = ("503", "booting")
+        job = self.gw.submit("comfyui", {})
+        self.gw.tick("idle")  # 5 probes over 10 s, still booting → job fails
+        self.assertEqual(job.state, "failed")
+        self.assertIn("not ready", job.error)
+        self.assertEqual(self.t.posts, [])
 
     def test_completion_updates_eta(self):
         self.gw.submit("comfyui", {"prompt": 1})

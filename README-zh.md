@@ -137,7 +137,12 @@ id_field = "prompt_id"                # 返回体里远端作业 id 的字段
 done_url = "http://127.0.0.1:8188/history/{id}"
 done_match = "\"status_str\": \"success\""
 fail_match = "error"
-# kind = "command" 时：payload 从 stdin 进入，exit 0 即成功：
+# 冷启动（可选）：unit 不在运行就先跑 start_cmd，然后轮询 ready_url
+# 直到应答才真正分发；超过 ready_timeout 秒还没起来则作业失败并给出原因
+start_cmd = "systemctl --user start stack-comfyui"
+ready_url = "http://127.0.0.1:8188/system_stats"
+ready_timeout = 600
+# kind = "command" 时：payload 从 stdin 进入，exit 0 即成功： 时：payload 从 stdin 进入，exit 0 即成功：
 # kind = "command" / cmd = "./run-worker.sh"
 ```
 

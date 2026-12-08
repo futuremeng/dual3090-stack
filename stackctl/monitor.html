@@ -7,7 +7,7 @@
 <style>
   :root {
     --bg: #0d1117; --panel: #161d27; --panel2: #1d2733; --line: #2b3644;
-    --fg: #dbe4ee; --dim: #7d8b9a; --accent: #4da3ff;
+    --fg: #dbe4ee; --dim: #8b98a8; --accent: #4da3ff;
     --green: #3fb960; --red: #e5534b; --amber: #d29922; --slate: #55606c;
     --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
     --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -36,7 +36,7 @@
   .svg text { fill: var(--fg); font-family: var(--sans); }
   .svg text.mono { font-family: var(--mono); }
   .svg text.dim { fill: var(--dim); }
-  .svg text.small { font-size: 10px; }
+  .svg text.small { font-size: 11px; }
 
   /* signal flow: opt-in motion, pausable, respects reduced-motion */
   @media (prefers-reduced-motion: no-preference) {
@@ -139,7 +139,7 @@ function blockSvg(s, x, y, w, h, compact) {
   if (s.probe) badges.push("gate input");
   if (s.hooks) badges.push("hooks");
   if (s.served) badges.push("served·" + s.served.when);
-  if (s.metrics && s.metrics.queue != null) badges.push(s.metrics.label + " " + s.metrics.queue);
+  if (s.metrics && s.metrics.queue > 0) badges.push(s.metrics.label + " " + s.metrics.queue);
   const gw = (window._data?.gateway?.services || {})[s.name];
   if (gw && (gw.queued || gw.running)) badges.push(`run ${gw.running}·q ${gw.queued}`);
   if (s.busy) badges.push("BUSY");
@@ -214,8 +214,8 @@ function memoryStripSvg(data) {
       <rect x="${x}" y="${yy}" width="${Math.round(w * p)}" height="10" rx="5" fill="${color}"/>`;
   };
   let out = `<text class="mono small dim" x="${x}" y="78">MEMORY</text>`;
-  out += bar(96, m.mem_total_bytes - (m.mem_available_bytes || 0), m.mem_total_bytes, "RAM · resident model cache", "var(--accent)");
-  if (m.swap_total_bytes) out += bar(138, m.swap_total_bytes - m.swap_free_bytes, m.swap_total_bytes, "swap (swappiness 10)", "var(--green)");
+  out += bar(102, m.mem_total_bytes - (m.mem_available_bytes || 0), m.mem_total_bytes, "RAM · resident model cache", "var(--accent)");
+  if (m.swap_total_bytes) out += bar(140, m.swap_total_bytes - m.swap_free_bytes, m.swap_total_bytes, "swap (swappiness 10)", "var(--green)");
   return out;
 }
 
@@ -267,23 +267,23 @@ function diagramSvg(data) {
   const servedNames = Object.keys(gw.services || {});
   let queue = `<rect x="${queueX}" y="${queueY}" width="${queueW}" height="128" rx="12" fill="var(--panel)" stroke="var(--line)"/>
     <text class="mono small dim" x="${queueX + 16}" y="${queueY + 26}">GATEWAY · QUEUE</text>`;
-  let qy = queueY + 52;
+  let qy = queueY + 58;
   for (const name of servedNames) {
     const svc = gw.services[name];
     const jobs = (gw.jobs || []).filter(j => j.service === name && (j.state === "running" || j.state === "queued"));
-    queue += `<text class="mono small" x="${queueX + 16}" y="${qy}">${esc(name)}</text>`;
-    if (svc) queue += `<text class="mono small dim" x="${queueX + 130}" y="${qy}">~${Math.round(svc.avg_job_seconds)}s/job · served</text>`;
-    let qx = queueX + 280, pos = 0;
+    queue += `<text class="mono small" x="${queueX + 16}" y="${qy}" fill="var(--fg)">${esc(name)}${svc ? `  ~${Math.round(svc.avg_job_seconds)}s/job · served` : ""}</text>`;
+    qy += 26;
+    let qx = queueX + 16, pos = 0;
     for (const j of jobs) {
       const running = j.state === "running";
       const label = running ? "▶ " + j.id.slice(0, 6) : "#" + (++pos) + " " + j.id.slice(0, 6);
       const w2 = 16 + label.length * 7;
-      if (qx + w2 > queueX + queueW - 16) { qx = queueX + 280; qy += 32; }
+      if (qx + w2 > queueX + queueW - 16) { qx = queueX + 16; qy += 32; }
       queue += `<rect x="${qx}" y="${qy - 13}" width="${w2}" height="22" rx="6" fill="var(--panel2)" stroke="${running ? "var(--accent)" : "var(--slate)"}"/>
         <text class="mono small" x="${qx + 8}" y="${qy + 2}">${esc(label)}</text>`;
       qx += w2 + 8;
     }
-    if (!jobs.length) queue += `<text class="small dim" x="${queueX + 280}" y="${qy}">idle — POST /v1/jobs to enqueue</text>`;
+    if (!jobs.length) queue += `<text class="small dim" x="${queueX + 16}" y="${qy}">idle — POST /v1/jobs to enqueue</text>`;
     qy += 36;
   }
   if (!servedNames.length) queue += `<text class="small dim" x="${queueX + 16}" y="${qy}">no served services — declare [service.serve] in stack.toml</text>`;

@@ -30,7 +30,11 @@ class Installer:
         self.config_path = Path(config_path).resolve()  # the gate unit runs with no cwd
         self.user = user
         self.prefix = Path(prefix)
-        self.python = python or shutil.which("python3") or "/usr/bin/python3"
+        # relative interpreter paths (like .venv/bin/python3) must become absolute:
+        # systemd ExecStart refuses them
+        self.python = (shutil.which(python) and shutil.which(python)) or (
+            python and str(Path(python).resolve())
+        ) or shutil.which("python3") or "/usr/bin/python3"
         if user:
             # no root needed: units live in ~/.config/systemd/user (autologin or linger)
             self.unit_dir = Path.home() / ".config" / "systemd" / "user"

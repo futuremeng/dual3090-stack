@@ -96,12 +96,16 @@ class TestUnits(unittest.TestCase):
         text = U.render_service(self.cfg, service)
         self.assertIn("'\\''", text)
 
-    def test_batch_services_go_in_batch_slice(self):
+    def test_shared_tenant_is_resident_and_batch_pinned(self):
         comfy = next(s for s in self.cfg.services if s.name == "comfyui")
         text = U.render_service(self.cfg, comfy)
         self.assertIn("Slice=stack-batch.slice", text)
-        # shared/idle/nightly services are not auto-enabled at boot
-        self.assertNotIn("WantedBy=multi-user.target", text.split("[Install]")[1].split("\n")[0])
+        # shared services keep running: they are enabled at boot
+        self.assertIn("WantedBy=multi-user.target", text.split("[Install]")[1])
+        # idle/nightly tenants are not enabled at boot: no [Install] section at all
+        mineru = next(s for s in self.cfg.services if s.name == "mineru-popo")
+        idle_text = U.render_service(self.cfg, mineru)
+        self.assertNotIn("[Install]", idle_text)
 
     def test_on_demand_unit_gets_dropin(self):
         strata = next(s for s in self.cfg.services if s.name == "strata")
@@ -136,6 +140,13 @@ class TestInstall(unittest.TestCase):
             self.assertTrue((base / "stack-gate.service").exists())
             self.assertTrue((base / "strata-server.service.d" / "50-stackctl.conf").exists())
             self.assertTrue((Path(tmp) / "etc" / "sysctl.d" / "99-stackctl.conf").exists())
+
+    def test_user_installer_uses_user_unit_dir(self):
+        from pathlib import Path as P
+        cfg = StackConfig.load(EXAMPLE)
+        installer = Installer(cfg, EXAMPLE, user=True)
+        self.assertEqual(installer.unit_dir, P.home() / ".config" / "systemd" / "user")
+        self.assertIsNone(installer.sysctl_dir)
 
     def test_uninstall_removes(self):
         with TemporaryDirectory() as tmp:

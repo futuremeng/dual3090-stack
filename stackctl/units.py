@@ -13,6 +13,8 @@ SYSCTL_DIR = "/etc/sysctl.d"
 SYSCTL_FILE = "99-stackctl.conf"
 GATE_UNIT = "stack-gate.service"
 GATE_SLICE = "stack-gate.slice"
+USER_UNIT_DIR = "~/.config/systemd/user"
+USER_SYSCTL_FILE = "/etc/sysctl.d/99-stackctl.conf"  # system-level even in --user mode
 
 
 def _escape_exec(cmd: str) -> str:
@@ -46,7 +48,8 @@ def render_service(cfg: StackConfig, service) -> str | None:
     if not service.start_cmd or service.unit:
         return None  # it lives in its own unit or nowhere; no unit to render
     slice_name = f"stack-{service.cpu}.slice" if service.cpu in ("latency", "batch") else None
-    wants = ["multi-user.target"] if service.policy == "always" else []
+    resident = service.policy in ("always", "shared")  # shared tenants keep running; they auto-evict models
+    wants = ["multi-user.target"] if resident else []
     after = ["network-online.target"]
     if slice_name:
         after.append(slice_name)
@@ -66,11 +69,10 @@ def render_service(cfg: StackConfig, service) -> str | None:
         f"ExecStart=/bin/sh -c '{_escape_exec(service.start_cmd)}'",
         "Restart=on-failure",
         "RestartSec=5",
-        "",
-        "[Install]",
-        "WantedBy=multi-user.target",
-        "",
     ]
+    if resident:
+        lines += ["", "[Install]", "WantedBy=multi-user.target"]
+    lines.append("")
     return "\n".join(line for line in lines if not line.startswith("# "))
 
 

@@ -72,7 +72,7 @@ def cmd_install(args: argparse.Namespace) -> None:
 
 def cmd_uninstall(args: argparse.Namespace) -> None:
     cfg = _load(args)
-    Installer(cfg, args.config, prefix=Path(args.prefix)).uninstall(dry_run=args.dry_run)
+    Installer(cfg, args.config, prefix=Path(args.prefix), user=args.user).uninstall(dry_run=args.dry_run)
 
 
 def cmd_gate(args: argparse.Namespace) -> None:
@@ -140,6 +140,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("uninstall", help="remove stackctl units and sysctl file")
     add_config(p)
     p.add_argument("--prefix", default="/")
+    p.add_argument("--user", action="store_true", help="uninstall user-level units from ~/.config/systemd/user")
     p.add_argument("--dry-run", action="store_true")
     p.set_defaults(func=cmd_uninstall)
 

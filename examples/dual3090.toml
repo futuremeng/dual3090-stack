@@ -46,9 +46,12 @@ busy_probe = {
 }
 
 # --------------------------------------------------------------------------
-# Shared: ComfyUI keeps running, but releases VRAM whenever a call starts.
-# With 128 GB RAM, drop --disable-smart-memory so evicted models stay warm in
-# RAM instead of being re-read from the 4 TB disk on the next generation.
+# Shared: ComfyUI keeps running 24/7 — it evicts models on its own when the
+# next generation needs VRAM. The gate only adds one thing: the instant a
+# call starts, on_busy frees whatever is loaded so Haru's per-frame
+# activation allocations never hit a full card. Keep smart memory ON: with
+# 128 GB of RAM, evicted models stay warm in memory instead of being re-read
+# from disk on the next generation.
 # --------------------------------------------------------------------------
 [[service]]
 name = "comfyui"
@@ -56,12 +59,13 @@ policy = "shared"
 cpu = "batch"
 start_cmd = "/mnt/data/services/ComfyUI/.venv/bin/python /mnt/data/services/ComfyUI/main.py --listen 0.0.0.0 --port 8188 --disable-auto-launch --preview-method auto"
 on_busy = "curl -s -X POST http://127.0.0.1:8188/free -H 'Content-Type: application/json' -d '{\"unload_models\": true, \"free_memory\": true}'"
-on_idle = "curl -s -X POST http://127.0.0.1:8188/free -H 'Content-Type: application/json' -d '{\"unload_models\": false, \"free_memory\": false}'"
 
 # --------------------------------------------------------------------------
-# Idle: MiniMax-H3 video generation (ncnn/Vulkan — no CUDA context, only raw
-# VRAM) and MinerU document parsing run only while nobody is talking.
-# Replace the start/stop commands with your worker or queue runner.
+# Idle: everything without its own auto-eviction can wait for quiet windows.
+# MiniMax-H3 video generation (ncnn/Vulkan — no CUDA context, only raw VRAM)
+# and MinerU document parsing. Services that already evict models on their own
+# and you want always warm are better declared 'shared' (see comfyui) or
+# 'on-demand' — see strata/openmaic below.
 # --------------------------------------------------------------------------
 [[service]]
 name = "h3-video-worker"

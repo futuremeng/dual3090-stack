@@ -84,13 +84,16 @@ class UptimeLedger:
 
 
 class Collector:
-    def __init__(self, cfg: StackConfig, *, user: bool = True, probe=run_probe, run=None, fetch=None, meminfo_path: str = "/proc/meminfo", ledger_path=None, clock=time.time) -> None:
+    def __init__(self, cfg: StackConfig, *, user: bool = True, probe=run_probe, run=None, fetch=None, meminfo_path: str = "/proc/meminfo", proc_root: str = "/proc", ledger_path=None, clock=time.time) -> None:
         self.cfg = cfg
         self.user = user
         self._probe = probe
         self._run = run
         self._fetch = fetch or self._http_get_text
         self.meminfo_path = meminfo_path
+        self.proc_root = proc_root
+        self._cpu_prev: dict[int, int] = {}
+        self._cpu_wall: float | None = None
         self._clock = clock
         self._ledger = UptimeLedger(ledger_path if ledger_path is not None else self._default_ledger_path())
 
@@ -195,13 +198,20 @@ class Collector:
             return len(data)
         return None
 
-    # -- vram attribution ---------------------------------------------------
+    # -- vram + rss + cpu attribution ---------------------------------------
 
-    def vram_map(self, main_pids: dict[str, int]) -> dict[str, int]:
-        """Live MiB per service: nvidia-smi compute apps attributed through the process tree."""
+    def proc_map(self, main_pids: dict[str, int], now: float | None = None) -> dict[str, dict]:
+        """Per service: live VRAM, resident RAM, instantaneous CPU% — through the process tree.
+
+        nvidia-smi reports CUDA processes by PID; services often launch those
+        PIDs as children of their unit's main process, so attribution walks
+        ps' pid/ppid pairs. CPU is a delta between two samples (ps' own %cpu
+        is a lifetime average, which lies about what is happening right now).
+        """
         main_pids = {n: p for n, p in main_pids.items() if p > 0}
         if not main_pids:
             return {}
+        now = now if now is not None else self._clock()
         try:
             if self._run:
                 smi = self._run(["nvidia-smi", "--query-compute-apps=pid,used_memory", "--format=csv,noheader,nounits"])
@@ -227,17 +237,63 @@ class Collector:
                     children.setdefault(int(parts[1]), []).append(int(parts[0]))
                 except ValueError:
                     continue
-        out: dict[str, int] = {}
+        try:
+            hz = os.sysconf("SC_CLK_TCK")
+        except (ValueError, OSError):
+            hz = 100
+        wall = self._cpu_wall
+        prev_ticks = self._cpu_prev
+        new_ticks: dict[int, int] = {}
+        out: dict[str, dict] = {}
         for name, root in main_pids.items():
-            stack, seen, total = [root], {root}, 0
+            stack, seen, order = [root], {root}, []
             while stack:
                 cur = stack.pop()
-                total += apps.get(cur, 0)
-                stack.extend(c for c in children.get(cur, []) if c not in seen)
-                seen.update(children.get(cur, []))
-            if total > 0:
-                out[name] = total
+                order.append(cur)
+                for c in children.get(cur, []):
+                    if c not in seen:
+                        seen.add(c)
+                        stack.append(c)
+            vram = sum(apps.get(p, 0) for p in order)
+            rss_mib = 0.0
+            for p in order:
+                new_ticks[p] = self._stat_ticks(p)
+                rss_mib += self._stat_rss_mib(p)
+            cpu = None
+            if wall is not None and now - wall > 0.5:
+                # a pid we never saw before contributes zero, not its whole life
+                delta = max(0, sum(new_ticks[p] - prev_ticks.get(p, new_ticks[p]) for p in order))
+                cpu = round(delta / hz / (now - wall) * 100, 1)
+            out[name] = {
+                "vram_mib": vram,
+                "rss_gib": round(rss_mib / 1024, 1),
+                "cpu_pct": cpu,
+            }
+        self._cpu_prev = new_ticks
+        self._cpu_wall = now
         return out
+
+    def _stat_rss_mib(self, pid: int) -> float:
+        """Resident set from /proc/<pid>/stat field 24 (pages), 0 when unreadable."""
+        try:
+            text = (Path(self.proc_root) / str(pid) / "stat").read_text(encoding="utf-8")
+            fields = text[text.rindex(")") + 2:].split()
+            return int(fields[21]) * 4096 / 1048576
+        except (OSError, ValueError, IndexError):
+            return 0.0
+
+    def _stat_ticks(self, pid: int) -> int:
+        """utime+stime in clock ticks; the raw material for a CPU delta."""
+        try:
+            text = (Path(self.proc_root) / str(pid) / "stat").read_text(encoding="utf-8")
+            fields = text[text.rindex(")") + 2:].split()
+            return int(fields[11]) + int(fields[12])
+        except (OSError, ValueError, IndexError):
+            return 0
+
+    def vram_map(self, main_pids: dict[str, int]) -> dict[str, int]:
+        """Live MiB per service (kept as a focused API; proc_map is the full picture)."""
+        return {n: info["vram_mib"] for n, info in self.proc_map(main_pids).items() if info.get("vram_mib")}
 
     # -- snapshot ------------------------------------------------------------
 
@@ -276,16 +332,21 @@ class Collector:
             pid = entry.pop("main_pid", 0)
             if pid:
                 main_pids[entry["name"]] = pid
-        vram = self.vram_map(main_pids)
         now = self._clock()
+        proc = self.proc_map(main_pids, now)
         states = {entry["name"]: bool(entry.get("active")) for entry in services}
         self._ledger.tick(states, now)
         snapshot["uptime_since"] = self._ledger.first
         for s, entry in zip(self.cfg.services, services):
             if s.vram_gib is not None:
                 entry["vram_gib"] = s.vram_gib
-            if entry["name"] in vram:
-                entry["vram_mib"] = vram[entry["name"]]
+            info = proc.get(entry["name"]) or {}
+            if info.get("vram_mib"):
+                entry["vram_mib"] = info["vram_mib"]
+            if info.get("rss_gib", 0) >= 0.5:
+                entry["rss_gib"] = info["rss_gib"]
+            if info.get("cpu_pct") is not None:
+                entry["cpu_pct"] = info["cpu_pct"]
             entry["uptime_seconds"] = int(self._ledger.total(entry["name"], now))
         snapshot["services"] = services
         snapshot["gpu"] = self.gpu()

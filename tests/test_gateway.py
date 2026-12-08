@@ -98,6 +98,10 @@ class TestQueueing(unittest.TestCase):
         self.assertEqual(job.result["outputs"]["8"]["images"][0]["filename"], "x.png")
         # EWMA: 0.3*20 + 0.7*30 = 27
         self.assertAlmostEqual(self.gw._avg["comfyui"], 27.0, places=1)
+        # the tally survives as a cumulative counter
+        summary = self.gw.summary()
+        self.assertEqual(summary["services"]["comfyui"]["done_total"], 1)
+        self.assertEqual(summary["services"]["comfyui"]["failed_total"], 0)
 
     def test_history_envelope_unwrapped(self):
         self.gw.submit("comfyui", {})

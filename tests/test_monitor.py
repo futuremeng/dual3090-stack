@@ -119,6 +119,34 @@ class TestCollector(unittest.TestCase):
         self.assertEqual(haru["vram_mib"], 42800)            # 42000 main + 800 child
         self.assertNotIn("vram_mib", snap["services"][1])    # inactive: nothing attributed
 
+    def test_proc_stats_rss_and_cpu(self):
+        proc = Path(self.tmp.name) / "proc"
+        (proc / "111").mkdir(parents=True)
+        (proc / "112").mkdir()
+
+        def stat(pid, utime, stime, rss_pages):
+            f = ["S", "1"] + ["0"] * 9 + [str(utime), str(stime)] + ["0"] * 8 + [str(rss_pages)] + ["0"] * 10
+            (proc / str(pid) / "stat").write_text(" ".join([str(pid), "(x)"] + f))
+
+        import os as _os
+        hz = _os.sysconf("SC_CLK_TCK")
+        stat(111, 0, 0, 17000000)  # haru main: 17M pages ≈ 65 GiB
+        stat(112, 0, 0, 60)
+        c = Collector(
+            self.cfg, user=True, probe=lambda p: True, run=self.collector._run,
+            meminfo_path=str(self.meminfo), fetch=lambda url: "{}",
+            proc_root=str(proc), ledger_path=str(Path(self.tmp.name) / "led2.json"),
+            clock=lambda: self.now,
+        )
+        c.collect()                       # baseline sample, cpu must be None
+        stat(111, 200, 100, 17000000)     # 300 ticks burned in 10 s of wall
+        stat(112, 10, 0, 60)
+        self.now += 10
+        snap = c.collect()
+        haru = snap["services"][0]
+        self.assertAlmostEqual(haru["cpu_pct"], 310 / hz / 10 * 100, places=1)  # 300 main + 10 child, both attributed
+        self.assertAlmostEqual(haru["rss_gib"], 17000060 * 4096 / 1024 ** 3, places=1)
+
     def test_uptime_ledger_accumulates_and_persists(self):
         first = self.collector.collect()
         self.assertEqual(first["services"][0]["uptime_seconds"], 0)

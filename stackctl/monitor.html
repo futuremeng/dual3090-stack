@@ -214,8 +214,9 @@ function renderWiring(data) {
         <rect x="${mx}" y="${my}" width="${(mw * frac).toFixed(1)}" height="5" rx="2.5" fill="${col}" opacity=".8"/>`;
     }
     const vramLine = s.vram_gib ? `\nVRAM in use: ${s.vram_mib != null ? (s.vram_mib / 1024).toFixed(1) : "?"} of ${s.vram_gib} GiB declared footprint` : "";
+    const memLine = s.rss_gib ? `\nRAM: ${s.rss_gib.toFixed(1)} GiB resident${s.cpu_pct != null ? ` · ${Math.round(s.cpu_pct)}% cpu now` : ""}` : "";
     return `<g role="img" aria-label="${esc(s.name)}, ${status}${up}">
-      <title>${esc(s.name)} — ${status}${up}${vramLine}${s.relations && s.relations.note ? "\n" + esc(s.relations.note) : ""}</title>
+      <title>${esc(s.name)} — ${status}${up}${vramLine}${memLine}${s.relations && s.relations.note ? "\n" + esc(s.relations.note) : ""}</title>
       <rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="10" fill="var(--surface)" stroke="var(--hair2)"/>
       <circle cx="${g.x + 20}" cy="${g.y + 24}" r="5" fill="${lamp}"/>
       <text x="${g.x + 34}" y="${g.y + 29}" font-size="15" font-weight="700">${esc(s.name)}</text>
@@ -321,11 +322,13 @@ function renderMachine(data) {
   if (m.mem_total_bytes) {
     const used = m.mem_total_bytes - (m.mem_available_bytes || 0);
     const pct = (used / m.mem_total_bytes) * 100;
-    out.push(`<div class="inst" role="img" aria-label="ram: ${gib(used)} of ${gib(m.mem_total_bytes)} gibibytes in use">
+    const residents = svcs.filter(s => s.rss_gib).sort((a, b) => b.rss_gib - a.rss_gib)
+      .map(s => `${esc(s.name)} ${s.rss_gib.toFixed(1)}`).join(" · ");
+    out.push(`<div class="inst" role="img" aria-label="ram: ${gib(used)} of ${gib(m.mem_total_bytes)} gibibytes in use${residents ? ", resident: " + residents : ""}">
       <span class="inst-name">memory</span>
       <div class="bignum">${gib(used)}<small>of ${gib(m.mem_total_bytes)} GiB</small></div>
       <div class="meter"><span class="${pct > 90 ? "warn" : ""}" style="inline-size:${Math.min(100, pct).toFixed(1)}%"></span></div>
-      <div class="foot">model cache lives here${m.swap_total_bytes ? ` · swap ${gib(m.swap_total_bytes - m.swap_free_bytes)} GiB` : ""}</div>
+      <div class="foot">${residents ? `resident: ${residents} GiB` : "model cache lives here"}${m.swap_total_bytes ? ` · swap ${gib(m.swap_total_bytes - m.swap_free_bytes)} GiB` : ""}</div>
     </div>`);
   }
   el("machine").innerHTML = out.join("");
@@ -343,6 +346,7 @@ function renderRoster(data) {
     const lamp = busy ? "busylamp" : onDemandManual || !s.active ? "off" : "on";
     const stateWord = busy ? "busy now" : onDemandManual ? "on call, not running" : !s.active ? (s.installed ? "stopped" : "not installed") : "running";
     const up = s.uptime_seconds ? " · up " + dur(s.uptime_seconds) : "";
+    const cpu = s.cpu_pct != null ? " · " + Math.round(s.cpu_pct) + "% cpu" : "";
     const role = [s.cpu_tier === "latency" ? "guards the call" : s.policy === "on-demand" ? "on call" : "coexists", s.pinned ? "cpu " + s.pinned : null, s.policy].filter(Boolean).join(" · ");
     const tags = [];
     if (s.probe) tags.push(`<span class="tag hot">watches the gate</span>`);
@@ -351,10 +355,11 @@ function renderRoster(data) {
     const g = gw[s.name];
     if (g && (g.running || g.queued)) tags.push(`<span class="tag good">${g.running} running · ${g.queued} queued</span>`);
     else if (g && s.policy === "shared") tags.push(`<span class="tag">served · ~${Math.round(g.avg_job_seconds)}s per job</span>`);
+    if (g && g.done_total) tags.push(`<span class="tag good">served ${g.done_total}${g.failed_total ? " · failed " + g.failed_total : ""}</span>`);
     rows.push(`<div class="svc${onDemandManual ? " dim" : ""}">
       <span class="lamp ${lamp}"></span>
       <span class="who">${esc(s.name)}<small>${esc(role)}</small></span>
-      <span class="state${s.active || busy ? " live" : ""}">${stateWord}${up}</span>
+      <span class="state${s.active || busy ? " live" : ""}">${stateWord}${up}${cpu}</span>
       <span class="tags">${tags.join("")}</span>
       ${s.relations && (s.relations.note || s.relations.coexists_with) ? `<span class="note">${s.relations.coexists_with ? esc(s.name) + " stands down for " + esc(s.relations.coexists_with) + " — " : ""}${esc(s.relations.note || "")}</span>` : ""}
     </div>`);

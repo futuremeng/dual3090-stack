@@ -79,6 +79,7 @@ class Gateway:
         self._queues: dict[str, list[str]] = {s.name: [] for s in cfg.served}
         self._running: dict[str, list[Job]] = {s.name: [] for s in cfg.served}
         self._avg: dict[str, float] = {s.name: s.serve.avg_job_seconds for s in cfg.served}
+        self._tallies: dict[str, dict[str, int]] = {s.name: {"done": 0, "failed": 0} for s in cfg.served}
         self._lock = threading.RLock()
 
     # -- transport ----------------------------------------------------------
@@ -164,6 +165,8 @@ class Gateway:
                     "queued": len(queue_ids),
                     "running": len(self._running.get(name, [])),
                     "avg_job_seconds": round(self._avg.get(name, 60.0), 1),
+                    "done_total": self._tallies.get(name, {}).get("done", 0),
+                    "failed_total": self._tallies.get(name, {}).get("failed", 0),
                 }
             recent = [
                 {
@@ -271,6 +274,8 @@ class Gateway:
                 job.result = {"raw": body}
             duration = job.finished - (job.started or job.finished)
             self._running[job.service].remove(job)
+            self._tallies.setdefault(job.service, {"done": 0, "failed": 0})
+            self._tallies[job.service]["done"] += 1
             # refine the ETA estimate from reality
             measured = max(1.0, duration)
             self._avg[job.service] = EWMA_ALPHA * measured + (1 - EWMA_ALPHA) * self._avg.get(job.service, measured)
@@ -283,4 +288,6 @@ class Gateway:
             job.error = error
             if job in self._running.get(job.service, []):
                 self._running[job.service].remove(job)
+            self._tallies.setdefault(job.service, {"done": 0, "failed": 0})
+            self._tallies[job.service]["failed"] += 1
             log.warning("job %s failed for %s: %s", job.id, job.service, error)

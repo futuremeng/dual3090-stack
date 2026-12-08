@@ -6,81 +6,118 @@
 <title>stackctl — monitor</title>
 <style>
   :root {
-    --bg: #101418; --panel: #171d24; --panel2: #1e2630; --line: #2a3441;
+    --bg: #0d1117; --panel: #161d27; --panel2: #1d2733; --line: #2b3644;
     --fg: #dbe4ee; --dim: #7d8b9a; --accent: #4da3ff;
     --green: #3fb960; --red: #e5534b; --amber: #d29922; --slate: #55606c;
     --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 system-ui, sans-serif; }
-  header { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 var(--sans); }
+
+  /* ---------- header ---------- */
+  header { display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   .brand { font-weight: 700; font-size: 16px; letter-spacing: .5px; }
-  .brand small { color: var(--dim); font-weight: 400; margin-left: 8px; }
-  #gate { padding: 6px 14px; border-radius: 999px; font: 700 13px var(--mono); border: 1px solid; }
+  .brand small { color: var(--dim); font-weight: 400; margin-left: 8px; font-family: var(--mono); }
+  #gate { display: flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px; font: 700 13px var(--mono); border: 1px solid; }
+  #gate .lamp { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
   #gate.idle { color: var(--green); border-color: var(--green); background: #3fb96014; }
   #gate.busy { color: var(--amber); border-color: var(--amber); background: #d2992214; }
   #gate.unknown { color: var(--slate); border-color: var(--slate); }
+  #gate.busy .lamp { box-shadow: 0 0 8px currentColor; }
   #gate-detail { color: var(--dim); font-family: var(--mono); font-size: 12px; }
-  #ts { margin-left: auto; color: var(--dim); font-family: var(--mono); font-size: 12px; }
-  #meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; padding: 16px 20px 4px; }
-  .meter { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
-  .meter h3 { margin: 0 0 8px; font-size: 12px; color: var(--dim); font-weight: 600; text-transform: uppercase; letter-spacing: .6px; }
-  .bar { height: 8px; border-radius: 4px; background: var(--panel2); overflow: hidden; }
-  .bar > div { height: 100%; border-radius: 4px; background: var(--accent); transition: width .6s; }
-  .bar > div.hot { background: var(--red); }
-  .meter .label { display: flex; justify-content: space-between; margin-top: 6px; font: 12px var(--mono); color: var(--dim); }
-  #board { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; padding: 16px 20px 28px; align-items: start; }
-  .col { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px; min-height: 120px; }
-  .col h2 { margin: 2px 6px 10px; font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: .8px; display: flex; justify-content: space-between; }
-  .card { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
-  .card:last-child { margin-bottom: 0; }
-  .card .row { display: flex; align-items: center; gap: 8px; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
-  .dot.on { background: var(--green); box-shadow: 0 0 6px var(--green); }
-  .dot.off { background: var(--red); }
-  .dot.manual { background: transparent; border: 1.5px solid var(--slate); }
-  .card .name { font-weight: 600; }
-  .card .unit { color: var(--dim); font: 11px var(--mono); margin-top: 3px; word-break: break-all; }
-  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
-  .chip { font: 11px var(--mono); color: var(--dim); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; }
-  .chip.busy { color: var(--amber); border-color: var(--amber); }
-  .chip.probe { color: var(--accent); border-color: var(--accent); }
-  .chip.queue { color: var(--green); border-color: var(--green); }
-  .chip.gate { color: var(--fg); border-color: var(--fg); }
-  .relations { margin-top: 8px; font-size: 12px; color: var(--dim); border-top: 1px dashed var(--line); padding-top: 6px; }
-  .relations b { color: var(--fg); font-weight: 600; }
-  .empty { color: var(--slate); font-size: 12px; text-align: center; padding: 18px 0; }
-  #offline { display: none; text-align: center; color: var(--red); padding: 30px; font-family: var(--mono); }
+  #pause { margin-left: auto; background: none; color: var(--dim); border: 1px solid var(--line); border-radius: 8px; font: 11px var(--mono); padding: 4px 10px; cursor: pointer; }
+  #pause:hover { color: var(--fg); border-color: var(--dim); }
+  #ts { color: var(--dim); font-family: var(--mono); font-size: 12px; }
+
+  /* ---------- diagram ---------- */
+  #diagram { padding: 16px 20px 0; }
+  #diagram svg { width: 100%; height: auto; display: block; }
+  .svg text { fill: var(--fg); font-family: var(--sans); }
+  .svg text.mono { font-family: var(--mono); }
+  .svg text.dim { fill: var(--dim); }
+  .svg text.small { font-size: 10px; }
+
+  /* signal flow: opt-in motion, pausable, respects reduced-motion */
+  @media (prefers-reduced-motion: no-preference) {
+    .flow { animation: dashmove 1.1s linear infinite; }
+    .pulse-ring { animation: pulsering 1.6s ease-out infinite; transform-origin: center; transform-box: fill-box; }
+    .core-live { animation: coreglow 1.8s ease-in-out infinite alternate; }
+  }
+  body.paused .flow, body.paused .pulse-ring, body.paused .core-live { animation-play-state: paused; }
+  @keyframes dashmove { to { stroke-dashoffset: -24; } }
+  @keyframes pulsering { from { opacity: .8; transform: scale(1); } to { opacity: 0; transform: scale(1.5); } }
+  @keyframes coreglow { from { opacity: .55; } to { opacity: 1; } }
+
+  /* ---------- meters ---------- */
+  #meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; padding: 16px 20px 8px; }
+  .meter { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .meter h3 { margin: 0 0 10px; font-size: 11px; color: var(--dim); font-weight: 600; text-transform: uppercase; letter-spacing: .8px; display: flex; justify-content: space-between; }
+  .meter h3 b { color: var(--fg); font-family: var(--mono); font-weight: 600; text-transform: none; letter-spacing: 0; }
+  progress {
+    appearance: none; border: 0 solid; overflow: clip;
+    inline-size: 100%; block-size: 10px; display: block;
+    border-radius: 999px;
+    background: var(--panel2);
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / .3);
+    --progress-bar-fill: var(--accent);
+  }
+  progress::-webkit-progress-bar { background: transparent; }
+  progress::-webkit-progress-value { background: var(--progress-bar-fill); border-radius: 999px; transition: inline-size .4s; }
+  progress::-moz-progress-bar { background: var(--progress-bar-fill); border-radius: 999px; }
+  progress.hot { --progress-bar-fill: var(--red); }
+  progress.good { --progress-bar-fill: var(--green); }
+  .sub { display: flex; justify-content: space-between; margin-top: 7px; font: 11px var(--mono); color: var(--dim); }
+
+  /* ---------- jobs ---------- */
+  #jobs { grid-column: 1 / -1; }
+  .job-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--line); font: 12px var(--mono); }
+  .job-row:last-child { border-bottom: 0; }
+  .pill { font: 10px var(--mono); font-weight: 700; letter-spacing: .5px; border-radius: 6px; padding: 2px 8px; border: 1px solid; }
+  .pill.queued { color: var(--slate); border-color: var(--slate); }
+  .pill.running { color: var(--accent); border-color: var(--accent); }
+  .pill.done { color: var(--green); border-color: var(--green); }
+  .pill.failed { color: var(--red); border-color: var(--red); }
+  .job-row .jid { color: var(--dim); }
+  .job-row .dur { margin-left: auto; color: var(--dim); }
+  .empty { color: var(--slate); font-size: 12px; padding: 8px 0; }
+
+  /* ---------- relations ---------- */
+  #relations { grid-column: 1 / -1; }
+  .rel-row { display: flex; gap: 10px; align-items: baseline; padding: 5px 0; font-size: 12px; }
+  .rel-row b { color: var(--accent); font-family: var(--mono); font-weight: 600; }
+  .rel-row .note { color: var(--dim); }
+
+  #offline { display: none; text-align: center; color: var(--red); padding: 12px; font-family: var(--mono); }
+  footer { text-align: center; color: var(--slate); font: 10px var(--mono); padding: 10px 0 16px; }
 </style>
 </head>
 <body>
 <header>
   <div class="brand">stackctl<small id="stack-name"></small></div>
-  <div id="gate" class="unknown">GATE …</div>
+  <div id="gate" class="unknown"><span class="lamp"></span><span id="gate-text">GATE …</span></div>
   <div id="gate-detail"></div>
+  <button id="pause" aria-pressed="false">❚❚ pause motion</button>
   <div id="ts"></div>
 </header>
 <div id="offline">collector offline — retrying…</div>
+<main id="diagram"></main>
 <section id="meters"></section>
-<main id="board"></main>
+<footer>stackctl serve · /api/status · every 5 s</footer>
 <script>
 "use strict";
-const POLICIES = [
-  ["always", "always · primary"],
-  ["shared", "shared · resident"],
-  ["idle", "idle · quiet windows"],
-  ["nightly", "nightly · scheduled"],
-  ["on-demand", "on-demand"],
-];
 const el = (id) => document.getElementById(id);
-const fmtMib = (m) => (m / 1024).toFixed(1) + " GiB";
-const fmtBytes = (b) => (b / 1024 ** 3).toFixed(1) + " GiB";
+const fmtGiB = (m) => (m / 1024).toFixed(1);
+const fmtBytes = (b) => (b / 1024 ** 3).toFixed(1);
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const STATE_COLOR = { active: "var(--green)", busy: "var(--amber)", stopped: "var(--red)", manual: "var(--slate)", off: "var(--slate)" };
 
+/* ---------- gate banner ---------- */
 function gateBanner(data) {
   const g = data.gate, banner = el("gate"), detail = el("gate-detail");
   const state = g ? g.gate : "unknown";
   banner.className = state;
-  banner.textContent = "GATE " + state.toUpperCase();
+  el("gate-text").textContent = "GATE " + state.toUpperCase();
   if (!g) { detail.textContent = "no state file — is stack-gate running?"; return; }
   detail.textContent =
     g.busy && g.busy.length ? "busy: " + g.busy.join(", ") :
@@ -89,94 +126,249 @@ function gateBanner(data) {
   if (started.length) detail.textContent += " · gate started: " + started.join(", ");
 }
 
-function meters(data) {
-  const box = el("meters");
-  let html = "";
-  for (const gpu of data.gpu || []) {
-    const pct = Math.round((gpu.used_mib / gpu.total_mib) * 100);
-    html += `<div class="meter"><h3>GPU ${gpu.index} · ${gpu.name}</h3>
-      <div class="bar"><div class="${pct > 90 ? "hot" : ""}" style="width:${pct}%"></div></div>
-      <div class="label"><span>${fmtMib(gpu.used_mib)} / ${fmtMib(gpu.total_mib)}</span><span>${gpu.util_pct}% util</span></div></div>`;
+/* ---------- the machine diagram (SVG) ---------- */
+function serviceState(s) {
+  if (s.busy) return "busy";
+  if (s.policy === "on-demand" && !s.installed) return "manual";
+  if (!s.active) return s.installed ? "stopped" : "off";
+  return "active";
+}
+
+function blockSvg(s, x, y, w, h) {
+  const st = serviceState(s);
+  const color = STATE_COLOR[st];
+  const badges = [];
+  if (s.probe) badges.push("gate input");
+  if (s.hooks) badges.push("hooks");
+  if (s.served) badges.push("served·" + s.served.when);
+  if (s.metrics && s.metrics.queue != null) badges.push(s.metrics.label + " " + s.metrics.queue);
+  const gw = (window._data?.gateway?.services || {})[s.name];
+  if (gw && (gw.queued || gw.running)) badges.push(`run ${gw.running}·q ${gw.queued}`);
+  if (s.busy) badges.push("BUSY");
+  const dash = st === "manual" || st === "off" ? ' stroke-dasharray="5 4"' : "";
+  const badgeText = badges.map(esc).join("  ·  ");
+  return `<g role="img" aria-label="${esc(s.name)}: ${st}">
+    <title>${esc(s.name)} — ${st}${s.relations?.note ? "\n" + esc(s.relations.note) : ""}</title>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="var(--panel2)" stroke="${color}" stroke-width="1.5"${dash}/>
+    <circle cx="${x + 16}" cy="${y + 20}" r="5" fill="${color}"/>
+    <text x="${x + 30}" y="${y + 25}" font-size="14" font-weight="700">${esc(s.name)}</text>
+    <text class="dim mono small" x="${x + w - 12}" y="${y + 24}" text-anchor="end">${esc(s.policy)}</text>
+    <text class="dim small" x="${x + 14}" y="${y + 46}">${s.pinned ? esc(s.cpu_tier) + " · cpu " + esc(s.pinned) + " · " : esc(s.cpu_tier) + " · "}${st}</text>
+    ${badgeText ? `<text class="small" x="${x + 14}" y="${y + 64}" fill="var(--accent)">${badgeText}</text>` : ""}
+    ${s.relations?.coexists_with ? `<text class="dim small" x="${x + 14}" y="${y + h - 8}" font-style="italic">coexists with ${esc(s.relations.coexists_with)}</text>` : ""}
+  </g>`;
+}
+
+function gpuCardSvg(gpu, x, y, w, h) {
+  const pct = Math.round((gpu.used_mib / gpu.total_mib) * 100);
+  const r = 38, C = 2 * Math.PI * r;
+  const ringColor = pct > 90 ? "var(--red)" : pct > 75 ? "var(--amber)" : "var(--accent)";
+  const utilW = Math.max(2, Math.round(gpu.util_pct / 100 * (w - 220)));
+  const utilColor = gpu.util_pct > 60 ? "var(--green)" : "var(--accent)";
+  return `<g role="img" aria-label="GPU ${gpu.index} vram ${pct} percent used, utilization ${gpu.util_pct} percent">
+    <title>GPU ${gpu.index}: ${fmtGiB(gpu.used_mib)}/${fmtGiB(gpu.total_mib)} GiB VRAM, ${gpu.util_pct}% util</title>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="var(--panel)" stroke="var(--line)"/>
+    <text class="mono small" x="${x + 16}" y="${y + 24}" fill="var(--dim)">GPU ${gpu.index} · ${esc(gpu.name)}</text>
+    <circle cx="${x + 80}" cy="${y + h / 2 + 8}" r="${r}" fill="none" stroke="var(--panel2)" stroke-width="9"/>
+    <circle cx="${x + 80}" cy="${y + h / 2 + 8}" r="${r}" fill="none" stroke="${ringColor}" stroke-width="9"
+      stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct / 100)).toFixed(1)}"
+      transform="rotate(-90 ${x + 80} ${y + h / 2 + 8})"/>
+    <text class="mono" x="${x + 80}" y="${y + h / 2 + 12}" text-anchor="middle" font-size="16" font-weight="700">${pct}%</text>
+    <text class="dim small mono" x="${x + 80}" y="${y + h / 2 + 62}" text-anchor="middle">VRAM</text>
+    <text x="${x + 160}" y="${y + 62}" font-size="13">${fmtGiB(gpu.used_mib)} <tspan fill="var(--dim)">/ ${fmtGiB(gpu.total_mib)} GiB</tspan></text>
+    <text class="dim small" x="${x + 160}" y="${y + 88}">utilization ${gpu.util_pct}%</text>
+    <rect x="${x + 160}" y="${y + 96}" width="${w - 220}" height="8" rx="4" fill="var(--panel2)"/>
+    <rect x="${x + 160}" y="${y + 96}" width="${utilW}" height="8" rx="4" fill="${utilColor}"/>
+  </g>`;
+}
+
+function cpuStripSvg(data) {
+  const services = data.services || [];
+  const liveLatency = services.some(s => s.cpu_tier === "latency" && (s.active || s.busy));
+  const liveBatch = services.some(s => s.cpu_tier === "batch" && (s.active || s.busy));
+  let squares = "";
+  for (let i = 0; i < 32; i++) {
+    const isP = i < 16;
+    const live2 = isP ? liveLatency : liveBatch;
+    const fill = isP ? "var(--accent)" : "var(--slate)";
+    const cls = live2 ? ' class="core-live"' : "";
+    const op = live2 ? 1 : isP ? .45 : .25;
+    squares += `<rect${cls} x="${28 + i * 19}" y="92" width="15" height="15" rx="3" fill="${fill}" opacity="${op}"><title>${isP ? "P" : "E"}-core thread ${i}</title></rect>`;
   }
+  return `<text class="mono small dim" x="28" y="78">CPU · 32 threads</text>
+    ${squares}
+    <text class="small dim" x="28" y="126">0–15 · latency tier</text>
+    <text class="small dim" x="334" y="126">16–31 · batch tier</text>`;
+}
+
+function memoryStripSvg(data) {
   const m = data.memory || {};
+  if (!m.mem_total_bytes) return "";
+  const x = 700, w = 472;
+  const bar = (yy, val, hi, label, color) => {
+    const p = Math.min(1, val / hi);
+    return `<text class="small dim" x="${x}" y="${yy - 8}">${esc(label)}</text>
+      <text class="small mono dim" x="${x + w}" y="${yy - 8}" text-anchor="end">${fmtBytes(val)} / ${fmtBytes(hi)} GiB</text>
+      <rect x="${x}" y="${yy}" width="${w}" height="10" rx="5" fill="var(--panel2)"/>
+      <rect x="${x}" y="${yy}" width="${Math.round(w * p)}" height="10" rx="5" fill="${color}"/>`;
+  };
+  let out = `<text class="mono small dim" x="${x}" y="78">MEMORY</text>`;
+  out += bar(96, m.mem_total_bytes - (m.mem_available_bytes || 0), m.mem_total_bytes, "RAM · resident model cache", "var(--accent)");
+  if (m.swap_total_bytes) out += bar(138, m.swap_total_bytes - m.swap_free_bytes, m.swap_total_bytes, "swap (swappiness 10)", "var(--green)");
+  return out;
+}
+
+function diagramSvg(data) {
+  const services = data.services || [];
+  const leftCol = services.filter(s => s.cpu_tier === "latency" || s.policy === "idle");
+  const rightCol = services.filter(s => !(s.cpu_tier === "latency" || s.policy === "idle") && s.policy !== "on-demand");
+  const demand = services.filter(s => s.policy === "on-demand");
+  const gateState = data.gate ? data.gate.gate : "unknown";
+  const gateColor = gateState === "busy" ? "var(--amber)" : gateState === "idle" ? "var(--green)" : "var(--slate)";
+  const anyBusy = services.some(s => s.busy);
+
+  // gate node
+  const gate = `<g role="img" aria-label="gate ${gateState}">
+    <title>gate: ${gateState}</title>
+    ${gateState === "busy" ? `<circle class="pulse-ring" cx="600" cy="228" r="46" fill="none" stroke="var(--amber)" stroke-width="2"/>` : ""}
+    <circle cx="600" cy="228" r="46" fill="var(--panel)" stroke="${gateColor}" stroke-width="2"/>
+    <text class="mono" x="600" y="224" text-anchor="middle" font-size="13" font-weight="700" fill="${gateColor}">GATE</text>
+    <text class="mono small" x="600" y="240" text-anchor="middle" fill="${gateColor}">${gateState.toUpperCase()}</text>
+  </g>`;
+
+  // signal flows
+  let flows = "";
+  const haru = leftCol[0];
+  if (haru) {
+    flows += `<path d="M 344 228 H 546" stroke="${anyBusy ? "var(--amber)" : "var(--accent)"}" stroke-width="1.5" fill="none"
+      marker-end="url(#${anyBusy ? "arr-b" : "arr-a"})" ${anyBusy ? 'class="flow" stroke-dasharray="7 5"' : "opacity:.5"}/>
+      <text class="small dim" x="445" y="218" text-anchor="middle">busy probe</text>`;
+  }
+  const firstBatch = rightCol[0];
+  if (firstBatch) {
+    const live = gateState === "busy";
+    flows += `<path d="M 654 228 H 856" stroke="${live ? "var(--amber)" : "var(--accent)"}" stroke-width="1.5" fill="none"
+      marker-end="url(#${live ? "arr-b" : "arr-a"})" ${live ? 'class="flow" stroke-dasharray="7 5"' : "opacity:.5"}/>
+      <text class="small dim" x="755" y="218" text-anchor="middle">on_busy → free</text>`;
+  }
+
+  // queue conveyor for gateway-served services
+  let queue = "";
+  const gw = data.gateway || {};
+  const servedNames = Object.keys(gw.services || {});
+  for (const name of servedNames) {
+    const svc = gw.services[name];
+    const jobs = (gw.jobs || []).filter(j => j.service === name && (j.state === "running" || j.state === "queued"));
+    queue += `<text class="mono small dim" x="700" y="404">QUEUE · ${esc(name)}${svc ? ` · ~${Math.round(svc.avg_job_seconds)}s/job` : ""}</text>`;
+    let qx = 700;
+    const chip = (label, color) => {
+      const w = 14 + label.length * 7;
+      queue += `<rect x="${qx}" y="412" width="${w}" height="22" rx="6" fill="var(--panel2)" stroke="${color}"/>
+        <text class="mono small" x="${qx + 8}" y="427">${esc(label)}</text>`;
+      qx += w + 8;
+    };
+    for (const j of jobs) chip(j.state === "running" ? "▶ running " + j.id.slice(0, 6) : "#" + jobs.indexOf(j) + " " + j.id.slice(0, 6), j.state === "running" ? "var(--accent)" : "var(--slate)");
+    if (!jobs.length) queue += `<text class="small dim" x="700" y="427">idle — POST /v1/jobs to enqueue</text>`;
+  }
+
+  // on-demand pool
+  let pool = "";
+  demand.slice(0, 6).forEach((s, col) => {
+    pool += blockSvg(s, 28 + col * 194, 300, 182, 58);
+  });
+  if (demand.length > 6) pool += `<text class="small dim" x="28" y="380">+${demand.length - 6} more on-demand services</text>`;
+
+  const gpus = data.gpu || [];
+  return `<svg viewBox="0 0 1200 640" role="group" aria-label="stack machine diagram">
+    <defs>
+      <marker id="arr-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--accent)"/></marker>
+      <marker id="arr-b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--amber)"/></marker>
+    </defs>
+    <rect x="8" y="8" width="1184" height="624" rx="16" fill="none" stroke="var(--line)"/>
+    <text class="mono small dim" x="28" y="36">STACK ${esc(data.gate?.stack || "")} · 2× RTX 3090 · 128 GB</text>
+    ${cpuStripSvg(data)}
+    ${memoryStripSvg(data)}
+    <line x1="28" y1="152" x2="1172" y2="152" stroke="var(--line)"/>
+    ${leftCol.map((s, i) => blockSvg(s, 28, 178 + i * 108, 316, 100)).join("")}
+    ${rightCol.map((s, i) => blockSvg(s, 856, 178 + i * 108, 316, 100)).join("")}
+    ${gate}
+    ${flows}
+    ${pool}
+    ${queue}
+    ${gpus.map((g, i) => gpuCardSvg(g, 28 + i * 584, 460, 560, 158)).join("")}
+  </svg>`;
+}
+
+/* ---------- bottom meters ---------- */
+function metersHtml(data) {
+  const m = data.memory || {};
+  let html = "";
   if (m.mem_total_bytes) {
     const used = m.mem_total_bytes - (m.mem_available_bytes || 0);
-    const pct = Math.round((used / m.mem_total_bytes) * 100);
-    html += `<div class="meter"><h3>RAM</h3>
-      <div class="bar"><div class="${pct > 90 ? "hot" : ""}" style="width:${pct}%"></div></div>
-      <div class="label"><span>${fmtBytes(used)} / ${fmtBytes(m.mem_total_bytes)}</span><span>${fmtBytes(m.mem_available_bytes || 0)} free</span></div></div>`;
+    const pct = used / m.mem_total_bytes * 100;
+    html += `<div class="meter"><h3>RAM <b>${fmtBytes(used)} / ${fmtBytes(m.mem_total_bytes)} GiB</b></h3>
+      <progress value="${pct.toFixed(1)}" max="100" aria-label="RAM ${pct.toFixed(0)} percent used" class="${pct > 90 ? "hot" : ""}"></progress>
+      <div class="sub"><span>${fmtBytes(m.mem_available_bytes || 0)} available</span><span>models stay resident</span></div></div>`;
   }
   if (m.swap_total_bytes) {
-    const used = m.swap_total_bytes - (m.swap_free_bytes || 0);
-    html += `<div class="meter"><h3>Swap</h3>
-      <div class="bar"><div style="width:${Math.round((used / m.swap_total_bytes) * 100)}%"></div></div>
-      <div class="label"><span>${fmtBytes(used)}</span><span></span></div></div>`;
+    const used = m.swap_total_bytes - m.swap_free_bytes;
+    const pct = used / m.swap_total_bytes * 100;
+    html += `<div class="meter"><h3>Swap <b>${fmtBytes(used)} GiB</b></h3>
+      <progress value="${pct.toFixed(1)}" max="100" aria-label="swap ${pct.toFixed(0)} percent used" class="${pct > 60 ? "hot" : "good"}"></progress>
+      <div class="sub"><span>swappiness 10 keeps spills off disk</span></div></div>`;
   }
-  if ((data.loadavg || []).length) {
-    html += `<div class="meter"><h3>Load avg</h3>
-      <div class="label" style="margin-top:0"><span style="font-size:18px;color:var(--fg)">${data.loadavg.map(x => x.toFixed(2)).join("  ")}</span></div></div>`;
+  const la = data.loadavg || [];
+  if (la.length) {
+    html += `<div class="meter"><h3>Load <b>${la.map(x => x.toFixed(2)).join(" / ")}</b></h3>
+      <progress value="${(la[0] / 32 * 100).toFixed(1)}" max="100" aria-label="1-minute load versus 32 threads" class="${la[0] > 24 ? "hot" : "good"}"></progress>
+      <div class="sub"><span>1m load vs 32 threads</span><span>32 t</span></div></div>`;
   }
-  box.innerHTML = html;
+  // recent jobs
+  const jobs = ((data.gateway || {}).jobs || []).slice().reverse().slice(0, 8);
+  html += `<div class="meter" id="jobs"><h3>Gateway jobs <b>${jobs.length ? "last " + jobs.length : ""}</b></h3>`;
+  if (!jobs.length) html += `<div class="empty">no jobs yet — POST /v1/jobs</div>`;
+  for (const j of jobs) {
+    const dur = j.finished ? Math.max(0, j.finished - j.created).toFixed(1) + " s" : "";
+    html += `<div class="job-row"><span class="pill ${j.state}">${j.state.toUpperCase()}</span>
+      <span class="jid">${esc(j.id.slice(0, 8))}</span><span>${esc(j.service)}</span><span class="dur">${dur}</span></div>`;
+  }
+  html += `</div>`;
+  // relations legend
+  const rels = (data.services || []).filter(s => s.relations && (s.relations.coexists_with || s.relations.note));
+  if (rels.length) {
+    html += `<div class="meter" id="relations"><h3>Coexistence map</h3>`;
+    for (const s of rels) {
+      html += `<div class="rel-row"><b>${esc(s.name)}${s.relations.coexists_with ? " ⇄ " + esc(s.relations.coexists_with) : ""}</b>
+        <span class="note">${esc(s.relations.note || "")}</span></div>`;
+    }
+    html += `</div>`;
+  }
+  el("meters").innerHTML = html;
 }
 
-function cards(data) {
-  const board = el("board");
-  board.innerHTML = POLICIES.map(([policy, title]) => {
-    const list = (data.services || []).filter(s => s.policy === policy);
-    const body = list.length ? list.map(s => {
-      let dot, state;
-      if (policy === "on-demand" && !s.installed) { dot = "manual"; state = "manual"; }
-      else if (s.active) { dot = "on"; state = "running"; }
-      else { dot = "off"; state = s.installed ? "stopped" : "no unit"; }
-      const chips = [];
-      if (s.pinned) chips.push(`<span class="chip">${s.cpu_tier} · cpu ${s.pinned}</span>`);
-      if (s.probe) chips.push(`<span class="chip probe">gate input</span>`);
-      if (s.busy) chips.push(`<span class="chip busy">BUSY now</span>`);
-      if (s.hooks) chips.push(`<span class="chip">on_busy/on_idle hooks</span>`);
-      for (const w of s.windows || []) chips.push(`<span class="chip">${w}</span>`);
-      if (s.metrics && s.metrics.queue !== null && s.metrics.queue !== undefined) {
-        chips.push(`<span class="chip queue">${s.metrics.label}: ${s.metrics.queue}</span>`);
-      }
-      if (s.served) chips.push(`<span class="chip gate">served · ${s.served.when}${s.served.max_parallel > 1 ? " ×" + s.served.max_parallel : ""}</span>`);
-      const gw = (data.gateway && data.gateway.services || {})[s.name];
-      if (gw && (gw.queued || gw.running)) {
-        chips.push(`<span class="chip gate">gateway: ${gw.queued} queued · ${gw.running} running · ~${gw.avg_job_seconds}s</span>`);
-      }
-      let rel = "";
-      if (s.relations && (s.relations.coexists_with || s.relations.note)) {
-        rel = `<div class="relations">`;
-        if (s.relations.coexists_with) rel += `coexists with <b>${s.relations.coexists_with}</b>`;
-        if (s.relations.note) rel += (s.relations.coexists_with ? " — " : "") + s.relations.note;
-        rel += `</div>`;
-      }
-      return `<div class="card">
-        <div class="row"><span class="dot ${dot}"></span><span class="name">${s.name}</span>
-          <span style="margin-left:auto;color:var(--dim);font:11px var(--mono)">${state}</span></div>
-        <div class="unit">${s.unit}</div>
-        ${chips.length ? `<div class="chips">${chips.join("")}</div>` : ""}
-        ${rel}
-      </div>`;
-    }).join("") : `<div class="empty">none</div>`;
-    return `<section class="col"><h2>${title}<span>${list.length}</span></h2>${body}</section>`;
-  }).join("");
-}
-
+/* ---------- render loop ---------- */
 let failures = 0;
 async function tick() {
   try {
     const res = await fetch("/api/status", { cache: "no-store" });
     const data = await res.json();
+    window._data = data;
     failures = 0;
     el("offline").style.display = "none";
     el("stack-name").textContent = data.gate ? " · " + data.gate.stack : "";
     gateBanner(data);
-    meters(data);
-    cards(data);
+    el("diagram").innerHTML = diagramSvg(data);
+    metersHtml(data);
     el("ts").textContent = data.ts || "";
   } catch (e) {
     if (++failures === 3) el("offline").style.display = "block";
   }
 }
+el("pause").addEventListener("click", () => {
+  const on = document.body.classList.toggle("paused");
+  el("pause").textContent = on ? "▶ resume motion" : "❚❚ pause motion";
+  el("pause").setAttribute("aria-pressed", String(on));
+});
 tick();
 setInterval(tick, 5000);
 </script>

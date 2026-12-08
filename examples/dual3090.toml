@@ -39,11 +39,10 @@ cd /tmp && export CUDA_VISIBLE_DEVICES=0,1 \
      --gpu-expert-layers 18 --threads 4 --dry-multiplier 1.0 \
      --reference-dir /mnt/data/services/Haru/references
 """
-busy_probe = {
-  kind = "command",
-  cmd = "ss -tnH state established '( sport = :8998 or dport = :8998 )' | wc -l",
-  busy_when = "stdout-gt:0",
-}
+[service.busy_probe]
+kind = "command"
+cmd = "ss -tnH state established '( sport = :8998 or dport = :8998 )' | wc -l"
+busy_when = "stdout-gt:0"
 
 # --------------------------------------------------------------------------
 # Shared: ComfyUI keeps running 24/7 — it evicts models on its own when the

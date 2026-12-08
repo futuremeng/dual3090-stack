@@ -73,7 +73,7 @@ class Installer:
 
     def _start_everything(self) -> None:
         for name in ("stack-latency.slice", "stack-batch.slice", U.GATE_SLICE):
-            if self.unit_dir / name.exists():
+            if (self.unit_dir / name).exists():
                 self._systemctl("enable", "--now", name, check=False)
         for service in self.cfg.services_named("always", "shared"):
             self._systemctl("enable", "--now", self.cfg.unit_name(service), check=False)
@@ -98,8 +98,7 @@ class Installer:
     # -- helpers -----------------------------------------------------------
 
     def _systemctl(self, *args: str, check: bool = True) -> None:
-        cmd = ["systemctl", *("--user" if self.user else ""), *args]
-        cmd = [c for c in cmd if c]
+        cmd = ["systemctl", *("--user" if self.user else []), *args]
         log.info("$ %s", " ".join(cmd))
         result = subprocess.run(cmd, capture_output=True, text=True, check=False)  # noqa: S603
         if result.returncode != 0 and check:

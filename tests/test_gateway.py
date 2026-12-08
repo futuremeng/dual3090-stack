@@ -99,6 +99,16 @@ class TestQueueing(unittest.TestCase):
         # EWMA: 0.3*20 + 0.7*30 = 27
         self.assertAlmostEqual(self.gw._avg["comfyui"], 27.0, places=1)
 
+    def test_history_envelope_unwrapped(self):
+        self.gw.submit("comfyui", {})
+        self.gw.tick("idle")
+        job = next(j for j in self.gw._jobs.values())
+        self.t.get_response = ("200", '{"abc123": {"status": {"status_str": "success"}}}')
+        self.now += 5
+        self.gw.tick("idle")
+        self.assertEqual(job.state, STATE_DONE)
+        self.assertEqual(job.result["status"]["status_str"], "success")
+
     def test_failure_detected(self):
         self.gw.submit("comfyui", {})
         self.gw.tick("idle")

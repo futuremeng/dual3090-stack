@@ -250,6 +250,13 @@ class Gateway:
                 except Exception:  # noqa: BLE001 — transient; try next tick
                     continue
                 if spec.done_match and spec.done_match in body:
+                    # unwrap single-entry envelopes, e.g. ComfyUI's /history/{id}
+                    try:
+                        data = json.loads(body)
+                        if isinstance(data, dict) and job.remote_id in data:
+                            body = json.dumps(data[job.remote_id])
+                    except json.JSONDecodeError:
+                        pass
                     self._succeed(job, body)
                 elif spec.fail_match and spec.fail_match in body:
                     self._fail(job, body[:500])

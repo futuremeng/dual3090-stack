@@ -118,6 +118,62 @@ port = 8080
 
 `stackctl install` then adds a `stack-monitor.service` alongside the gate.
 
+## Unified endpoint: the gateway
+
+`stackctl serve` is the monitor **plus** a job gateway on one port. Declare a
+service as callable and it becomes an endpoint:
+
+```toml
+[service.metrics]                    # optional live number on the card
+url = "http://127.0.0.1:8188/queue"
+queue_path = "queue_pending"         # list length = depth
+label = "queued"
+
+[service.relations]                  # documented coexistence, shown on the card
+coexists_with = "haru"
+note = "models stay in 128 GB RAM; /free yields VRAM when a call starts"
+
+[service.serve]
+when = "any"           # "any" = always dispatchable; "idle" = only when the gate says idle
+avg_job_seconds = 60   # seed for the ETA; refined by measurement (EWMA)
+max_parallel = 1
+
+[service.dispatch]
+kind = "http"                     # or "command" for shell jobs
+cmd = ""                          # command: payload arrives on stdin, exit 0 = success
+url = "http://127.0.0.1:8188/prompt"   # http: payload is POSTed here
+id_field = "prompt_id"                # field holding the remote job id
+done_url = "http://127.0.0.1:8188/history/{id}"
+done_match = "\"status_str\": \"success\""
+fail_match = "error"
+```
+
+Then everything goes through one port — queue, position, and ETA included:
+
+```bash
+curl -X POST http://HOST:8080/v1/jobs -d '{"service": "comfyui", "payload": {"prompt": {...}}}'
+# {"job_id": "f2095...", "state": "queued", "position": 0, "eta_seconds": 0.0, ...}
+
+curl http://HOST:8080/v1/jobs/f2095c5dbfa7     # state: queued|running|done|failed
+                                               # eta_seconds counts down for running jobs
+curl -X DELETE http://HOST:8080/v1/jobs/f2095c5dbfa7   # cancel while queued
+```
+
+Per-service queues dispatch FIFO; an `idle` service simply waits for a quiet
+gate. Every finished job updates the ETA estimate from its measured runtime.
+Jobs live in memory only — a restart empties the queues.
+
+```toml
+[serve]
+enabled = true
+host = "0.0.0.0"
+port = 8080
+tick_seconds = 2.0
+```
+
+`stackctl install` adds a `stack-serve.service`; when `[serve]` is enabled it
+supersedes the standalone `stack-monitor.service` on the port.
+
 ## Tests
 
 ```bash

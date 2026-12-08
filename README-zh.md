@@ -110,6 +110,61 @@ port = 8080
 
 `stackctl install` 会随之添加 `stack-monitor.service`。
 
+## 统一出口：作业网关
+
+`stackctl serve` = 监控页 **加上** 同一端口的作业网关。把一个服务声明为可调用，
+它就成为一个接口：
+
+```toml
+[service.metrics]                    # 可选：卡片上的实时数字
+url = "http://127.0.0.1:8188/queue"
+queue_path = "queue_pending"         # 列表 → 取长度
+label = "queued"
+
+[service.relations]                  # 人工书写的并存说明，卡片上展示
+coexists_with = "haru"
+note = "模型常驻 128 GB 内存；通话开始 /free 让出显存即可并存"
+
+[service.serve]
+when = "any"           # "any" = 随时可派；"idle" = 等 gate 说闲了才派
+avg_job_seconds = 60   # ETA 种子值；完成后按实测 EWMA 修正
+max_parallel = 1
+
+[service.dispatch]
+kind = "http"                     # 或 "command" 跑 shell 作业
+url = "http://127.0.0.1:8188/prompt"   # http：payload 直接 POST 到这
+id_field = "prompt_id"                # 返回体里远端作业 id 的字段
+done_url = "http://127.0.0.1:8188/history/{id}"
+done_match = "\"status_str\": \"success\""
+fail_match = "error"
+# kind = "command" 时：payload 从 stdin 进入，exit 0 即成功：
+# kind = "command" / cmd = "./run-worker.sh"
+```
+
+然后一切走同一个端口——排队、位次、预计时间全在里面：
+
+```bash
+curl -X POST http://主机:8080/v1/jobs -d '{"service": "comfyui", "payload": {"prompt": {...}}}'
+# {"job_id": "f2095...", "state": "queued", "position": 0, "eta_seconds": 0.0, ...}
+
+curl http://主机:8080/v1/jobs/f2095c5dbfa7   # queued|running|done|failed；running 时 eta 倒数
+curl -X DELETE http://主机:8080/v1/jobs/f2095c5dbfa7  # 还在排队时可取消
+```
+
+逐服务 FIFO 分发；`when = "idle"` 的服务安静地等 gate 转闲。每个完成的作业都会用实测耗时
+修正它的 ETA 估计。作业只存内存——重启即清空。
+
+```toml
+[serve]
+enabled = true
+host = "0.0.0.0"
+port = 8080
+tick_seconds = 2.0
+```
+
+`stackctl install` 会添加 `stack-serve.service`；`[serve]` 开启时它接管端口，
+取代单独的 `stack-monitor.service`。
+
 ## 测试
 
 ```bash

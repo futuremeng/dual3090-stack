@@ -18,6 +18,31 @@ start_cmd = "serve-primary"
 """
 
 
+class TestMonitorConfig(unittest.TestCase):
+    def test_defaults(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "stack.toml"
+            path.write_text(MINIMAL)
+            cfg = StackConfig.load(path)
+        self.assertFalse(cfg.monitor.enabled)
+        self.assertEqual((cfg.monitor.host, cfg.monitor.port), ("127.0.0.1", 8080))
+
+    def test_enabled_parses(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "stack.toml"
+            path.write_text(MINIMAL + '\n[monitor]\nenabled = true\nhost = "0.0.0.0"\nport = 9000\n')
+            cfg = StackConfig.load(path)
+        self.assertTrue(cfg.monitor.enabled)
+        self.assertEqual((cfg.monitor.host, cfg.monitor.port), ("0.0.0.0", 9000))
+
+    def test_bad_port(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "stack.toml"
+            path.write_text(MINIMAL + "\n[monitor]\nport = 99999\n")
+            with self.assertRaises(ConfigError):
+                StackConfig.load(path)
+
+
 class TestLoad(unittest.TestCase):
     def test_minimal(self):
         with TemporaryDirectory() as tmp:

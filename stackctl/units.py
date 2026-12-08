@@ -138,6 +138,24 @@ def render_gate_unit(cfg: StackConfig, config_path: str, python: str = "/usr/bin
     ])
 
 
+def render_monitor_unit(cfg: StackConfig, config_path: str, python: str = "/usr/bin/python3") -> str:
+    return "\n".join([
+        "[Unit]",
+        f"Description=stackctl monitor for stack {cfg.name!r}",
+        "After=network-online.target",
+        "",
+        "[Service]",
+        "Type=exec",
+        f"ExecStart={python} -m stackctl.cli monitor --config {config_path} --host {cfg.monitor.host} --port {cfg.monitor.port}",
+        "Restart=always",
+        "RestartSec=3",
+        "",
+        "[Install]",
+        "WantedBy=multi-user.target",
+        "",
+    ])
+
+
 def rendered_files(cfg: StackConfig, config_path: str, python: str = "/usr/bin/python3") -> dict[str, str]:
     """Everything ``stackctl install`` would write, keyed by path under the unit dir."""
     files: dict[str, str] = {}
@@ -154,4 +172,6 @@ def rendered_files(cfg: StackConfig, config_path: str, python: str = "/usr/bin/p
             files[f"{unit_name}.d/50-stackctl.conf"] = dropin
     files[GATE_UNIT] = render_gate_unit(cfg, config_path, python)
     files[GATE_SLICE] = render_slice(GATE_SLICE, "stackctl: gate daemon", None)
+    if cfg.monitor.enabled:
+        files["stack-monitor.service"] = render_monitor_unit(cfg, config_path, python)
     return files

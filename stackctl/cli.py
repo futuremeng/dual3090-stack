@@ -14,6 +14,7 @@ from . import __version__
 from .config import ConfigError, StackConfig
 from .gate import GateDaemon
 from .install import Installer
+from .monitor import Dashboard
 from . import units as U
 
 
@@ -84,6 +85,22 @@ def cmd_gate(args: argparse.Namespace) -> None:
         pass
 
 
+def cmd_monitor(args: argparse.Namespace) -> None:
+    cfg = _load(args)
+    user = True if args.user else False if args.system else None
+    dashboard = Dashboard(
+        cfg,
+        host=args.host or cfg.monitor.host,
+        port=args.port if args.port is not None else cfg.monitor.port,
+        user=user,
+        poll_seconds=args.poll,
+    )
+    try:
+        dashboard.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
 def cmd_status(args: argparse.Namespace) -> None:
     cfg = _load(args)
     state_path = Path(cfg.gate.state_file)
@@ -148,6 +165,15 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("gate", help="run the gate daemon in the foreground")
     add_config(p)
     p.set_defaults(func=cmd_gate)
+
+    p = sub.add_parser("monitor", help="serve the dashboard (gate banner, service cards, meters)")
+    add_config(p)
+    p.add_argument("--host", help="bind address (default: from [monitor])")
+    p.add_argument("--port", type=int, help="bind port (default: from [monitor])")
+    p.add_argument("--poll", type=float, help="snapshot refresh seconds (default: from [monitor])")
+    p.add_argument("--user", action="store_true", help="read user-level units (default: auto-detect)")
+    p.add_argument("--system", action="store_true", help="read system-level units")
+    p.set_defaults(func=cmd_monitor)
 
     p = sub.add_parser("status", help="gate state, unit states and GPU memory")
     add_config(p)

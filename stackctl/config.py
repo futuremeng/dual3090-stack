@@ -160,11 +160,28 @@ class TuneConfig:
 
 
 @dataclass
+class MonitorConfig:
+    """The dashboard (stackctl monitor): gate banner, service cards, meters."""
+
+    enabled: bool = False
+    host: str = "127.0.0.1"
+    port: int = 8080
+    poll_seconds: float = 5.0
+
+    def validate(self) -> None:
+        if not 0 <= self.port <= 65535:
+            raise ConfigError("[monitor]: port must be 0-65535")
+        if self.poll_seconds <= 0:
+            raise ConfigError("[monitor]: poll_seconds must be > 0")
+
+
+@dataclass
 class StackConfig:
     name: str = "stack"
     cpu: CpuLayout = field(default_factory=CpuLayout)
     gate: GateConfig = field(default_factory=GateConfig)
     tune: TuneConfig = field(default_factory=TuneConfig)
+    monitor: MonitorConfig = field(default_factory=MonitorConfig)
     services: list[Service] = field(default_factory=list)
 
     # -- derived views ----------------------------------------------------
@@ -212,6 +229,15 @@ class StackConfig:
         tune = raw.get("tune", {})
         cfg.tune = TuneConfig(swappiness=tune.get("swappiness"))
         cfg.tune.validate()
+
+        monitor = raw.get("monitor", {})
+        cfg.monitor = MonitorConfig(
+            enabled=bool(monitor.get("enabled", False)),
+            host=str(monitor.get("host", "127.0.0.1")),
+            port=int(monitor.get("port", 8080)),
+            poll_seconds=float(monitor.get("poll_seconds", 5.0)),
+        )
+        cfg.monitor.validate()
 
         seen: set[str] = set()
         for i, raw_service in enumerate(raw.get("service", raw.get("services", []))):

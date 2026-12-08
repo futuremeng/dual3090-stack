@@ -83,6 +83,8 @@ class Installer:
         for service in self.cfg.services_named("always", "shared"):
             self._systemctl("enable", "--now", self.cfg.unit_name(service), check=False)
         self._systemctl("enable", "--now", U.GATE_UNIT)
+        if self.cfg.monitor.enabled:
+            self._systemctl("enable", "--now", "stack-monitor.service", check=False)
 
     def uninstall(self, *, dry_run: bool = False) -> None:
         targets = list(self.unit_dir.glob("stack-*"))

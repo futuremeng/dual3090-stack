@@ -100,6 +100,24 @@ busy_when = "stdout-gt:0"       # exit0 | exit-nonzero | match | stdout-gt:N
 
 No code changes. No plugins. That's the whole API.
 
+## Monitor
+
+`stackctl monitor -c stack.toml` serves a dashboard: a gate banner (busy /
+idle / who is busy right now), service cards grouped by policy column, and
+GPU / RAM / swap / load meters. One static HTML file, zero dependencies,
+polling `/api/status` every 5 s.
+
+To keep it up all the time, let the installer own it:
+
+```toml
+[monitor]
+enabled = true
+host = "0.0.0.0"   # or 127.0.0.1 behind a tunnel
+port = 8080
+```
+
+`stackctl install` then adds a `stack-monitor.service` alongside the gate.
+
 ## Tests
 
 ```bash

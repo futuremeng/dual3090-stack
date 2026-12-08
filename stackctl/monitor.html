@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stackctl — monitor</title>
+<style>
+  :root {
+    --bg: #101418; --panel: #171d24; --panel2: #1e2630; --line: #2a3441;
+    --fg: #dbe4ee; --dim: #7d8b9a; --accent: #4da3ff;
+    --green: #3fb960; --red: #e5534b; --amber: #d29922; --slate: #55606c;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .brand { font-weight: 700; font-size: 16px; letter-spacing: .5px; }
+  .brand small { color: var(--dim); font-weight: 400; margin-left: 8px; }
+  #gate { padding: 6px 14px; border-radius: 999px; font: 700 13px var(--mono); border: 1px solid; }
+  #gate.idle { color: var(--green); border-color: var(--green); background: #3fb96014; }
+  #gate.busy { color: var(--amber); border-color: var(--amber); background: #d2992214; }
+  #gate.unknown { color: var(--slate); border-color: var(--slate); }
+  #gate-detail { color: var(--dim); font-family: var(--mono); font-size: 12px; }
+  #ts { margin-left: auto; color: var(--dim); font-family: var(--mono); font-size: 12px; }
+  #meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; padding: 16px 20px 4px; }
+  .meter { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .meter h3 { margin: 0 0 8px; font-size: 12px; color: var(--dim); font-weight: 600; text-transform: uppercase; letter-spacing: .6px; }
+  .bar { height: 8px; border-radius: 4px; background: var(--panel2); overflow: hidden; }
+  .bar > div { height: 100%; border-radius: 4px; background: var(--accent); transition: width .6s; }
+  .bar > div.hot { background: var(--red); }
+  .meter .label { display: flex; justify-content: space-between; margin-top: 6px; font: 12px var(--mono); color: var(--dim); }
+  #board { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; padding: 16px 20px 28px; align-items: start; }
+  .col { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px; min-height: 120px; }
+  .col h2 { margin: 2px 6px 10px; font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: .8px; display: flex; justify-content: space-between; }
+  .card { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .card:last-child { margin-bottom: 0; }
+  .card .row { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .dot.on { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .dot.off { background: var(--red); }
+  .dot.manual { background: transparent; border: 1.5px solid var(--slate); }
+  .card .name { font-weight: 600; }
+  .card .unit { color: var(--dim); font: 11px var(--mono); margin-top: 3px; word-break: break-all; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .chip { font: 11px var(--mono); color: var(--dim); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; }
+  .chip.busy { color: var(--amber); border-color: var(--amber); }
+  .chip.probe { color: var(--accent); border-color: var(--accent); }
+  .empty { color: var(--slate); font-size: 12px; text-align: center; padding: 18px 0; }
+  #offline { display: none; text-align: center; color: var(--red); padding: 30px; font-family: var(--mono); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">stackctl<small id="stack-name"></small></div>
+  <div id="gate" class="unknown">GATE …</div>
+  <div id="gate-detail"></div>
+  <div id="ts"></div>
+</header>
+<div id="offline">collector offline — retrying…</div>
+<section id="meters"></section>
+<main id="board"></main>
+<script>
+"use strict";
+const POLICIES = [
+  ["always", "always · primary"],
+  ["shared", "shared · resident"],
+  ["idle", "idle · quiet windows"],
+  ["nightly", "nightly · scheduled"],
+  ["on-demand", "on-demand"],
+];
+const el = (id) => document.getElementById(id);
+const fmtMib = (m) => (m / 1024).toFixed(1) + " GiB";
+const fmtBytes = (b) => (b / 1024 ** 3).toFixed(1) + " GiB";
+
+function gateBanner(data) {
+  const g = data.gate, banner = el("gate"), detail = el("gate-detail");
+  const state = g ? g.gate : "unknown";
+  banner.className = state;
+  banner.textContent = "GATE " + state.toUpperCase();
+  if (!g) { detail.textContent = "no state file — is stack-gate running?"; return; }
+  detail.textContent =
+    g.busy && g.busy.length ? "busy: " + g.busy.join(", ") :
+    state === "idle" ? "batch work allowed" : "waiting for a quiet window";
+  const started = g.started_by_gate || [];
+  if (started.length) detail.textContent += " · gate started: " + started.join(", ");
+}
+
+function meters(data) {
+  const box = el("meters");
+  let html = "";
+  for (const gpu of data.gpu || []) {
+    const pct = Math.round((gpu.used_mib / gpu.total_mib) * 100);
+    html += `<div class="meter"><h3>GPU ${gpu.index} · ${gpu.name}</h3>
+      <div class="bar"><div class="${pct > 90 ? "hot" : ""}" style="width:${pct}%"></div></div>
+      <div class="label"><span>${fmtMib(gpu.used_mib)} / ${fmtMib(gpu.total_mib)}</span><span>${gpu.util_pct}% util</span></div></div>`;
+  }
+  const m = data.memory || {};
+  if (m.mem_total_bytes) {
+    const used = m.mem_total_bytes - (m.mem_available_bytes || 0);
+    const pct = Math.round((used / m.mem_total_bytes) * 100);
+    html += `<div class="meter"><h3>RAM</h3>
+      <div class="bar"><div class="${pct > 90 ? "hot" : ""}" style="width:${pct}%"></div></div>
+      <div class="label"><span>${fmtBytes(used)} / ${fmtBytes(m.mem_total_bytes)}</span><span>${fmtBytes(m.mem_available_bytes || 0)} free</span></div></div>`;
+  }
+  if (m.swap_total_bytes) {
+    const used = m.swap_total_bytes - (m.swap_free_bytes || 0);
+    html += `<div class="meter"><h3>Swap</h3>
+      <div class="bar"><div style="width:${Math.round((used / m.swap_total_bytes) * 100)}%"></div></div>
+      <div class="label"><span>${fmtBytes(used)}</span><span></span></div></div>`;
+  }
+  if ((data.loadavg || []).length) {
+    html += `<div class="meter"><h3>Load avg</h3>
+      <div class="label" style="margin-top:0"><span style="font-size:18px;color:var(--fg)">${data.loadavg.map(x => x.toFixed(2)).join("  ")}</span></div></div>`;
+  }
+  box.innerHTML = html;
+}
+
+function cards(data) {
+  const board = el("board");
+  board.innerHTML = POLICIES.map(([policy, title]) => {
+    const list = (data.services || []).filter(s => s.policy === policy);
+    const body = list.length ? list.map(s => {
+      let dot, state;
+      if (policy === "on-demand" && !s.installed) { dot = "manual"; state = "manual"; }
+      else if (s.active) { dot = "on"; state = "running"; }
+      else { dot = "off"; state = s.installed ? "stopped" : "no unit"; }
+      const chips = [];
+      if (s.pinned) chips.push(`<span class="chip">${s.cpu_tier} · cpu ${s.pinned}</span>`);
+      if (s.probe) chips.push(`<span class="chip probe">gate input</span>`);
+      if (s.busy) chips.push(`<span class="chip busy">BUSY now</span>`);
+      if (s.hooks) chips.push(`<span class="chip">on_busy/on_idle hooks</span>`);
+      for (const w of s.windows || []) chips.push(`<span class="chip">${w}</span>`);
+      return `<div class="card">
+        <div class="row"><span class="dot ${dot}"></span><span class="name">${s.name}</span>
+          <span style="margin-left:auto;color:var(--dim);font:11px var(--mono)">${state}</span></div>
+        <div class="unit">${s.unit}</div>
+        ${chips.length ? `<div class="chips">${chips.join("")}</div>` : ""}
+      </div>`;
+    }).join("") : `<div class="empty">none</div>`;
+    return `<section class="col"><h2>${title}<span>${list.length}</span></h2>${body}</section>`;
+  }).join("");
+}
+
+let failures = 0;
+async function tick() {
+  try {
+    const res = await fetch("/api/status", { cache: "no-store" });
+    const data = await res.json();
+    failures = 0;
+    el("offline").style.display = "none";
+    el("stack-name").textContent = data.gate ? " · " + data.gate.stack : "";
+    gateBanner(data);
+    meters(data);
+    cards(data);
+    el("ts").textContent = data.ts || "";
+  } catch (e) {
+    if (++failures === 3) el("offline").style.display = "block";
+  }
+}
+tick();
+setInterval(tick, 5000);
+</script>
+</body>
+</html>

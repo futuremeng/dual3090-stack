@@ -27,6 +27,15 @@ idle_after_minutes = 10  # batch work may start 10 min after the last call ends
 # Primary: always on, feeds the gate. Haru-122B on llama.cpp, 2x 3090.
 # "Busy" = any established WebSocket on 8998 (an active conversation).
 # --------------------------------------------------------------------------
+# --------------------------------------------------------------------------
+# Monitor: gate banner, per-policy service cards, GPU/RAM meters on one page.
+# `stackctl monitor` also runs it in the foreground for debugging.
+# --------------------------------------------------------------------------
+[monitor]
+enabled = true
+host = "0.0.0.0"   # LAN view of the board
+port = 8080
+
 [[service]]
 name = "haru"
 policy = "always"

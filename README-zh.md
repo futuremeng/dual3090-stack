@@ -93,6 +93,23 @@ busy_when = "stdout-gt:0"       # exit0 | exit-nonzero | match | stdout-gt:N
 
 不用改代码，不用写插件。这就是全部 API。
 
+## 看板
+
+`stackctl monitor -c stack.toml` 提供一个监控页：gate 横幅（忙/闲、现在谁在忙）、
+按策略分列的服务卡片、显存/内存/swap/负载仪表。单个静态 HTML 文件、零依赖，
+每 5 秒轮询 `/api/status`。
+
+想让它常驻，交给安装器管理：
+
+```toml
+[monitor]
+enabled = true
+host = "0.0.0.0"   # 或 127.0.0.1 走隧道
+port = 8080
+```
+
+`stackctl install` 会随之添加 `stack-monitor.service`。
+
 ## 测试
 
 ```bash

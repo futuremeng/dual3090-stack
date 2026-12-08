@@ -27,3 +27,6 @@ stackctl = "stackctl.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["stackctl*"]
+
+[tool.setuptools.package-data]
+stackctl = ["monitor.html"]

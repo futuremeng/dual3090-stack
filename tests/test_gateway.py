@@ -137,6 +137,46 @@ class TestQueueing(unittest.TestCase):
         self.assertIn("not ready", job.error)
         self.assertEqual(self.t.posts, [])
 
+    def test_ready_match_gates_dispatch(self):
+        served = ServeSpec(avg_job_seconds=30.0)
+        dispatch = DispatchSpec(
+            url="http://x/prompt", id_field="prompt_id",
+            done_url="http://x/history/{id}", done_match="success", fail_match="error",
+            start_cmd="boot", ready_url="http://x/health", ready_match='"loaded": true',
+            ready_timeout=30,
+        )
+        cfg = build_cfg(comfy_extra={"unit": "stack-comfyui"}, dispatch=dispatch, serve=served)
+        self.now = 1000.0
+        self.gw = Gateway(
+            cfg, post=self.t.post, get=self.t.get, clock=lambda: self.now,
+            active_check=lambda s: False, sleep=lambda _s: setattr(self, "now", self.now + 2),
+            spawn=lambda t: t(),
+        )
+        # /health answers 200 while the model is still loading; dispatch waits
+        self.t.get_sequence = [("200", '{"status": "ok", "loaded": false}'),
+                               ("200", '{"status": "ok", "loaded": true}')]
+        self.gw.submit("comfyui", {})
+        self.gw.tick("idle")
+        self.assertEqual(self.t.gets, ["http://x/health", "http://x/health"])
+        self.assertEqual(len(self.t.posts), 1)
+
+    def test_command_dispatch_cold_starts(self):
+        served = ServeSpec(avg_job_seconds=30.0)
+        dispatch = DispatchSpec(kind="command", cmd="echo hi", start_cmd="boot",
+                                ready_url="http://x/ready", ready_timeout=30)
+        cfg = build_cfg(comfy_extra={"unit": "stack-comfyui"}, dispatch=dispatch, serve=served)
+        self.now = 1000.0
+        self.gw = Gateway(
+            cfg, post=self.t.post, get=self.t.get, clock=lambda: self.now,
+            active_check=lambda s: False, sleep=lambda _s: setattr(self, "now", self.now + 2),
+            spawn=lambda t: t(),
+        )
+        self.t.get_response = ("200", "ok")
+        job = self.gw.submit("comfyui", {})
+        self.gw.tick("idle")
+        self.assertEqual(job.state, "done")
+        self.assertIn("hi", job.result.get("raw", ""))  # non-JSON stdout is wrapped as raw
+
     def test_completion_updates_eta(self):
         self.gw.submit("comfyui", {"prompt": 1})
         self.gw.tick("idle")

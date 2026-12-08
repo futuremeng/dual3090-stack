@@ -208,9 +208,12 @@ class Gateway:
             for job in pending:
                 if job.remote_id is not None or job.state == STATE_DONE:
                     continue
-                if service.dispatch.kind == "http" and service.dispatch.start_cmd:
+                spec = service.dispatch
+                if spec.start_cmd or spec.ready_url:
                     # cold start happens in its own thread: waiting here would
-                    # stall completion detection for every other job
+                    # stall completion detection for every other job. Mark the
+                    # job so the next tick does not spawn a second cold start.
+                    job.remote_id = "booting"
                     self._spawn(lambda s=service, j=job: self._cold_start_dispatch(s, j))
                 else:
                     self._dispatch_one(service, job)
@@ -242,8 +245,8 @@ class Gateway:
             ready = False
             while self._clock() < deadline:
                 try:
-                    status, _ = self._get(spec.ready_url)
-                    if status < 400:
+                    status, body = self._get(spec.ready_url)
+                    if status < 400 and (spec.ready_match is None or spec.ready_match in body):
                         ready = True
                         break
                 except Exception:  # noqa: BLE001 — still booting; keep polling

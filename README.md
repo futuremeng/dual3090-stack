@@ -151,6 +151,8 @@ fail_match = "error"
 # comes up within ready_timeout seconds fails with a clear reason.
 start_cmd = "systemctl --user start stack-comfyui"
 ready_url = "http://127.0.0.1:8188/system_stats"
+# optional: require a substring in the body before considering it ready
+ready_match = '"loaded": true'
 ready_timeout = 600
 ```
 

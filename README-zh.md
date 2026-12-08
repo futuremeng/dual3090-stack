@@ -141,6 +141,8 @@ fail_match = "error"
 # 直到应答才真正分发；超过 ready_timeout 秒还没起来则作业失败并给出原因
 start_cmd = "systemctl --user start stack-comfyui"
 ready_url = "http://127.0.0.1:8188/system_stats"
+# 可选：响应体里必须包含的片段才算真正就绪（如模型加载完成的标志）
+ready_match = '"loaded": true'
 ready_timeout = 600
 # kind = "command" 时：payload 从 stdin 进入，exit 0 即成功： 时：payload 从 stdin 进入，exit 0 即成功：
 # kind = "command" / cmd = "./run-worker.sh"

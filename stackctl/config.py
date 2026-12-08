@@ -14,6 +14,25 @@ from pathlib import Path
 
 POLICIES = ("always", "shared", "idle", "nightly", "on-demand")
 CPU_TIERS = ("latency", "batch")
+
+
+def _parse_gpus(raw, where: str) -> list[int] | None:
+    """gpus = \"0,1\" or gpus = [0, 1] -> [0, 1]; None when undeclared."""
+    if raw is None:
+        return None
+    if isinstance(raw, str):
+        parts = [p for p in raw.replace(" ", "").split(",") if p]
+    elif isinstance(raw, list):
+        parts = [str(x) for x in raw]
+    else:
+        raise ConfigError(f"{where}: gpus must be a string like \"0,1\" or a list")
+    out = []
+    for p in parts:
+        try:
+            out.append(int(p))
+        except ValueError:
+            raise ConfigError(f"{where}: gpu id {p!r} is not a number") from None
+    return out or None
 PROBE_KINDS = ("command", "http", "port")
 
 _WINDOW_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$")
@@ -87,6 +106,7 @@ class RelationsSpec:
 
     coexists_with: str | None = None
     note: str | None = None
+    blocks: list[str] | None = None    # services that must be stopped before this one runs
 
 
 @dataclass
@@ -138,6 +158,7 @@ class Service:
     name: str
     policy: str
     cpu: str | None = None              # latency | batch | None (unpinned)
+    gpus: list[int] | None = None       # which GPUs this service runs on, e.g. [0, 1]
     start_cmd: str | None = None        # how to launch it (installer makes a unit from it)
     stop_cmd: str | None = None         # how to stop it (default: stop the unit)
     unit: str | None = None             # pre-existing systemd unit to manage instead
@@ -372,9 +393,14 @@ class StackConfig:
                 label=str(metrics_raw.get("label", "queued")),
             ) if metrics_raw is not None else None
             relations_raw = raw_service.get("relations")
+            blocks_raw = relations_raw.get("blocks") if relations_raw else None
+            blocks = None
+            if blocks_raw is not None:
+                blocks = [blocks_raw] if isinstance(blocks_raw, str) else [str(b) for b in blocks_raw]
             relations = RelationsSpec(
                 coexists_with=relations_raw.get("coexists_with"),
                 note=relations_raw.get("note"),
+                blocks=blocks,
             ) if relations_raw is not None else None
             serve_raw = raw_service.get("serve")
             serve_spec = ServeSpec(
@@ -396,6 +422,7 @@ class StackConfig:
                 name=str(raw_service["name"]),
                 policy=str(raw_service.get("policy", "on-demand")),
                 cpu=raw_service.get("cpu"),
+                gpus=_parse_gpus(raw_service.get("gpus"), where),
                 start_cmd=raw_service.get("start_cmd"),
                 stop_cmd=raw_service.get("stop_cmd"),
                 unit=raw_service.get("unit"),
@@ -418,6 +445,14 @@ class StackConfig:
             raise ConfigError(f"{path}: no services declared")
         if not any(s.policy == "always" for s in cfg.services):
             raise ConfigError(f"{path}: no 'always' service declared — the gate needs at least one primary")
+        names = {s.name for s in cfg.services}
+        for s in cfg.services:
+            if s.relations is not None and s.relations.blocks:
+                for b in s.relations.blocks:
+                    if b not in names:
+                        raise ConfigError(f"{where}: {s.name!r} blocks unknown service {b!r}")
+            if s.gpus is not None and any(g < 0 for g in s.gpus):
+                raise ConfigError(f"{where}: {s.name!r} declares a negative gpu id")
         if cfg.serve.enabled and not cfg.served:
             raise ConfigError("[serve]: enabled but no service declares [service.serve]")
         return cfg

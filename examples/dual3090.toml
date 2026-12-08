@@ -43,6 +43,7 @@ port = 8080
 name = "haru"
 policy = "always"
 cpu = "latency"
+gpus = "0,1"   # spans both cards: 18 expert layers split across them
 start_cmd = """
 cd /tmp && export CUDA_VISIBLE_DEVICES=0,1 \
   && export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
@@ -68,6 +69,7 @@ busy_when = "stdout-gt:0"
 name = "comfyui"
 policy = "shared"
 cpu = "batch"
+gpus = "0"     # CUDA default device; models stream from RAM when evicted
 start_cmd = "/mnt/data/services/ComfyUI/.venv/bin/python /mnt/data/services/ComfyUI/main.py --listen 0.0.0.0 --port 8188 --disable-auto-launch --preview-method auto"
 on_busy = "curl -s -X POST http://127.0.0.1:8188/free -H 'Content-Type: application/json' -d '{\"unload_models\": true, \"free_memory\": true}'"
 
@@ -136,6 +138,10 @@ name = "strata"
 policy = "on-demand"
 cpu = "batch"
 unit = "strata-server.service"
+
+[service.relations]
+blocks = ["haru"]
+note = "121 GB model pack must evict Haru's resident experts — stop stack-haru first"
 
 [[service]]
 name = "openmaic"

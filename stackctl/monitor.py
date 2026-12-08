@@ -153,7 +153,9 @@ class Collector:
             if s.metrics is not None:
                 entry["metrics"] = {"label": s.metrics.label, "queue": self.queue_depth(s.metrics)}
             if s.relations is not None:
-                entry["relations"] = {"coexists_with": s.relations.coexists_with, "note": s.relations.note}
+                entry["relations"] = {"coexists_with": s.relations.coexists_with, "note": s.relations.note, "blocks": s.relations.blocks}
+            if s.gpus is not None:
+                entry["gpus"] = s.gpus
             if s.serve is not None:
                 entry["served"] = {"when": s.serve.when, "max_parallel": s.serve.max_parallel}
             services.append(entry)

@@ -208,6 +208,21 @@ class TestConfigSections(unittest.TestCase):
         with self.assertRaises(ConfigError):
             self._cfg('\n[service.metrics]\nurl = "http://h/queue"\n')
 
+    def test_gpus_and_blocks_parse(self):
+        cfg = self._cfg(
+            '\n[[service]]\nname = "heavy"\npolicy = "on-demand"\ngpus = "0, 1"'
+            '\n[service.relations]\nblocks = "primary"\n'
+        )
+        heavy = cfg.services[1]
+        self.assertEqual(heavy.gpus, [0, 1])
+        self.assertEqual(heavy.relations.blocks, ["primary"])
+
+    def test_blocks_unknown_service(self):
+        from stackctl.config import ConfigError
+
+        with self.assertRaises(ConfigError):
+            self._cfg('\n[[service]]\nname = "x"\npolicy = "on-demand"\n[service.relations]\nblocks = "ghost"\n')
+
     def test_serve_enabled_needs_served_service(self):
         from stackctl.config import ConfigError
 

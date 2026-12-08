@@ -28,11 +28,15 @@ def build_cfg(state_file: str) -> StackConfig:
         services=[
             Service(name="haru", policy="always", cpu="latency", start_cmd="serve", busy_probe=Probe(kind="command", cmd="true")),
             Service(
-                name="batch", policy="idle", cpu="batch", start_cmd="run",
+                name="batch", policy="idle", cpu="batch", start_cmd="run", gpus=[0],
                 metrics=MetricsSpec(url="http://h/queue", queue_path="queue_pending", label="queued"),
                 relations=RelationsSpec(coexists_with="haru", note="streams from RAM"),
                 serve=ServeSpec(),
                 dispatch=DispatchSpec(kind="command", cmd="echo ok"),
+            ),
+            Service(
+                name="heavy", policy="on-demand", start_cmd="run",
+                relations=RelationsSpec(blocks=["haru"], note="evicts the primary"),
             ),
             Service(name="strata", policy="on-demand", unit="strata-server.service"),
         ],
@@ -73,7 +77,7 @@ class TestCollector(unittest.TestCase):
 
     def test_collect_shape(self):
         snap = self.collector.collect()
-        self.assertEqual(len(snap["services"]), 3)
+        self.assertEqual(len(snap["services"]), 4)
         haru = snap["services"][0]
         self.assertTrue(haru["installed"])
         self.assertTrue(haru["active"])
@@ -82,7 +86,9 @@ class TestCollector(unittest.TestCase):
         batch = snap["services"][1]
         self.assertTrue(batch["installed"])
         self.assertFalse(batch["active"])
-        strata = snap["services"][2]
+        heavy = snap["services"][2]
+        self.assertFalse(heavy["installed"])
+        strata = snap["services"][3]
         self.assertFalse(strata["installed"])
         self.assertEqual(len(snap["gpu"]), 2)
         self.assertEqual(snap["gpu"][0]["used_mib"], 21825)
@@ -94,6 +100,9 @@ class TestCollector(unittest.TestCase):
         batch = snap["services"][1]
         self.assertEqual(batch["metrics"], {"label": "queued", "queue": 2})  # list depth
         self.assertEqual(batch["relations"]["coexists_with"], "haru")
+        self.assertEqual(batch["gpus"], [0])
+        heavy = snap["services"][2]
+        self.assertEqual(heavy["relations"]["blocks"], ["haru"])  # exclusivity travels too
         self.assertEqual(batch["served"], {"when": "any", "max_parallel": 1})
 
     def test_dead_metrics_endpoint_is_quiet(self):

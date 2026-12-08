@@ -184,7 +184,7 @@ function renderWiring(data) {
     const y = 88, h = 64;
     const lamp = s.busy ? "var(--phos)" : s.active ? "var(--safe)" : "var(--steel)";
     const status = s.busy ? "busy now" : s.active ? "running" : "on call";
-    const sub = [s.pinned ? "cpu " + s.pinned : s.cpu_tier, s.policy].filter(Boolean).join(" · ");
+    const sub = [s.gpus && s.gpus.length ? "gpu " + s.gpus.join("+") : null, s.pinned ? "cpu " + s.pinned : s.cpu_tier, s.policy].filter(Boolean).join(" · ");
     return `<g role="img" aria-label="${esc(s.name)}, ${status}">
       <title>${esc(s.name)} — ${status}${s.relations && s.relations.note ? "\n" + esc(s.relations.note) : ""}</title>
       <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="var(--surface)" stroke="var(--hair2)"/>
@@ -238,7 +238,14 @@ function renderWiring(data) {
     body += `<rect x="24" y="216" width="560" height="36" rx="8" fill="none" stroke="var(--hair)" stroke-dasharray="4 4"/>
       <text class="lbl" x="40" y="239">on call · cpu 16–31, self-unloading — ${names}</text>`;
   }
-  el("wiring").innerHTML = `<svg viewBox="0 0 1200 268" role="group" aria-label="service wiring diagram">${body}</svg>`;
+
+  // concurrency: who runs alongside whom, and who must evict whom first
+  const excl = svcs.filter(s => s.relations && s.relations.blocks && s.relations.blocks.length);
+  const free = svcs.filter(s => !excl.includes(s));
+  body += `<line x1="28" y1="268" x2="1172" y2="268" stroke="var(--hair)"/>`;
+  body += `<text class="lbl" x="24" y="292">run together</text>
+    <text x="128" y="292" font-size="12">${free.map(s => esc(s.name)).join(" ∥ ")}${excl.map(s => `<tspan fill="var(--phos)">   ⤫ ${esc(s.name)}: stop ${s.relations.blocks.map(esc).join(", ")} first</tspan>`).join("")}</text>`;
+  el("wiring").innerHTML = `<svg viewBox="0 0 1200 310" role="group" aria-label="service wiring diagram">${body}</svg>`;
 }
 
 /* ---------- machine instruments ---------- */
@@ -264,8 +271,9 @@ function renderMachine(data) {
   for (const g of data.gpu || []) {
     const pct = g.total_mib ? (g.used_mib / g.total_mib) * 100 : 0;
     const cls = pct > 95 ? "danger" : pct > 80 ? "warn" : "";
-    out.push(`<div class="inst" role="img" aria-label="GPU ${g.index}: ${GiB(g.used_mib)} of ${GiB(g.total_mib)} GiB, ${g.util_pct} percent utilization">
-      <span class="inst-name">gpu ${g.index} · vram</span>
+    const hosts = svcs.filter(s => (s.gpus || []).includes(g.index)).map(s => esc(s.name)).join(", ");
+    out.push(`<div class="inst" role="img" aria-label="GPU ${g.index}: ${GiB(g.used_mib)} of ${GiB(g.total_mib)} GiB, ${g.util_pct} percent utilization${hosts ? ", hosts " + hosts : ""}">
+      <span class="inst-name">gpu ${g.index} · vram${hosts ? ` · hosts ${hosts}` : ""}</span>
       <div class="bignum">${GiB(g.used_mib)}<small>of ${GiB(g.total_mib)} GiB</small></div>
       <div class="meter"><span class="${cls}" style="inline-size:${Math.min(100, pct).toFixed(1)}%"></span></div>
       <div class="foot">utilization ${g.util_pct}%</div>

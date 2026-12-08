@@ -208,7 +208,7 @@ function renderWiring(data) {
     if (s.vram_gib) {
       const cur = s.vram_mib != null ? s.vram_mib / 1024 : 0;
       const frac = Math.min(1, cur / s.vram_gib);
-      const col = frac > 0.92 ? "var(--phos)" : "var(--ivory)";
+      const col = "var(--ivory)";  // residency near the declared footprint is the normal state, not a warning
       const mx = g.x + 14, mw = g.w - 28, my = g.y + g.h - 13;
       seg = `<rect x="${mx}" y="${my}" width="${mw}" height="5" rx="2.5" fill="var(--surface2)"/>
         <rect x="${mx}" y="${my}" width="${(mw * frac).toFixed(1)}" height="5" rx="2.5" fill="${col}" opacity=".8"/>`;

@@ -267,7 +267,10 @@ class Gateway:
         spec = service.dispatch
         if spec.kind == "http":
             try:
-                status, body = self._post(spec.url, job.payload)
+                payload = job.payload
+                if spec.wrap and isinstance(payload, dict):
+                    payload = {spec.wrap: payload}
+                status, body = self._post(spec.url, payload)
                 data = json.loads(body) if body else {}
                 remote = str(data.get(spec.id_field, "")) if isinstance(data, dict) else ""
                 if status < 400 and remote:

@@ -136,6 +136,7 @@ class DispatchSpec:
 
     kind: str = "http"              # http | command
     url: str | None = None          # http: POST target; payload becomes the request body
+    wrap: str | None = None         # http: wrap the payload body in this field (ComfyUI needs {"prompt": ...})
     id_field: str | None = None     # http: response field identifying the job
     done_url: str | None = None     # http: polled with {id} substituted
     done_match: str | None = None   # substring meaning "done" in the done_url body
@@ -428,6 +429,7 @@ class StackConfig:
             dispatch = DispatchSpec(
                 kind=str(dispatch_raw.get("kind", "http")),
                 url=dispatch_raw.get("url"),
+                wrap=dispatch_raw.get("wrap"),
                 id_field=dispatch_raw.get("id_field"),
                 done_url=dispatch_raw.get("done_url"),
                 done_match=dispatch_raw.get("done_match"),

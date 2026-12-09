@@ -57,8 +57,8 @@
   /* ---------- wiring: the signal chain, console language ---------- */
   /* ---------- vitals: key numbers, big, one strip of panels ---------- */
   #vitals { border-bottom: 1px solid var(--hair); }
-  #vitals .wrap { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 32px 16px; }
-  .metric { flex: 1 1 0; min-inline-size: 168px; background: var(--surface); border: 1px solid var(--hair2); border-radius: 10px; padding: 12px 16px 13px; display: flex; flex-direction: column; }
+  #vitals .wrap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 14px 32px 16px; }
+  .metric { background: var(--surface); border: 1px solid var(--hair2); border-radius: 10px; padding: 12px 16px 13px; display: flex; flex-direction: column; }
   .metric .m-label { font-size: 9.5px; color: var(--steel); }
   .metric .m-num { margin-top: 6px; display: flex; align-items: baseline; gap: 6px; }
   .metric .m-num b { font: 800 27px/1 var(--num); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--ivory); }
@@ -71,7 +71,8 @@
   .metric .mbar > span { display: block; block-size: 100%; border-radius: 2px; background: var(--safe); }
   .metric .mbar > span.warn { background: var(--phos); }
   .metric .mbar > span.danger { background: var(--alert); }
-  .m-ledger { flex-basis: 100%; font-size: 11px; color: var(--phos); font-variant-numeric: tabular-nums; }
+  .m-ledger { grid-column: 1 / -1; font-size: 11px; color: var(--phos); font-variant-numeric: tabular-nums; }
+  @media (max-width: 1180px) { #vitals .wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
   /* ---------- reservations: a 24 h rail, config as truth ---------- */
   #windows { border-bottom: 1px solid var(--hair); }
@@ -178,7 +179,7 @@
     #tally .wrap { padding-top: 8px; padding-bottom: 8px; gap: 14px; }
     #tally h1 { font-size: 18px; }
     #tally p { margin-top: 1px; font-size: 11.5px; }
-    #vitals .wrap { padding: 8px 32px 9px; gap: 8px; }
+    #vitals .wrap { grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); padding: 8px 32px 9px; gap: 8px; }
     .metric { padding: 7px 12px 8px; min-inline-size: 138px; }
     .metric .m-num { margin-top: 3px; gap: 5px; }
     .metric .m-num b { font-size: 17px; }

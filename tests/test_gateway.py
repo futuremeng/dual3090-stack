@@ -262,6 +262,49 @@ class TestQueueing(unittest.TestCase):
         self.assertIn("done-payload", job.result.get("raw", ""))
 
 
+class TestUnitActive(unittest.TestCase):
+    """_unit_active must agree with the unit install actually renders.
+
+    serve's self-unload and _make_room already use ``_unit_of`` (stack-<name>
+    when no explicit unit); the gateway checked only ``service.unit`` and
+    assumed any unitless service runs — so a rendered-but-stopped service
+    never cold-started. comfyui only escaped this by being always-on.
+    """
+
+    def _gw(self) -> Gateway:
+        return Gateway(build_cfg())
+
+    def test_rendered_unit_name_is_consulted(self):
+        from unittest import mock
+
+        gw = self._gw()
+        svc = gw.cfg.services[1]  # comfyui: start_cmd rendered, no explicit unit
+        self.assertIsNone(svc.unit)
+        completed = mock.Mock(stdout="inactive\n", returncode=3)
+        with mock.patch("stackctl.gateway.subprocess.run", return_value=completed) as run:
+            self.assertFalse(gw._unit_active(svc))
+        args = run.call_args[0][0]
+        self.assertEqual(args[args.index("is-active") + 1], "stack-comfyui.service")
+
+    def test_active_rendered_unit_passes(self):
+        from unittest import mock
+
+        gw = self._gw()
+        svc = gw.cfg.services[1]
+        completed = mock.Mock(stdout="active\n", returncode=0)
+        with mock.patch("stackctl.gateway.subprocess.run", return_value=completed):
+            self.assertTrue(gw._unit_active(svc))
+
+    def test_no_unit_no_start_cmd_assumes_running(self):
+        from unittest import mock
+
+        gw = self._gw()
+        svc = Service(name="openmaic", policy="on-demand", cpu="batch")
+        with mock.patch("stackctl.gateway.subprocess.run") as run:
+            self.assertTrue(gw._unit_active(svc))
+        run.assert_not_called()
+
+
 class TestConfigSections(unittest.TestCase):
     def _cfg(self, body: str) -> StackConfig:
         import tempfile

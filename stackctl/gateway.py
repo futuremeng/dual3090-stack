@@ -225,11 +225,15 @@ class Gateway:
     def _unit_active(self, service) -> bool:
         if self._active_check is not None:
             return bool(self._active_check(service))
-        if not service.unit:
-            return True  # no unit declared: assume it runs, dispatch anyway
+        # install renders a unit named stack-<name> from start_cmd; a rendered
+        # but stopped unit must read as inactive or cold start never fires.
+        # Only a service with neither unit nor start_cmd is "assume it runs".
+        unit = service.unit or (f"stack-{service.name}.service" if service.start_cmd else None)
+        if not unit:
+            return True  # nothing declared: assume it runs, dispatch anyway
         try:
             out = subprocess.run(  # noqa: S602 — unit name is trusted config
-                ["systemctl", "--user", "is-active", service.unit],
+                ["systemctl", "--user", "is-active", unit],
                 capture_output=True, text=True, check=False,
             ).stdout.strip()
             return out == "active"

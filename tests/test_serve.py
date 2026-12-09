@@ -48,11 +48,16 @@ class TestVramAdmission(unittest.TestCase):
 
     def test_evicts_idle_occupant(self):
         server, cmds, comfy = self._server()
+        clock = [1000.0]
+        server._monotonic = lambda: clock[0]
         self.assertFalse(server._admit(comfy))       # 1.6 GiB free < 16 → waits
         self.assertEqual(cmds, ["systemctl --user stop stack-haru.service"])
         self.assertEqual(server._evicted, {"haru"})
-        self.assertFalse(server._admit(comfy))       # evicted once, no repeat
+        self.assertFalse(server._admit(comfy))       # within the 10 s throttle: no repeat
         self.assertEqual(len(cmds), 1)
+        clock[0] += 11                               # throttle expired: retry the evict
+        self.assertFalse(server._admit(comfy))
+        self.assertEqual(len(cmds), 2)
 
     def test_busy_occupant_blocks_without_evicting(self):
         server, cmds, comfy = self._server(haru_busy=True)
@@ -76,10 +81,11 @@ class TestVramAdmission(unittest.TestCase):
         server._monotonic = lambda: clock[0]
         self.assertFalse(server._admit(comfy))
         cmds.clear()
-        server._restore_evictions()                  # drained: grace period starts
-        self.assertEqual(cmds, [])
+        server._restore_evictions()                  # drained: re-issue comfyui's free hook
+        self.assertEqual(cmds, ["free"])             # and start a 20 s grace period
         self.assertGreater(server._restore_after, 1000.0)
-        clock[0] += 16                               # grace passed → restore runs
+        clock[0] += 21                               # grace passed → restore runs
+        cmds.clear()
         server._restore_evictions()
         self.assertEqual(cmds, ["systemctl --user start stack-haru.service"])
         self.assertEqual(server._evicted, set())

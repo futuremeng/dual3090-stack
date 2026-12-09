@@ -63,6 +63,7 @@ class ServeServer:
         self.collector = collector or Collector(cfg, user=user)
         self._run = run or self._shell
         self._evicted: set[str] = set()
+        self._evict_last: dict[str, float] = {}
         self._monotonic = time.monotonic
         self._restore_after = 0.0
         self._lock = threading.Lock()
@@ -129,6 +130,12 @@ class ServeServer:
                 unit = self._unit_of(s)
                 cmd = f"systemctl --user stop {unit}" if unit else None
             if cmd:
+                # an unload is asynchronous and ComfyUI sometimes ignores it right
+                # after a job: retry the same hook every 10 s until VRAM frees
+                now = self._monotonic()
+                if now - self._evict_last.get(name, 0.0) < 10:
+                    continue
+                self._evict_last[name] = now
                 log.info("vram admission: evicting %s for %s", name, service.name)
                 self._evicted.add(name)
                 try:
@@ -154,7 +161,16 @@ class ServeServer:
             return
         now = self._monotonic()
         if self._restore_after == 0.0:
-            self._restore_after = now + 15
+            # first drain: re-issue every evicted tenant's free hook (idempotent)
+            # and give VRAM a real chance to free before the big service returns
+            for name in sorted(self._evicted):
+                s = self._service(name)
+                if s and s.on_busy:
+                    try:
+                        self._run(s.on_busy)
+                    except Exception:  # noqa: BLE001
+                        log.exception("pre-restore free %s failed", name)
+            self._restore_after = now + 20
             return
         if now < self._restore_after:
             return

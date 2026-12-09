@@ -221,7 +221,6 @@ class TestVramAdmission(unittest.TestCase):
         self.assertGreater(server._restore_after, 1000.0)   # cycle re-arms
 
 
-
 class TestPlan(unittest.TestCase):
     """Negotiation, not preemption: ask what a job would face before you
     owe the box one — and let an open reservation window defer strangers."""
@@ -477,6 +476,24 @@ class TestSelfHeal(unittest.TestCase):
         server._evicted.add("haru")             # the restore path owns it
         server._self_heal()
         self.assertEqual(cmds, [])
+    def test_waking_service_is_not_re_evicted(self):
+        # Heal and restore bring a resident up; eviction 12 s later used to
+        # kill it mid-load. A service we just asked back is untouchable 90 s.
+        server, cmds, haru, comfy, state, clock = self._server()
+        server._self_heal()                       # haru asked back, marked waking
+        self.assertIn("systemctl --user start stack-haru.service", cmds)
+        cmds.clear()
+        server._snapshot["services"][0]["active"] = True   # haru back and loaded
+        server._make_room([0], why="test")
+        self.assertNotIn("systemctl --user stop stack-haru.service", cmds)
+        self.assertIn("free", cmds)               # comfyui: the evictable one
+        clock[0] += 91                            # 91 s: waking expired
+        cmds.clear()
+        server._make_room([0], why="test")
+        self.assertIn("systemctl --user stop stack-haru.service", cmds)
+
+
+
 class TestIdleUnload(unittest.TestCase):
     """Backup duty: a served service with idle_unload_seconds takes itself
     down once its queues have been quiet — then re-arms for the next job."""

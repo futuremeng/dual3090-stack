@@ -68,6 +68,8 @@ class ServeServer:
         self._evict_last: dict[str, float] = {}
         self._evict_tries: dict[str, int] = {}
         self._heal_last: dict[str, float] = {}
+        self._waking: dict[str, float] = {}    # service → when we asked it back; a service
+                                                # mid-return is never evicted again (90 s)
         self._unloaded: dict[str, float] = {}   # service → last job stamp we self-unloaded for
         self._monotonic = time.monotonic
         self._wall = wall or (lambda: datetime.datetime.now())
@@ -234,6 +236,10 @@ class ServeServer:
             ogpus = other.get("gpus") or []
             if not set(ogpus) & set(gpus):
                 continue
+            # A service we just asked back is not a co-tenant to evict: heal
+            # and restore bring it up, and eviction mid-load loses 40 s.
+            if self._monotonic() - self._waking.get(name, 0.0) < 90:
+                continue
             g = gw.get(name)
             if g and (g.get("queued") or g.get("running")):
                 return False  # tenant is mid-job: wait it out, cold start included
@@ -319,6 +325,7 @@ class ServeServer:
             cmd = f"systemctl --user start {unit}" if unit else (s.start_cmd if s else None)
             if cmd:
                 log.info("vram admission: restoring %s", name)
+                self._waking[name] = self._monotonic()
                 try:
                     self._run(cmd)
                 except Exception:  # noqa: BLE001
@@ -382,6 +389,7 @@ class ServeServer:
             self._heal_last[s.name] = now
             cmd = f"systemctl --user start {unit}" if unit else s.start_cmd
             log.info("self-heal: restarting down resident %s", s.name)
+            self._waking[s.name] = self._monotonic()
             try:
                 self._run(cmd)
             except Exception:  # noqa: BLE001

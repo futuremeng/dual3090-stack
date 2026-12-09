@@ -326,7 +326,9 @@ function renderVitals(data) {
   if ((sched.evicted || []).length) led.push("out: " + sched.evicted.join(", "));
   if (sched.waking && Object.keys(sched.waking).length) led.push("returning: " + Object.keys(sched.waking).join(", "));
   if ((sched.self_unloaded || []).length) led.push("unloaded: " + sched.self_unloaded.join(", "));
-  if ((sched.evicted || []).length || led.length) out.push(`<div class="m-ledger">ledger · ${esc(led.join(" · ")) || "settled"}</div>`);
+  out.push(panel("scheduler", led.length ? "active" : "settled", "",
+    led.length ? esc(led.join(" · ")) : "no evictions · no returns · nothing self-unloaded",
+    led.length ? "hot" : ""));
   elm.innerHTML = `<div class="wrap">${out.join("")}</div>`;
 }
 

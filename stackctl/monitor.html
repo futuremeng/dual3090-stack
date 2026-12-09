@@ -31,6 +31,11 @@
     border: 1px solid var(--hair2); border-radius: 6px; padding: 3px 10px; font: 12px var(--sans); cursor: pointer;
   }
   #tally .right button:hover { color: var(--ivory); }
+  #tally .right a.docs {
+    color: var(--ivory); text-decoration: none; font-weight: 600;
+    border-bottom: 1.5px solid var(--phos); padding-bottom: 1px; margin-right: 16px;
+  }
+  #tally .right a.docs:hover { color: var(--phos); }
   #tally.idle { } /* default styling carries idle */
   #tally.idle .lamp { background: var(--safe); box-shadow: 0 0 14px rgba(120, 201, 139, .5); }
   #tally.idle h1 { color: var(--safe); }
@@ -128,6 +133,7 @@
     <div class="lamp" id="lamp"></div>
     <div><h1 id="tally-title">Reading the machine…</h1><p id="tally-sub"></p></div>
     <div class="right">
+      <a class="docs" href="/docs" title="how to call each model through /v1/jobs">model API docs →</a>
       <span id="ts"></span>
       <button id="pause" aria-pressed="false">pause motion</button>
     </div>

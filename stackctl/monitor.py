@@ -326,6 +326,10 @@ class Collector:
                 entry["gpus"] = s.gpus
             if s.serve is not None:
                 entry["served"] = {"when": s.serve.when, "max_parallel": s.serve.max_parallel}
+                if s.serve.min_free_gib is not None:
+                    entry["served"]["min_free_gib"] = s.serve.min_free_gib
+                if s.serve.description:
+                    entry["description"] = s.serve.description
             services.append(entry)
         main_pids = {}
         for entry in services:

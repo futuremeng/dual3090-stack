@@ -55,10 +55,38 @@
   @keyframes wire { from { background-position: -40% 0; } to { background-position: 140% 0; } }
 
   /* ---------- wiring: the signal chain, console language ---------- */
-  #wiring { border-bottom: 1px solid var(--hair); background: var(--ink); }
-  #wiring svg { display: block; width: 100%; height: auto; }
-  #wiring text { font-family: var(--sans); fill: var(--ivory); }
-  #wiring .lbl { font-size: 11.5px; fill: var(--steel); }
+  /* ---------- wiring: hero on the left, full roster on the right ---------- */
+  #wiring { position: relative; border-bottom: 1px solid var(--hair); background: var(--ink); }
+  #wiring .grid { position: relative; display: grid; grid-template-columns: 360px minmax(80px, 1fr) minmax(0, 1.75fr); gap: 0 28px; padding: 26px 32px 30px; align-items: start; }
+  #wires { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  #wires text { font-size: 10px; fill: var(--steel); paint-order: stroke; stroke: var(--ink); stroke-width: 3px; }
+  .hero { grid-column: 1; position: relative; z-index: 1; background: var(--surface); border: 1.5px solid rgba(242, 163, 60, .5); border-radius: 12px; padding: 18px 20px; }
+  .hero h2 { margin: 0; font: 700 19px/1.2 var(--num); letter-spacing: -.01em; }
+  .card h3 { margin: 0; font: 700 15.5px/1.2 var(--num); letter-spacing: -.01em; }
+  .hero header, .card header { display: flex; align-items: center; gap: 9px; }
+  .hero header .lamp, .card header .lamp { width: 9px; height: 9px; border-radius: 50%; box-shadow: none; flex: none; }
+  .lamp.on { background: var(--safe); }
+  .lamp.busylamp { background: var(--phos); }
+  .lamp.off { background: transparent; border: 1.5px solid var(--steel); }
+  .hero .desc, .card .desc { color: var(--steel); font-size: 12.5px; margin: 9px 0 0; }
+  .hero .state, .card .state { margin: 10px 0 0; font-size: 12.5px; color: var(--steel); font-variant-numeric: tabular-nums; }
+  .hero .state.live, .card .state.live { color: var(--ivory); }
+  .hero .tags, .card .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .hero .note, .card .note { margin: 10px 0 0; color: var(--steel); font-size: 12px; font-style: italic; }
+  .hero.dim { border-color: var(--hair2); }
+  .cards { grid-column: 3; position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--hair2); border-radius: 10px; padding: 14px 16px; }
+  .card.dim { opacity: .6; }
+  .vram { margin-top: 12px; }
+  .vram .nums { display: flex; justify-content: space-between; font-size: 11px; color: var(--steel); font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+  .vram .bar { height: 6px; border-radius: 3px; background: var(--surface2); overflow: hidden; }
+  .vram .bar span { display: block; height: 100%; background: var(--ivory); opacity: .8; }
+  @media (max-width: 1120px) {
+    #wiring .grid { grid-template-columns: 1fr; gap: 14px; }
+    #wires { display: none; }
+    .hero, .cards { grid-column: 1; }
+    .cards { grid-template-columns: 1fr; }
+  }
   @keyframes dashflow { to { stroke-dashoffset: -26; } }
   @media (prefers-reduced-motion: no-preference) { .wflow { animation: dashflow 1.1s linear infinite; } }
   body.paused .wflow { animation-play-state: paused; }
@@ -89,24 +117,10 @@
   .ticks i.e.busy { background: var(--phos); opacity: 1; }
   @keyframes coreglow { from { opacity: .55; } to { opacity: 1; } }
 
-  /* ---------- roster: a ledger, typography-led ---------- */
-  #roster { border-bottom: 1px solid var(--hair); }
-  .svc { display: grid; grid-template-columns: 14px minmax(140px, 1fr) auto auto; gap: 6px 14px; align-items: baseline; padding: 13px 0; border-top: 1px solid var(--hair); }
-  .svc:first-child { border-top: 0; }
-  .svc .lamp { width: 9px; height: 9px; align-self: center; box-shadow: none; }
-  .svc .lamp.on { background: var(--safe); }
-  .svc .lamp.busylamp { background: var(--phos); }
-  .svc .lamp.off { background: transparent; border: 1.5px solid var(--steel); }
-  .svc .who { font-weight: 600; font-size: 15px; }
-  .svc .who small { display: block; color: var(--steel); font-weight: 400; font-size: 12px; margin-top: 1px; }
-  .svc .state { color: var(--steel); font-size: 12px; font-variant-numeric: tabular-nums; }
-  .svc .state.live { color: var(--ivory); }
-  .svc .tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  /* ---------- tag pills ---------- */
   .tag { border: 1px solid var(--hair2); color: var(--steel); border-radius: 999px; padding: 1px 9px; font-size: 11px; white-space: nowrap; }
   .tag.hot { color: var(--phos); border-color: rgba(242, 163, 60, .45); }
   .tag.good { color: var(--safe); border-color: rgba(120, 201, 139, .4); }
-  .svc .note { grid-column: 2 / -1; color: var(--steel); font-size: 12.5px; font-style: italic; margin-top: 2px; }
-  .svc.dim { opacity: .62; }
 
   /* ---------- queue + jobs ---------- */
   #feed { padding: 6px 0 30px; }
@@ -141,7 +155,6 @@
 </section>
 <section id="wiring" aria-label="how the services are wired"></section>
 <section id="machine" aria-label="hardware instruments"></section>
-<section id="roster" aria-label="services"></section>
 <section id="feed" class="wrap" aria-label="queue and recent jobs"></section>
 <div id="offline" class="wrap">Can't reach the collector — retrying every few seconds.</div>
 <footer>stackctl serve · <a href="/docs" style="color:inherit">model API docs</a> · <span id="ledger-since"></span></footer>
@@ -185,114 +198,165 @@ function renderTally(data) {
 }
 
 /* ---------- wiring: who watches whom, who yields to whom ---------- */
-function renderWiring(data) {
-  const svcs = data.services || [];
-  const primary = svcs.find(s => s.policy === "always" || s.cpu_tier === "latency");
-  const coex = svcs.filter(s => s !== primary && (s.policy === "shared" || s.hooks));
-  const oncall = svcs.filter(s => s !== primary && !coex.includes(s) && s.policy === "on-demand");
-  const gs = data.gate ? data.gate.gate : "unknown";
-  const gateColor = gs === "busy" ? "var(--phos)" : gs === "idle" ? "var(--safe)" : "var(--steel)";
-  const probeLive = !!(primary && primary.busy);
-  const hookLive = gs === "busy";
+/* ---------- wiring: hero + full roster + real wires ---------- */
+let wiringData = null;
 
-  // block area ∝ declared VRAM footprint (sqrt on each side); bar inside = live usage
-  const REF_GIB = 44;
-  const geo = (s, cx) => {
-    const k = s.vram_gib ? Math.min(1.35, Math.max(0.65, Math.sqrt(s.vram_gib / REF_GIB))) : 1;
-    const w = Math.round(316 * k);
-    const h = Math.max(46, Math.round(64 * k)) + (s.vram_gib ? 16 : 0);
-    const x = Math.round(Math.min(1176 - w, Math.max(16, cx - w / 2)));
-    return { x, y: Math.round(120 - h / 2), w, h };
-  };
-  const node = (s, g) => {
-    const lamp = s.busy ? "var(--phos)" : s.active ? "var(--safe)" : "var(--steel)";
-    const status = s.busy ? "busy now" : s.active ? "running" : "on call";
-    const up = s.uptime_seconds ? " · up " + dur(s.uptime_seconds) : "";
-    const sub = [s.gpus && s.gpus.length ? "gpu " + s.gpus.join("+") : null, s.pinned ? "cpu " + s.pinned : s.cpu_tier, s.policy].filter(Boolean).join(" · ");
-    const showSub = g.h >= 72;
-    let seg = "";
-    if (s.vram_gib) {
-      const cur = s.vram_mib != null ? s.vram_mib / 1024 : 0;
-      const frac = Math.min(1, cur / s.vram_gib);
-      const col = "var(--ivory)";  // residency near the declared footprint is the normal state, not a warning
-      const mx = g.x + 14, mw = g.w - 28, my = g.y + g.h - 13;
-      seg = `<rect x="${mx}" y="${my}" width="${mw}" height="5" rx="2.5" fill="var(--surface2)"/>
-        <rect x="${mx}" y="${my}" width="${(mw * frac).toFixed(1)}" height="5" rx="2.5" fill="${col}" opacity=".8"/>`;
-    }
-    const vramLine = s.vram_gib ? `\nVRAM in use: ${s.vram_mib != null ? (s.vram_mib / 1024).toFixed(1) : "?"} of ${s.vram_gib} GiB declared footprint` : "";
-    const memLine = s.rss_gib ? `\nRAM: ${s.rss_gib.toFixed(1)} GiB resident${s.cpu_pct != null ? ` · ${s.cpu_pct >= 10 ? Math.round(s.cpu_pct) : s.cpu_pct.toFixed(1)}% cpu now` : ""}` : "";
-    const upInline = g.w >= 280 ? up : "";
-    return `<g role="img" aria-label="${esc(s.name)}, ${status}${up}">
-      <title>${esc(s.name)} — ${status}${up}${vramLine}${memLine}${s.relations && s.relations.note ? "\n" + esc(s.relations.note) : ""}</title>
-      <rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="10" fill="var(--surface)" stroke="var(--hair2)"/>
-      <circle cx="${g.x + 20}" cy="${g.y + 24}" r="5" fill="${lamp}"/>
-      <text x="${g.x + 34}" y="${g.y + 29}" font-size="15" font-weight="700">${esc(s.name)}</text>
-      <text x="${g.x + g.w - 14}" y="${g.y + 28}" text-anchor="end" font-size="11" fill="var(--steel)">${status}${upInline}</text>
-      ${showSub ? `<text x="${g.x + 20}" y="${g.y + 50}" font-size="11.5" fill="var(--steel)">${esc(sub)}</text>` : ""}
-      ${seg}
-    </g>`;
-  };
-
-  const wire = (d, live, label, lx, ly) => `<path d="${d}" fill="none" stroke="${live ? "var(--phos)" : "var(--hair2)"}" stroke-width="1.5"${live ? ' class="wflow" stroke-dasharray="8 5"' : ""}" marker-end="url(#w${live ? "b" : "a"})"/>
-    <text class="lbl" x="${lx}" y="${ly}" text-anchor="middle">${label}</text>`;
-
-  const pg = primary ? geo(primary, 182) : null;
-  const cg = coex[0] ? geo(coex[0], 1014) : null;
-
-  let body = `<defs>
-    <marker id="wa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="rgba(234,227,214,.4)"/></marker>
-    <marker id="wb" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--phos)"/></marker>
-  </defs>`;
-
-  // CPU bus taps
-  if (pg) {
-    body += `<line x1="24" y1="44" x2="340" y2="44" stroke="var(--hair2)"/>
-      <line x1="182" y1="44" x2="182" y2="${pg.y - 4}" stroke="var(--hair2)"/>
-      <text class="lbl" x="24" y="32">P 0–15 · latency tier — never yields</text>`;
-  }
-  if (cg) {
-    body += `<line x1="852" y1="44" x2="1176" y2="44" stroke="var(--hair2)"/>
-      <line x1="1014" y1="44" x2="1014" y2="${cg.y - 4}" stroke="var(--hair2)"/>
-      <text class="lbl" x="1176" y="32" text-anchor="end">E 16–31 · batch tier — yields on call</text>`;
-  }
-
-  if (pg) {
-    body += node(primary, pg);
-    body += wire(`M ${pg.x + pg.w + 6} 120 H 552`, probeLive, "busy signal", (pg.x + pg.w + 552) / 2, 108);
-  }
-  body += `<g role="img" aria-label="gate ${gs}">
-    <title>gate: ${gs}</title>
-    <circle cx="600" cy="120" r="40" fill="var(--surface)" stroke="${gateColor}" stroke-width="1.5"/>
-    <text x="600" y="117" text-anchor="middle" font-size="13" font-weight="700" fill="${gateColor}">GATE</text>
-    <text x="600" y="133" text-anchor="middle" font-size="10.5" fill="${gateColor}">${esc(gs.toUpperCase())}</text>
-  </g>`;
-  if (cg) {
-    body += node(coex[0], cg);
-    body += wire(`M 648 120 H ${cg.x - 6}`, hookLive, "stand-down hook", 746, 108);
-    // coexistence arc: the primary and the tenant share one box
-    body += `<path d="M 182 ${pg.y + pg.h + 6} C 420 210, 780 210, 1014 ${cg.y + cg.h + 6}" fill="none" stroke="rgba(234,227,214,.25)" stroke-dasharray="3 5"/>
-      <text class="lbl" x="600" y="206" text-anchor="middle">coexist on one box — VRAM yields the moment a call starts</text>`;
-  }
-
-  if (svcs.some(s => s.vram_gib)) {
-    body += `<text class="lbl" x="1176" y="239" text-anchor="end">block area ∝ VRAM footprint · bar = VRAM in use now</text>`;
-  }
-
-  if (oncall.length) {
-    const names = oncall.slice(0, 5).map(s => esc(s.name)).join(", ") + (oncall.length > 5 ? ` +${oncall.length - 5} more` : "");
-    body += `<rect x="24" y="216" width="560" height="36" rx="8" fill="none" stroke="var(--hair)" stroke-dasharray="4 4"/>
-      <text class="lbl" x="40" y="239">on call · cpu 16–31, self-unloading — ${names}</text>`;
-  }
-
-  // concurrency: who runs alongside whom, and who must evict whom first
-  const excl = svcs.filter(s => s.relations && s.relations.blocks && s.relations.blocks.length);
-  const free = svcs.filter(s => !excl.includes(s));
-  body += `<line x1="28" y1="268" x2="1172" y2="268" stroke="var(--hair)"/>`;
-  body += `<text class="lbl" x="24" y="292">run together</text>
-    <text x="128" y="292" font-size="12">${free.map(s => esc(s.name)).join(" ∥ ")}${excl.map(s => `<tspan fill="var(--phos)">   ⤫ ${esc(s.name)}: stop ${s.relations.blocks.map(esc).join(", ")} first</tspan>`).join("")}</text>`;
-  el("wiring").innerHTML = `<svg viewBox="0 0 1200 310" role="group" aria-label="service wiring diagram">${body}</svg>`;
+function svcStateOf(s) {
+  const busy = !!s.busy;
+  const onCallManual = s.policy === "on-demand" && !s.installed;
+  const lamp = busy ? "busylamp" : onCallManual || !s.active ? "off" : "on";
+  const word = busy ? "busy now"
+    : onCallManual ? "on call, not running"
+    : !s.active ? (s.installed ? "stopped" : "not installed") : "running";
+  const up = s.uptime_seconds ? " · up " + dur(s.uptime_seconds) : "";
+  const cpu = s.cpu_pct != null ? " · " + (s.cpu_pct >= 10 ? Math.round(s.cpu_pct) : s.cpu_pct.toFixed(1)) + "% cpu" : "";
+  return { lamp, word, up, cpu };
 }
 
+function tagsOf(s, gw) {
+  const t = [];
+  if (s.probe) t.push(`<span class="tag hot">watches the gate</span>`);
+  if (s.hooks) t.push(`<span class="tag hot">yields when busy</span>`);
+  if (s.served) {
+    t.push(`<span class="tag good">served${s.served.when === "idle" ? " · waits for a quiet gate" : ""}</span>`);
+    if (s.served.min_free_gib) t.push(`<span class="tag">admits at ${s.served.min_free_gib} GiB free</span>`);
+  } else if (s.policy === "on-demand") {
+    t.push(`<span class="tag">on call, not in the gateway</span>`);
+  }
+  if (s.gpus && s.gpus.length) t.push(`<span class="tag">gpu ${s.gpus.join("+")}</span>`);
+  if (s.pinned) t.push(`<span class="tag">cpu ${s.pinned}</span>`);
+  else if (s.cpu_tier) t.push(`<span class="tag">cpu ${s.cpu_tier}</span>`);
+  if (s.relations && s.relations.blocks && s.relations.blocks.length)
+    t.push(`<span class="tag hot">⤫ stop ${s.relations.blocks.map(esc).join(", ")} first</span>`);
+  const g = gw[s.name];
+  if (g) {
+    if (g.running || g.queued) t.push(`<span class="tag good">${g.running} running · ${g.queued} queued</span>`);
+    else t.push(`<span class="tag">served · ~${Math.round(g.avg_job_seconds)}s / job</span>`);
+    if (g.done_total) t.push(`<span class="tag good">done ${g.done_total}${g.failed_total ? " · failed " + g.failed_total : ""}</span>`);
+  }
+  if (s.metrics && s.metrics.queue > 0) t.push(`<span class="tag good">${esc(s.metrics.label)} ${s.metrics.queue}</span>`);
+  return t;
+}
+
+function cardHtml(s, gw, hero) {
+  const st = svcStateOf(s);
+  const vram = s.vram_gib ? `<div class="vram">
+      <div class="nums"><span>VRAM in use</span><span>${s.vram_mib != null ? (s.vram_mib / 1024).toFixed(1) : "?"} / ${s.vram_gib} GiB</span></div>
+      <div class="bar"><span style="inline-size:${Math.min(100, s.vram_mib != null ? (s.vram_mib / 1024 / s.vram_gib) * 100 : 0).toFixed(1)}%"></span></div>
+    </div>` : "";
+  const note = s.relations && s.relations.note ? `<p class="note">${esc(s.relations.note)}</p>` : "";
+  const dim = hero ? (s.policy === "always" ? "" : " dim")
+                   : (s.policy === "on-demand" && !s.active ? " dim" : "");
+  const title = hero ? "h2" : "h3";
+  const label = `${esc(s.name)}, ${st.word}${st.up}`;
+  return `<article class="${hero ? "hero" : "card"}${dim}" data-name="${esc(s.name)}">
+    <header><span class="lamp ${st.lamp}"></span><${title}>${esc(s.name)}</${title}></header>
+    ${s.description ? `<p class="desc">${esc(s.description)}</p>` : ""}
+    <p class="state${s.active || s.busy ? " live" : ""}" role="img" aria-label="${label}">${st.word}${st.up}${st.cpu}</p>
+    <div class="tags">${tagsOf(s, gw).join("")}</div>
+    ${vram}${note}
+  </article>`;
+}
+
+function renderWiring(data) {
+  wiringData = data;
+  const svcs = data.services || [];
+  const gw = (data.gateway || {}).services || {};
+  const primary = svcs.find(s => s.policy === "always" || s.cpu_tier === "latency");
+  const rest = svcs.filter(s => s !== primary);
+  rest.sort((a, b) => ((a.served ? 0 : 1) - (b.served ? 0 : 1)) || a.name.localeCompare(b.name));
+  el("wiring").innerHTML = `<div class="grid" role="group" aria-label="services and their wiring">
+    <svg id="wires" aria-hidden="true"></svg>
+    ${primary ? cardHtml(primary, gw, true) : ""}
+    <div class="cards">${rest.map(s => cardHtml(s, gw, false)).join("")}</div>
+  </div>`;
+  requestAnimationFrame(drawWires);
+}
+
+function drawWires() {
+  const svg = el("wires");
+  const data = wiringData;
+  if (!svg || !data || !(data.services || []).length) return;
+  const host = svg.parentElement;
+  const boxOf = (elm, root) => {
+    if (!elm) return null;
+    const r = elm.getBoundingClientRect(), h = root.getBoundingClientRect();
+    return { left: r.left - h.left, right: r.right - h.left, top: r.top - h.top, cy: r.top - h.top + r.height / 2 };
+  };
+  const W = host.clientWidth, H = host.clientHeight;
+  if (!W || !H) return;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("width", W);
+  svg.setAttribute("height", H);
+  const primary = data.services.find(s => s.policy === "always" || s.cpu_tier === "latency");
+  const heroEl = host.querySelector(".hero");
+  const hb = heroEl ? boxOf(heroEl, host) : null;
+  const midX = hb ? Math.max(hb.right + 46, W * 0.30) : W * 0.30;
+  const gateY = hb ? hb.cy : H * 0.3;
+  const gs = data.gate ? data.gate.gate : "unknown";
+  const gateColor = gs === "busy" ? "var(--phos)" : gs === "idle" ? "var(--safe)" : "var(--steel)";
+  const defs = `<defs>
+    <marker id="we-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="rgba(234,227,214,.45)"/></marker>
+    <marker id="we-b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--phos)"/></marker>
+  </defs>`;
+  let out = defs;
+  // one geometry for every wire: leave the nearest facing side, bow through
+  // the middle gap, enter the far side of the target
+  const edge = (a, b, color, live, label, dashed) => {
+    let x1, x2, mx;
+    if (a.right + 8 <= b.left) { x1 = a.right; x2 = b.left; mx = (x1 + x2) / 2; }
+    else if (b.right + 8 <= a.left) { x1 = a.left; x2 = b.right; mx = (x1 + x2) / 2; }
+    else { x1 = a.left; x2 = b.left; mx = Math.min(x1, x2) - 56; }
+    const path = `M ${x1} ${a.cy} C ${mx} ${a.cy}, ${mx} ${b.cy}, ${x2} ${b.cy}`;
+    out += `<path d="${path}" fill="none" stroke="${color}" stroke-width="1.4"${dashed ? ' stroke-dasharray="6 4"' : ""} marker-end="url(#we-${live ? "b" : "a"})"${live && !dashed ? ' class="wflow"' : ""}/>`;
+    if (label) {
+      const lx = (x1 + x2) / 2, ly = (a.cy + b.cy) / 2 - 6;
+      out += `<text x="${lx}" y="${ly}" text-anchor="middle">${label}</text>`;
+    }
+  };
+  const cardBox = (name) => boxOf(host.querySelector(`[data-name="${name}"]`), host);
+
+  // 1. the gate chain: primary probe → gate → stand-down hooks
+  if (hb && primary) {
+    const probeLive = !!primary.busy;
+    out += `<line x1="${hb.right}" y1="${hb.cy}" x2="${midX - 20}" y2="${gateY}" stroke="${probeLive ? "var(--phos)" : "var(--hair2)"}" stroke-width="1.4"${probeLive ? ' class="wflow" stroke-dasharray="8 5"' : ""} marker-end="url(#we-${probeLive ? "b" : "a"})"/>`;
+    out += `<text x="${(hb.right + midX) / 2}" y="${(hb.cy + gateY) / 2 - 6}" text-anchor="middle">busy probe</text>`;
+    out += `<circle cx="${midX}" cy="${gateY}" r="26" fill="var(--surface)" stroke="${gateColor}" stroke-width="1.5"/>
+      <text x="${midX}" y="${gateY - 2}" text-anchor="middle" style="fill:${gateColor};stroke:none;font-weight:700">GATE</text>
+      <text x="${midX}" y="${gateY + 12}" text-anchor="middle" style="fill:${gateColor};stroke:none">${gs.toUpperCase()}</text>`;
+    for (const s of data.services) {
+      if (s === primary || !s.hooks) continue;
+      const b = cardBox(s.name);
+      if (!b) continue;
+      edge({ left: midX + 24, right: midX + 24, cy: gateY }, b, "var(--hair2)", gs === "busy", "stand-down", false);
+    }
+  }
+
+  // 2. blocks edges (human-written truth): X ⤫ Y means stop Y first
+  for (const s of data.services) {
+    if (!s.relations || !s.relations.blocks || !s.relations.blocks.length) continue;
+    for (const target of s.relations.blocks) {
+      const sb = cardBox(s.name), tb = cardBox(target);
+      if (!sb || !tb) continue;
+      edge(sb, tb, "var(--phos)", true, `⤫ ${s.name} stops ${target}`, true);
+    }
+  }
+
+  // 3. admission edges: a served service evicts idle co-tenants on its GPUs
+  for (const s of data.services) {
+    if (!s.served || !s.served.min_free_gib || !s.gpus) continue;
+    for (const o of data.services) {
+      if (o === s || !o.gpus || !(o.gpus || []).some(g => s.gpus.includes(g))) continue;
+      const sb = cardBox(s.name), ob = cardBox(o.name);
+      if (!sb || !ob) continue;
+      edge(ob, sb, "var(--safe)", false, `admits: evicts idle ${o.name}`, true);
+    }
+  }
+
+  svg.innerHTML = out;
+}
+
+window.addEventListener("resize", () => requestAnimationFrame(drawWires));
 /* ---------- machine instruments ---------- */
 function renderMachine(data) {
   const out = [];
@@ -341,39 +405,6 @@ function renderMachine(data) {
   el("machine").innerHTML = out.join("");
 }
 
-/* ---------- roster ---------- */
-function renderRoster(data) {
-  const gw = (data.gateway || {}).services || {};
-  const rows = [];
-  const order = { always: 0, shared: 1, idle: 2, nightly: 3, "on-demand": 4 };
-  const sorted = [...(data.services || [])].sort((a, b) => (order[a.policy] ?? 9) - (order[b.policy] ?? 9));
-  for (const s of sorted) {
-    const busy = !!s.busy;
-    const onDemandManual = s.policy === "on-demand" && !s.installed;
-    const lamp = busy ? "busylamp" : onDemandManual || !s.active ? "off" : "on";
-    const stateWord = busy ? "busy now" : onDemandManual ? "on call, not running" : !s.active ? (s.installed ? "stopped" : "not installed") : "running";
-    const up = s.uptime_seconds ? " · up " + dur(s.uptime_seconds) : "";
-    const cpu = s.cpu_pct != null ? " · " + (s.cpu_pct >= 10 ? Math.round(s.cpu_pct) : s.cpu_pct.toFixed(1)) + "% cpu" : "";
-    const role = [s.cpu_tier === "latency" ? "guards the call" : s.policy === "on-demand" ? "on call" : "coexists", s.pinned ? "cpu " + s.pinned : null, s.policy].filter(Boolean).join(" · ");
-    const tags = [];
-    if (s.probe) tags.push(`<span class="tag hot">watches the gate</span>`);
-    if (s.hooks) tags.push(`<span class="tag hot">yields when busy</span>`);
-    if (s.metrics && s.metrics.queue > 0) tags.push(`<span class="tag good">${esc(s.metrics.label)} ${s.metrics.queue}</span>`);
-    const g = gw[s.name];
-    if (g && (g.running || g.queued)) tags.push(`<span class="tag good">${g.running} running · ${g.queued} queued</span>`);
-    else if (g && s.policy === "shared") tags.push(`<span class="tag">served · ~${Math.round(g.avg_job_seconds)}s per job</span>`);
-    if (g && g.done_total) tags.push(`<span class="tag good">served ${g.done_total}${g.failed_total ? " · failed " + g.failed_total : ""}</span>`);
-    rows.push(`<div class="svc${onDemandManual ? " dim" : ""}">
-      <span class="lamp ${lamp}"></span>
-      <span class="who">${esc(s.name)}<small>${esc(role)}</small></span>
-      <span class="state${s.active || busy ? " live" : ""}">${stateWord}${up}${cpu}</span>
-      <span class="tags">${tags.join("")}</span>
-      ${s.relations && (s.relations.note || s.relations.coexists_with) ? `<span class="note">${s.relations.coexists_with ? esc(s.name) + " stands down for " + esc(s.relations.coexists_with) + " — " : ""}${esc(s.relations.note || "")}</span>` : ""}
-    </div>`);
-  }
-  el("roster").innerHTML = `<div class="wrap">${rows.join("")}</div>`;
-}
-
 /* ---------- queue + recent jobs ---------- */
 function renderFeed(data) {
   const gw = data.gateway || {};
@@ -413,7 +444,6 @@ async function tick() {
     renderTally(data);
     renderWiring(data);
     renderMachine(data);
-    renderRoster(data);
     renderFeed(data);
     el("ledger-since").textContent = data.uptime_since ? "uptime ledger since " + new Date(data.uptime_since * 1000).toLocaleDateString() : "";
   } catch (e) {

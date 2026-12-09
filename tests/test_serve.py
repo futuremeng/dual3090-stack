@@ -87,6 +87,18 @@ class TestServeHTTP(unittest.TestCase):
         self.assertIn("gateway", data)
         self.assertIn("comfyui", data["gateway"]["services"])
 
+    def test_docs_endpoints(self):
+        status, body = req(self.base + "/api/docs")
+        self.assertEqual(status, 200)
+        data = json.loads(body)
+        self.assertEqual([s["name"] for s in data["served"]], ["comfyui"])
+        comfy = data["served"][0]
+        self.assertIn(self.base + "/v1/jobs", comfy["submit"])
+        status, page = req(self.base + "/docs")
+        self.assertEqual(status, 200)
+        self.assertIn("comfyui", page)
+        self.assertIn("Common verbs", page)
+
     def test_no_such_job(self):
         status, _ = req(self.base + "/v1/jobs/deadbeef")
         self.assertEqual(status, 404)

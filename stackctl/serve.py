@@ -23,10 +23,19 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from .config import StackConfig
+from .docs import docs_payload, render_docs_html
 from .gateway import Gateway, NotServed, UnknownService
 from .monitor import Collector, HTML_PATH
 
 log = logging.getLogger(__name__)
+
+
+def _base(handler) -> str:
+    """The address a client would use — Host header when present, else config."""
+    host = handler.headers.get("Host")
+    if host:
+        return f"http://{host}"
+    return f"http://127.0.0.1:{handler.server.server_address[1]}"
 
 
 class ServeServer:
@@ -102,6 +111,10 @@ class ServeServer:
                         self._send(200, HTML_PATH.read_bytes(), "text/html; charset=utf-8")
                     elif path == "/api/ready":
                         self._json(200, {"ok": True})
+                    elif path == "/api/docs":
+                        self._json(200, docs_payload(server.cfg, _base(self)))
+                    elif path == "/docs":
+                        self._send(200, render_docs_html(server.cfg, _base(self)).encode(), "text/html; charset=utf-8")
                     elif path == "/api/status":
                         with server._lock:
                             snapshot = dict(server._snapshot)

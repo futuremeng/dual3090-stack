@@ -116,6 +116,7 @@ class ServeSpec:
     when: str = "any"               # any | idle (dispatch only while the gate is idle)
     avg_job_seconds: float = 60.0   # default ETA guess, refined by measurement
     max_parallel: int = 1
+    description: str | None = None  # one-liner shown by /api/docs and /docs
 
     def validate(self, where: str) -> None:
         if self.when not in ("any", "idle"):
@@ -141,6 +142,7 @@ class DispatchSpec:
     ready_url: str | None = None    # http: polled until it answers, proving the service is up
     ready_match: str | None = None  # substring the ready_url body must contain (e.g. '"loaded": true')
     ready_timeout: float = 600.0    # seconds to wait for ready_url before failing the job
+    example: str | None = None      # example payload JSON, shown verbatim by /docs
 
     def validate(self, where: str) -> None:
         if self.kind == "http":
@@ -416,6 +418,7 @@ class StackConfig:
                 when=str(serve_raw.get("when", "any")),
                 avg_job_seconds=float(serve_raw.get("avg_job_seconds", 60.0)),
                 max_parallel=int(serve_raw.get("max_parallel", 1)),
+                description=serve_raw.get("description"),
             ) if serve_raw is not None else None
             dispatch_raw = raw_service.get("dispatch")
             dispatch = DispatchSpec(
@@ -430,6 +433,7 @@ class StackConfig:
                 ready_url=dispatch_raw.get("ready_url"),
                 ready_match=dispatch_raw.get("ready_match"),
                 ready_timeout=float(dispatch_raw.get("ready_timeout", 600.0)),
+                example=dispatch_raw.get("example"),
             ) if dispatch_raw is not None else None
             service = Service(
                 name=str(raw_service["name"]),

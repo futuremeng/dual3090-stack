@@ -65,6 +65,7 @@ class ServeServer:
         self._evicted: set[str] = set()
         self._evict_last: dict[str, float] = {}
         self._evict_tries: dict[str, int] = {}
+        self._heal_last: dict[str, float] = {}
         self._unloaded: dict[str, float] = {}   # service → last job stamp we self-unloaded for
         self._monotonic = time.monotonic
         self._restore_after = 0.0
@@ -123,15 +124,32 @@ class ServeServer:
         if free >= need_mib:
             self._evict_tries.clear()  # admission succeeded: forget the tries
             return True
+        self._make_room(service.gpus, exclude=service.name, why=service.name)
+        return False  # eviction is asynchronous; re-check next tick
+
+    def _make_room(self, gpus, exclude=None, why="") -> bool:
+        """Evict idle co-tenants on the given GPUs, soft hook first.
+
+        Returns False when a co-tenant is genuinely working — a live job in
+        the gateway counts as working even while it waits for a model to
+        load — and the caller should queue and wait it out instead.
+        """
         with self._lock:
             others = [dict(e) for e in self._snapshot.get("services", [])]
+        try:
+            gw = self.gateway.summary()["services"]
+        except Exception:  # noqa: BLE001 — no gateway view: fall back to busy flag
+            gw = {}
         for other in others:
             name = other.get("name")
-            if name == service.name:
+            if name == exclude:
                 continue
             ogpus = other.get("gpus") or []
-            if not set(ogpus) & set(service.gpus):
+            if not set(ogpus) & set(gpus):
                 continue
+            g = gw.get(name)
+            if g and (g.get("queued") or g.get("running")):
+                return False  # tenant is mid-job: wait it out, cold start included
             s = self._service(name)
             evicted = name in self._evicted
             if not evicted:
@@ -159,7 +177,7 @@ class ServeServer:
                     cmd = f"systemctl --user stop {unit}"
             if not cmd:
                 continue
-            log.info("vram admission: %s %s for %s", "hard-stopping" if cmd and "stop" in cmd and tries >= 4 else ("retry-evicting" if evicted else "evicting"), name, service.name)
+            log.info("vram admission: %s %s for %s", "hard-stopping" if cmd and "stop" in cmd and tries >= 4 else ("retry-evicting" if evicted else "evicting"), name, why)
             try:
                 self._run(cmd)
             except Exception:  # noqa: BLE001
@@ -224,6 +242,53 @@ class ServeServer:
         if deferred:
             self._restore_after = self._monotonic() + 10
 
+    def _self_heal(self) -> None:
+        """A resident tenant that is down gets back up.
+
+        Eviction bookkeeping lives in memory: a Haru evicted by a job minutes
+        before a deploy restart would otherwise lie down forever. Policy
+        'always'/'shared' means resident, so an inactive unit between drains
+        is a wound to close, not a state to keep.
+        """
+        try:
+            summary = self.gateway.summary()
+        except Exception:  # noqa: BLE001
+            return
+        if any(s["queued"] or s["running"] for s in summary["services"].values()):
+            return  # work in flight: the residents have reasons to stay put
+        with self._lock:
+            entries = {e.get("name"): e for e in self._snapshot.get("services", [])}
+        for s in self.cfg.services:
+            if s.policy not in ("always", "shared"):
+                continue
+            if s.name in self._evicted:
+                continue            # the restore path owns it
+            entry = entries.get(s.name)
+            if entry is None or entry.get("active"):
+                continue
+            unit = self._unit_of(s)
+            if not unit and not s.start_cmd:
+                continue
+            # room for the way back — the same ruler as eviction: if a
+            # co-tenant still holds the card, make room first, heal next tick
+            if s.vram_gib and s.gpus:
+                per = self._free_mib_per_gpu(s.gpus)
+                if per is not None:
+                    need = s.vram_gib * 1024 / max(1, len(s.gpus))
+                    if any(free < need for free in per.values()):
+                        self._make_room(s.gpus, exclude=s.name, why=f"{s.name} (self-heal)")
+                        continue
+            now = self._monotonic()
+            if now - self._heal_last.get(s.name, 0.0) < 30:
+                continue
+            self._heal_last[s.name] = now
+            cmd = f"systemctl --user start {unit}" if unit else s.start_cmd
+            log.info("self-heal: restarting down resident %s", s.name)
+            try:
+                self._run(cmd)
+            except Exception:  # noqa: BLE001
+                log.exception("self-heal %s failed", s.name)
+
     def _self_unload(self) -> None:
         """Backup duty: a served service that declares idle_unload_seconds
         takes itself down once its queues have been quiet for that long —
@@ -275,6 +340,7 @@ class ServeServer:
                 self.gateway.tick(self._gate_state())
                 self._restore_evictions()
                 self._self_unload()
+                self._self_heal()
             except Exception:  # noqa: BLE001 — the loop must survive anything
                 log.exception("tick failed")
 

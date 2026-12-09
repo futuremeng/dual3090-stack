@@ -179,6 +179,22 @@ class TestVramAdmission(unittest.TestCase):
         self.assertEqual(server._evict_tries, {})
 
 
+
+    def test_mid_job_tenant_is_waited_out(self):
+        # A tenant cold-starting a model still counts as working: its job
+        # waits in the gateway, and evicting it mid-load fails that job.
+        server, cmds, comfy = self._server()
+        clock = [1000.0]
+        server._monotonic = lambda: clock[0]
+
+        class BusyGw:
+            def summary(self):
+                return {"services": {"extra": {"queued": 1, "running": 0}}, "jobs": []}
+
+        server.gateway = BusyGw()
+        self.assertFalse(server._admit(comfy))
+        self.assertEqual(cmds, ["systemctl --user stop stack-haru.service"])
+        self.assertNotIn("free", cmds)          # extra has a live job: never evicted
 class TestServeHTTP(unittest.TestCase):
     def setUp(self):
         self.cfg = build_cfg(serve=ServeSpec(avg_job_seconds=30.0))
@@ -262,6 +278,79 @@ class TestServeHTTP(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestSelfHeal(unittest.TestCase):
+    """A resident tenant that is down gets back up — eviction bookkeeping
+    is memory-only, and a deploy restart must not strand Haru lying down."""
+
+    def _server(self, gpu0_used=500):
+        cfg = build_cfg(serve=ServeSpec(avg_job_seconds=30.0))
+        haru, comfy = cfg.services
+        haru.gpus = [0, 1]
+        haru.vram_gib = 43.0
+        comfy.gpus = [0]
+        cmds = []
+        server = ServeServer(cfg, host="127.0.0.1", port=0, user=True,
+                             tick_seconds=99.0, run=cmds.append)
+        clock = [1000.0]
+        server._monotonic = lambda: clock[0]
+        server._snapshot = {"services": [
+            {"name": "haru", "gpus": [0, 1], "active": False},
+            {"name": "comfyui", "gpus": [0], "active": True},
+        ]}
+
+        class Col:
+            def gpu(self):
+                return [
+                    {"index": 0, "used_mib": gpu0_used, "total_mib": 24576, "util_pct": 0, "name": "3090"},
+                    {"index": 1, "used_mib": 500, "total_mib": 24576, "util_pct": 0, "name": "3090"},
+                ]
+        server.collector = Col()
+        state = {"running": 0}
+
+        class FakeGw:
+            def summary(self):
+                return {"services": {"comfyui": {"queued": 0, "running": state["running"]}},
+                        "jobs": []}
+        server.gateway = FakeGw()
+        return server, cmds, haru, comfy, state, clock
+
+    def test_heals_down_resident_when_room_exists(self):
+        server, cmds, haru, comfy, state, clock = self._server()
+        server._self_heal()
+        self.assertEqual(cmds, ["systemctl --user start stack-haru.service"])
+        server._self_heal()
+        self.assertEqual(len(cmds), 1)          # 30 s throttle: no repeat
+
+    def test_makes_room_before_healing(self):
+        server, cmds, haru, comfy, state, clock = self._server(gpu0_used=22915)
+        server._self_heal()
+        self.assertEqual(cmds, ["free"])        # comfyui soft-evicted; haru waits
+        self.assertEqual(server._evicted, {"comfyui"})
+        clock[0] += 31
+
+        class FreeCol:
+            def gpu(self):
+                return [
+                    {"index": 0, "used_mib": 500, "total_mib": 24576, "util_pct": 0, "name": "3090"},
+                    {"index": 1, "used_mib": 500, "total_mib": 24576, "util_pct": 0, "name": "3090"},
+                ]
+        server.collector = FreeCol()
+        server._evicted.discard("comfyui")      # the restore path brought it back
+        server._self_heal()
+        self.assertIn("systemctl --user start stack-haru.service", cmds)
+
+    def test_no_heal_while_work_in_flight(self):
+        server, cmds, haru, comfy, state, clock = self._server()
+        state["running"] = 1
+        server._self_heal()
+        self.assertEqual(cmds, [])
+
+    def test_no_heal_for_tracked_eviction(self):
+        server, cmds, haru, comfy, state, clock = self._server()
+        server._evicted.add("haru")             # the restore path owns it
+        server._self_heal()
+        self.assertEqual(cmds, [])
 class TestIdleUnload(unittest.TestCase):
     """Backup duty: a served service with idle_unload_seconds takes itself
     down once its queues have been quiet — then re-arms for the next job."""

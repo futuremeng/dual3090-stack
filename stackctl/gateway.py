@@ -71,6 +71,7 @@ class Gateway:
         spawn=None,
         active_check=None,
         sleep=None,
+        admit=None,
     ) -> None:
         self.cfg = cfg
         self._post = post or self._http_post
@@ -79,6 +80,7 @@ class Gateway:
         self._spawn = spawn or self._thread_spawn
         self._active_check = active_check
         self._sleep = sleep or time.sleep
+        self._admit_cb = admit
         self._jobs: dict[str, Job] = {}
         self._queues: dict[str, list[str]] = {s.name: [] for s in cfg.served}
         self._running: dict[str, list[Job]] = {s.name: [] for s in cfg.served}
@@ -200,6 +202,8 @@ class Gateway:
                 while self._queues[name] and len(self._running[name]) < service.serve.max_parallel:
                     if not self._gate_allows(service, gate_state):
                         break
+                    if self._admit_cb is not None and not self._admit_cb(service):
+                        break  # not enough VRAM; the job stays queued with its position
                     job = self._jobs[self._queues[name].pop(0)]
                     self._running[name].append(job)
                     job.state = STATE_RUNNING

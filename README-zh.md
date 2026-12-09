@@ -129,6 +129,9 @@ note = "模型常驻 128 GB 内存；通话开始 /free 让出显存即可并存
 when = "any"           # "any" = 随时可派；"idle" = 等 gate 说闲了才派
 avg_job_seconds = 60   # ETA 种子值；完成后按实测 EWMA 修正
 max_parallel = 1
+min_free_gib = 16       # 可选：显存准入——分发前要求的空闲显存；不足时，同卡上
+                        # 空闲的租户先被卸载（on_busy → stop_cmd → 停 unit），
+                        # 所有队列排空后自动恢复
 
 [service.dispatch]
 kind = "http"                     # 或 "command" 跑 shell 作业

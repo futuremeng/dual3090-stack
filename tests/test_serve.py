@@ -23,6 +23,72 @@ def req(url, method="GET", body=None):
         return e.code, e.read().decode()
 
 
+class TestVramAdmission(unittest.TestCase):
+    def _server(self, min_free=16.0, comfy_gpus=(0,), haru_busy=False):
+        cfg = build_cfg(serve=ServeSpec(avg_job_seconds=30.0, min_free_gib=min_free))
+        comfy, haru = cfg.services[1], cfg.services[0]
+        comfy.gpus = list(comfy_gpus)
+        haru.gpus = [0, 1]
+        haru.unit = "stack-haru"
+        cmds = []
+        server = ServeServer(cfg, host="127.0.0.1", port=0, user=True,
+                             tick_seconds=99.0, run=cmds.append)
+
+        class FakeCol:
+            def gpu(self):
+                return [
+                    {"index": 0, "used_mib": 22915, "total_mib": 24576, "util_pct": 11, "name": "3090"},
+                    {"index": 1, "used_mib": 22467, "total_mib": 24576, "util_pct": 0, "name": "3090"},
+                ]
+        server.collector = FakeCol()
+        server._snapshot = {"services": [
+            {"name": "haru", "gpus": [0, 1], "active": True, "busy": haru_busy},
+            {"name": "comfyui", "gpus": list(comfy_gpus), "active": True, "busy": False},
+        ]}
+        return server, cmds, comfy
+
+    def test_evicts_idle_occupant(self):
+        server, cmds, comfy = self._server()
+        self.assertFalse(server._admit(comfy))       # 1.6 GiB free < 16 → waits
+        self.assertEqual(cmds, ["systemctl --user stop stack-haru"])
+        self.assertEqual(server._evicted, {"haru"})
+        self.assertFalse(server._admit(comfy))       # evicted once, no repeat
+        self.assertEqual(len(cmds), 1)
+
+    def test_busy_occupant_blocks_without_evicting(self):
+        server, cmds, comfy = self._server(haru_busy=True)
+        self.assertFalse(server._admit(comfy))
+        self.assertEqual(cmds, [])
+
+    def test_enough_room_passes_through(self):
+        server, cmds, comfy = self._server(min_free=1.0)
+        self.assertTrue(server._admit(comfy))
+        self.assertEqual(cmds, [])
+
+    def test_undeclared_need_passes_through(self):
+        server, cmds, comfy = self._server()
+        comfy.serve.min_free_gib = None
+        self.assertTrue(server._admit(comfy))
+        self.assertEqual(cmds, [])
+
+    def test_restore_after_queues_drain(self):
+        server, cmds, comfy = self._server()
+        self.assertFalse(server._admit(comfy))
+        cmds.clear()
+        server._restore_evictions()                  # no jobs anywhere → bring haru back
+        self.assertEqual(cmds, ["systemctl --user start stack-haru"])
+        self.assertEqual(server._evicted, set())
+
+    def test_restore_waits_while_jobs_run(self):
+        server, cmds, comfy = self._server()
+        self.assertFalse(server._admit(comfy))
+        cmds.clear()
+        server.gateway.submit("comfyui", {})          # a job in flight keeps haru down
+        server._restore_evictions()
+        self.assertEqual(cmds, [])
+        self.assertEqual(server._evicted, {"haru"})
+
+
 class TestServeHTTP(unittest.TestCase):
     def setUp(self):
         self.cfg = build_cfg(serve=ServeSpec(avg_job_seconds=30.0))

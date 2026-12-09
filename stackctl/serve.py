@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import logging
+import subprocess
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -49,6 +50,7 @@ class ServeServer:
         gateway: Gateway | None = None,
         collector: Collector | None = None,
         tick_seconds: float | None = None,
+        run=None,
     ) -> None:
         self.cfg = cfg
         self.host = host or cfg.serve.host
@@ -56,12 +58,94 @@ class ServeServer:
         self.tick_seconds = tick_seconds or cfg.serve.tick_seconds
         if user is None:
             user = (Path.home() / ".config" / "systemd" / "user" / "stack-gate.service").exists()
-        self.gateway = gateway or Gateway(cfg)
+        self.gateway = gateway or Gateway(cfg, admit=self._admit)
         self.collector = collector or Collector(cfg, user=user)
+        self._run = run or self._shell
+        self._evicted: set[str] = set()
         self._lock = threading.Lock()
         self._snapshot: dict = {"loading": True}
         self._stop = threading.Event()
         self._server: ThreadingHTTPServer | None = None
+
+    # -- VRAM admission -------------------------------------------------------
+
+    @staticmethod
+    def _shell(cmd: str) -> None:
+        subprocess.run(["/bin/sh", "-c", cmd], capture_output=True, timeout=120, check=False)  # noqa: S602 — config is trusted
+
+    def _service(self, name: str):
+        for s in self.cfg.services:
+            if s.name == name:
+                return s
+        return None
+
+    def _free_mib(self, gpus) -> int | None:
+        """Free VRAM across the given gpu indices; None when unmeasurable."""
+        try:
+            rows = {g["index"]: g for g in self.collector.gpu()}
+        except Exception:  # noqa: BLE001 — no measurements, no admission
+            return None
+        if not rows:
+            return None
+        return sum(max(0, rows[i]["total_mib"] - rows[i]["used_mib"]) for i in gpus if i in rows)
+
+    def _admit(self, service) -> bool:
+        """Enough VRAM for this job? If not, evict whatever idles on its GPUs."""
+        need = getattr(service.serve, "min_free_gib", None)
+        if need is None or not service.gpus:
+            return True
+        free = self._free_mib(service.gpus)
+        if free is None:
+            return True
+        need_mib = int(need * 1024)
+        if free >= need_mib:
+            return True
+        with self._lock:
+            others = [dict(e) for e in self._snapshot.get("services", [])]
+        for other in others:
+            name = other.get("name")
+            if name == service.name or name in self._evicted:
+                continue
+            ogpus = other.get("gpus") or []
+            if not set(ogpus) & set(service.gpus):
+                continue
+            if other.get("busy"):
+                return False  # genuinely working: queue and wait it out
+            if not other.get("active"):
+                continue
+            s = self._service(name)
+            cmd = (s.on_busy or s.stop_cmd) if s else None
+            if cmd is None and s and s.unit:
+                cmd = f"systemctl --user stop {s.unit}"
+            if cmd:
+                log.info("vram admission: evicting %s for %s", name, service.name)
+                self._evicted.add(name)
+                try:
+                    self._run(cmd)
+                except Exception:  # noqa: BLE001
+                    log.exception("evict %s failed", name)
+        return False  # eviction is asynchronous; re-check next tick
+
+    def _restore_evictions(self) -> None:
+        """Bring the evicted services back once every queue is drained."""
+        if not self._evicted:
+            return
+        try:
+            summary = self.gateway.summary()
+        except Exception:  # noqa: BLE001
+            return
+        if any(s["queued"] or s["running"] for s in summary["services"].values()):
+            return
+        for name in sorted(self._evicted):
+            s = self._service(name)
+            cmd = f"systemctl --user start {s.unit}" if s and s.unit else (s.start_cmd if s else None)
+            if cmd:
+                log.info("vram admission: restoring %s", name)
+                try:
+                    self._run(cmd)
+                except Exception:  # noqa: BLE001
+                    log.exception("restore %s failed", name)
+            self._evicted.discard(name)
 
     # -- gate ---------------------------------------------------------------
 
@@ -75,6 +159,7 @@ class ServeServer:
         while not self._stop.wait(self.tick_seconds):
             try:
                 self.gateway.tick(self._gate_state())
+                self._restore_evictions()
             except Exception:  # noqa: BLE001 — the loop must survive anything
                 log.exception("tick failed")
 

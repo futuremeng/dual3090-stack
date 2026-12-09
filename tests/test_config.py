@@ -142,6 +142,17 @@ class TestValidation(unittest.TestCase):
         self.assertEqual(spec.ready_url, "http://x/ready")
         self.assertEqual(spec.ready_timeout, 900.0)
 
+    def test_serve_min_free_gib(self):
+        base = ('\n[[service]]\nname = "y"\npolicy = "shared"\nstart_cmd = "t"\non_busy = "free"\n'
+                '[service.serve]\nmin_free_gib = {v}\n[service.dispatch]\nkind = "command"\ncmd = "echo"\n')
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "stack.toml"
+            path.write_text(MINIMAL + base.format(v="16"))
+            cfg = StackConfig.load(path)
+        self.assertEqual([s for s in cfg.services if s.name == "y"][0].serve.min_free_gib, 16.0)
+        with self.assertRaises(ConfigError):
+            self._load(base.format(v="0"))
+
     def test_probe_command_requires_cmd(self):
         with self.assertRaises(ConfigError):
             self._load('\n[[service]]\nname = "x"\npolicy = "always"\nstart_cmd = "t"\nbusy_probe = { kind = "command" }\n')

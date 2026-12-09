@@ -137,6 +137,10 @@ note = "models stay in 128 GB RAM; /free yields VRAM when a call starts"
 when = "any"           # "any" = always dispatchable; "idle" = only when the gate says idle
 avg_job_seconds = 60   # seed for the ETA; refined by measurement (EWMA)
 max_parallel = 1
+min_free_gib = 16       # optional: VRAM admission — free VRAM needed before a job
+                        # dispatches; when short, idle co-tenants on the same GPUs
+                        # are evicted (on_busy → stop_cmd → stop unit) and restored
+                        # automatically once every queue drains
 
 [service.dispatch]
 kind = "http"                     # or "command" for shell jobs

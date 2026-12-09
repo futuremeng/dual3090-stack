@@ -177,6 +177,19 @@ class TestQueueing(unittest.TestCase):
         self.assertEqual(job.state, "done")
         self.assertIn("hi", job.result.get("raw", ""))  # non-JSON stdout is wrapped as raw
 
+    def test_admit_blocks_dispatch(self):
+        cfg = build_cfg(serve=ServeSpec(avg_job_seconds=30.0))
+        blocked = [True]
+        gw = Gateway(cfg, post=self.t.post, get=self.t.get, clock=lambda: self.now,
+                     admit=lambda s: not blocked[0])
+        job = gw.submit("comfyui", {})
+        gw.tick("idle")
+        self.assertEqual(self.t.posts, [])          # no VRAM: stays queued
+        self.assertEqual(job.state, "queued")
+        blocked[0] = False
+        gw.tick("idle")
+        self.assertEqual(len(self.t.posts), 1)      # space freed: dispatch proceeds
+
     def test_completion_updates_eta(self):
         self.gw.submit("comfyui", {"prompt": 1})
         self.gw.tick("idle")

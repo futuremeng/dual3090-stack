@@ -73,6 +73,13 @@ class ServeServer:
     def _shell(cmd: str) -> None:
         subprocess.run(["/bin/sh", "-c", cmd], capture_output=True, timeout=120, check=False)  # noqa: S602 — config is trusted
 
+    @staticmethod
+    def _unit_of(s) -> str | None:
+        """The unit name install.py would have rendered — same convention."""
+        if s is None:
+            return None
+        return s.unit or f"stack-{s.name}.service"
+
     def _service(self, name: str):
         for s in self.cfg.services:
             if s.name == name:
@@ -115,8 +122,9 @@ class ServeServer:
                 continue
             s = self._service(name)
             cmd = (s.on_busy or s.stop_cmd) if s else None
-            if cmd is None and s and s.unit:
-                cmd = f"systemctl --user stop {s.unit}"
+            if cmd is None:
+                unit = self._unit_of(s)
+                cmd = f"systemctl --user stop {unit}" if unit else None
             if cmd:
                 log.info("vram admission: evicting %s for %s", name, service.name)
                 self._evicted.add(name)
@@ -138,7 +146,8 @@ class ServeServer:
             return
         for name in sorted(self._evicted):
             s = self._service(name)
-            cmd = f"systemctl --user start {s.unit}" if s and s.unit else (s.start_cmd if s else None)
+            unit = self._unit_of(s)
+            cmd = f"systemctl --user start {unit}" if unit else (s.start_cmd if s else None)
             if cmd:
                 log.info("vram admission: restoring %s", name)
                 try:

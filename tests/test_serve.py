@@ -28,8 +28,7 @@ class TestVramAdmission(unittest.TestCase):
         cfg = build_cfg(serve=ServeSpec(avg_job_seconds=30.0, min_free_gib=min_free))
         comfy, haru = cfg.services[1], cfg.services[0]
         comfy.gpus = list(comfy_gpus)
-        haru.gpus = [0, 1]
-        haru.unit = "stack-haru"
+        haru.gpus = [0, 1]   # no explicit unit: admission falls back to stack-haru.service
         cmds = []
         server = ServeServer(cfg, host="127.0.0.1", port=0, user=True,
                              tick_seconds=99.0, run=cmds.append)
@@ -50,7 +49,7 @@ class TestVramAdmission(unittest.TestCase):
     def test_evicts_idle_occupant(self):
         server, cmds, comfy = self._server()
         self.assertFalse(server._admit(comfy))       # 1.6 GiB free < 16 → waits
-        self.assertEqual(cmds, ["systemctl --user stop stack-haru"])
+        self.assertEqual(cmds, ["systemctl --user stop stack-haru.service"])
         self.assertEqual(server._evicted, {"haru"})
         self.assertFalse(server._admit(comfy))       # evicted once, no repeat
         self.assertEqual(len(cmds), 1)
@@ -76,7 +75,7 @@ class TestVramAdmission(unittest.TestCase):
         self.assertFalse(server._admit(comfy))
         cmds.clear()
         server._restore_evictions()                  # no jobs anywhere → bring haru back
-        self.assertEqual(cmds, ["systemctl --user start stack-haru"])
+        self.assertEqual(cmds, ["systemctl --user start stack-haru.service"])
         self.assertEqual(server._evicted, set())
 
     def test_restore_waits_while_jobs_run(self):

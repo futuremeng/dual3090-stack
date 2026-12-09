@@ -208,7 +208,9 @@ function svcStateOf(s) {
   const word = busy ? "busy now"
     : onCallManual ? "on call, not running"
     : !s.active ? (s.installed ? "stopped" : "not installed") : "running";
-  const up = s.uptime_seconds ? " · up " + dur(s.uptime_seconds) : "";
+  const up = s.uptime_seconds
+    ? (s.active ? " · up " : " · ran ") + dur(s.uptime_seconds) + (s.active ? "" : " total")
+    : "";
   const cpu = s.cpu_pct != null ? " · " + (s.cpu_pct >= 10 ? Math.round(s.cpu_pct) : s.cpu_pct.toFixed(1)) + "% cpu" : "";
   return { lamp, word, up, cpu };
 }
@@ -315,7 +317,7 @@ function drawWires() {
     const path = `M ${x1} ${a.cy} C ${mx} ${a.cy}, ${mx} ${b.cy}, ${x2} ${b.cy}`;
     out += `<path d="${path}" fill="none" stroke="${color}" stroke-width="1.4"${dashed ? ' stroke-dasharray="6 4"' : ""} marker-end="url(#we-${live ? "b" : "a"})"${live && !dashed ? ' class="wflow"' : ""}/>`;
     if (label) {
-      const ly = (a.cy + b.cy) / 2 - 6;
+      const ly = Math.min(a.cy, b.cy) - 14;   // ride above both cards, never under one
       out += `<text x="${lx}" y="${ly}" text-anchor="${anchor}">${label}</text>`;
     }
   };

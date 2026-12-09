@@ -33,7 +33,9 @@ class Installer:
         # relative interpreter paths (like .venv/bin/python3) must become absolute:
         # systemd ExecStart refuses them
         if python:
-            self.python = shutil.which(python) or str(Path(python).resolve())
+            # which() returns a relative path verbatim when given one with a
+            # slash; systemd's ExecStart demands absolute, so resolve either way
+            self.python = str(Path(shutil.which(python) or python).resolve())
         else:
             self.python = shutil.which("python3") or "/usr/bin/python3"
         if user:

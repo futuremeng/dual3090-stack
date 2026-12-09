@@ -167,6 +167,24 @@ class TestUnits(unittest.TestCase):
         self.assertIn("-m stackctl.cli gate --config /etc/stackctl/stack.toml", gate)
 
 
+    def test_relative_python_becomes_absolute(self):
+        # ExecStart demands an absolute path; a relative --python must be
+        # resolved, not passed through verbatim (systemd rejects ".venv/…")
+        with TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            venv = repo / ".venv" / "bin"
+            venv.mkdir(parents=True)
+            py = venv / "python3"
+            py.write_text("")
+            py.chmod(0o755)
+            cfg = StackConfig.load(EXAMPLE)
+            installer = Installer(cfg, EXAMPLE, prefix=repo, user=True,
+                                  python=str(py.relative_to(repo)))
+            self.assertTrue(Path(installer.python).is_absolute())
+            text = U.render_service(cfg, next(s for s in cfg.services if s.name == "comfyui"))
+            self.assertIn(installer.python, text)
+            self.assertNotIn("ExecStart=.venv", text)
+
 class TestInstall(unittest.TestCase):
     def test_dry_run_writes_nothing(self):
         with TemporaryDirectory() as tmp:

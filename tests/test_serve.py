@@ -97,6 +97,41 @@ class TestVramAdmission(unittest.TestCase):
         ])
         self.assertEqual(server._evicted, set())
 
+    def test_restore_deferred_until_vram_actually_frees(self):
+        # A restart is admission for the way back: a running job still holds
+        # the card, so the 43 GB reload waits instead of racing it.
+        server, cmds, comfy = self._server()
+        server._service(comfy.name).vram_gib = 18.0
+        server._service("haru").vram_gib = 43.0
+        server._service("extra").vram_gib = 10.0
+        clock = [1000.0]
+        server._monotonic = lambda: clock[0]
+        server._admit(comfy)
+        cmds.clear()
+        server._restore_evictions()                  # first drain: free hooks
+        cmds.clear()
+        clock[0] += 21                               # grace passed
+        server._restore_evictions()
+        self.assertEqual(cmds, [])                   # gpu 0 has 1.6 GiB free: all deferred
+        self.assertGreater(server._restore_after, 1000.0)
+        self.assertEqual(server._evicted, {"haru", "extra"})
+
+        class FreeingCol:
+            def gpu(self):
+                return [
+                    {"index": 0, "used_mib": 1200, "total_mib": 24576, "util_pct": 0, "name": "3090"},
+                    {"index": 1, "used_mib": 500, "total_mib": 24576, "util_pct": 0, "name": "3090"},
+                ]
+        server.collector = FreeingCol()
+        clock[0] += 11
+        server._restore_evictions()
+        self.assertEqual(cmds, [
+            "systemctl --user start stack-extra.service",
+            "systemctl --user start stack-haru.service",
+        ])
+        self.assertEqual(server._evicted, set())
+        self.assertEqual(server._restore_after, 0.0)
+
     def test_restore_waits_while_jobs_run(self):
         server, cmds, comfy = self._server()
         self.assertFalse(server._admit(comfy))

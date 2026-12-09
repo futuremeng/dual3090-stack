@@ -90,15 +90,24 @@ class ServeServer:
                 return s
         return None
 
-    def _free_mib(self, gpus) -> int | None:
-        """Free VRAM across the given gpu indices; None when unmeasurable."""
+    def _free_mib_per_gpu(self, gpus):
+        """Free VRAM per gpu index; None when unmeasurable."""
         try:
             rows = {g["index"]: g for g in self.collector.gpu()}
         except Exception:  # noqa: BLE001 — no measurements, no admission
             return None
         if not rows:
             return None
-        return sum(max(0, rows[i]["total_mib"] - rows[i]["used_mib"]) for i in gpus if i in rows)
+        out = {}
+        for i in gpus:
+            if i in rows:
+                out[i] = max(0, rows[i]["total_mib"] - rows[i]["used_mib"])
+        return out or None
+
+    def _free_mib(self, gpus) -> int | None:
+        """Free VRAM across the given gpu indices; None when unmeasurable."""
+        per = self._free_mib_per_gpu(gpus)
+        return None if per is None else sum(per.values())
 
     def _admit(self, service) -> bool:
         """Enough VRAM for this job? If not, evict whatever idles on its GPUs."""
@@ -176,8 +185,19 @@ class ServeServer:
         if now < self._restore_after:
             return
         self._restore_after = 0.0
+        deferred = False
         for name in sorted(self._evicted):
             s = self._service(name)
+            # A restart is admission for the way back: a 43 GB model must not
+            # reload onto a card a running job still occupies. Measured with
+            # the same ruler as eviction — not guessed with a fixed grace.
+            if s is not None and getattr(s, "vram_gib", None) and s.gpus:
+                per = self._free_mib_per_gpu(s.gpus)
+                if per is not None:
+                    need = s.vram_gib * 1024 / max(1, len(s.gpus))
+                    if any(free < need for free in per.values()):
+                        deferred = True
+                        continue
             unit = self._unit_of(s)
             cmd = f"systemctl --user start {unit}" if unit else (s.start_cmd if s else None)
             if cmd:
@@ -187,6 +207,8 @@ class ServeServer:
                 except Exception:  # noqa: BLE001
                     log.exception("restore %s failed", name)
             self._evicted.discard(name)
+        if deferred:
+            self._restore_after = self._monotonic() + 10
 
     # -- gate ---------------------------------------------------------------
 

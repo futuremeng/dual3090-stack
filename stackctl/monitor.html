@@ -68,6 +68,8 @@
   .metric.hot .m-num b { color: var(--phos); }
   .metric.alert .m-num b { color: var(--alert); }
   .metric .mbar { margin-top: 9px; block-size: 4px; border-radius: 2px; background: var(--surface2); overflow: hidden; }
+  .metric .spark { display: block; margin-top: 9px; block-size: 26px; inline-size: 100%; }
+  .metric .spark-hint { margin-top: 4px; font-size: 9px; color: rgba(156, 145, 132, .7); }
   .metric .mbar > span { display: block; block-size: 100%; border-radius: 2px; background: var(--safe); }
   .metric .mbar > span.warn { background: var(--phos); }
   .metric .mbar > span.danger { background: var(--alert); }
@@ -186,6 +188,8 @@
     .metric .m-num small { font-size: 10px; }
     .metric .m-sub { margin-top: 3px; font-size: 9.5px; }
     .metric .mbar { margin-top: 5px; block-size: 3px; }
+    .metric .spark { margin-top: 4px; block-size: 14px; }
+    .metric .spark-hint { display: none; }
     #windows .wrap { padding: 6px 32px 2px; }
     #windows h2 { display: none; }
     .railrow { padding: 1px 0; }
@@ -275,6 +279,22 @@ function renderTally(data) {
 
 /* ---------- wiring: who watches whom, who yields to whom ---------- */
 /* ---------- vitals: key numbers, big, one strip of panels ---------- */
+/* A ring per metric, 90 polls deep (5 s apart ≈ 7.5 minutes). Fixed 0-100% axes for
+   things that HAVE a 100% (VRAM, RAM), autoscale for things that don't (jobs). The
+   reference rule from r9700-stack: shape only where shape can be seen, no holes in a row. */
+const rings = {};
+function pushPoint(key, val) {
+  const r = rings[key] || (rings[key] = []);
+  r.push(val);
+  if (r.length > 90) r.shift();
+}
+function spark(key, stroke, fixedHundred) {
+  const r = rings[key] || [];
+  if (r.length < 2) return "";
+  const top = fixedHundred ? 100 : Math.max.apply(null, r.concat([4]));
+  const pts = r.map((v, i) => `${(i / (r.length - 1) * 100).toFixed(2)},${(100 - (v / top) * 100).toFixed(2)}`).join(" ");
+  return `<svg class="spark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${stroke}" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
+}
 function renderVitals(data) {
   const elm = el("vitals");
   if (!elm) return;
@@ -291,6 +311,13 @@ function renderVitals(data) {
   </div>`;
   const bar = (pct, cls) => `<span class="mbar"><span class="${cls || ""}" style="inline-size:${Math.min(100, pct).toFixed(1)}%"></span></span>`;
   const out = [];
+  // collect this poll's shape first — every panel reads the same rings
+  for (const g2 of data.gpu || []) pushPoint("gpu" + g2.index, g2.total_mib ? (g2.used_mib / g2.total_mib) * 100 : 0);
+  const mem0 = data.memory || {};
+  if (mem0.mem_total_bytes) {
+    pushPoint("mem", ((mem0.mem_total_bytes - (mem0.mem_available_bytes || 0)) / mem0.mem_total_bytes) * 100);
+  }
+  pushPoint("jobs", running);
   const g = data.gate;
   const gs = g ? g.gate : "unknown";
   if (gs === "busy") {
@@ -304,14 +331,16 @@ function renderVitals(data) {
     upList.length ? esc(upList.map(s => s.name).join(" · ")) : "everyone is in the wings"));
   out.push(panel("jobs in flight", String(running || queued), running ? "running" : queued ? "queued" : "",
     running ? `plus ${queued} waiting` : queued ? "waiting for a quiet gate" : "queue empty",
-    (running || queued) ? "hot" : ""));
+    (running || queued) ? "hot" : "", spark("jobs", "#f2a33c", false)));
   out.push(panel("gateway", done ? done.toLocaleString("en-US") : "0", "done",
     failed ? `failed ${failed} — check /v1/jobs` : "no failures recorded", failed ? "alert" : done ? "good" : ""));
   for (const g2 of data.gpu || []) {
     const pct = g2.total_mib ? (g2.used_mib / g2.total_mib) * 100 : 0;
     const cls = pct > 95 ? "alert" : pct > 80 ? "hot" : "";
+    const stroke = pct > 95 ? "#e05252" : pct > 80 ? "#f2a33c" : "#78c98b";
     out.push(panel(`gpu ${g2.index} · vram`, GiB(g2.used_mib), `of ${GiB(g2.total_mib)} GiB`,
-      `utilization ${g2.util_pct}%`, cls, bar(pct, pct > 95 ? "danger" : pct > 80 ? "warn" : "")));
+      `utilization ${g2.util_pct}%`, cls,
+      spark("gpu" + g2.index, stroke, true) + bar(pct, pct > 95 ? "danger" : pct > 80 ? "warn" : "")));
   }
   const m = data.memory || {};
   if (m.mem_total_bytes) {
@@ -319,7 +348,8 @@ function renderVitals(data) {
     const pct = (used / m.mem_total_bytes) * 100;
     const sw = m.swap_total_bytes ? ` · swap ${gib(m.swap_total_bytes - m.swap_free_bytes)}` : "";
     out.push(panel("memory", gib(used), `of ${gib(m.mem_total_bytes)} GiB`,
-      `model cache lives here${sw}`, pct > 90 ? "hot" : "", bar(pct, pct > 90 ? "warn" : "")));
+      `model cache lives here${sw}`, pct > 90 ? "hot" : "",
+      spark("mem", pct > 90 ? "#f2a33c" : "#78c98b", true) + bar(pct, pct > 90 ? "warn" : "")));
   }
   const sched = data.scheduler || {};
   const led = [];

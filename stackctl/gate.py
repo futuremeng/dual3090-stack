@@ -23,7 +23,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from .config import Service, StackConfig
+from .config import Service, StackConfig, window_holds
 from .probe import run_probe
 
 log = logging.getLogger(__name__)
@@ -34,15 +34,9 @@ GATE_UNKNOWN = "unknown"
 
 
 def in_window(now: datetime, window: str) -> bool:
-    """\"HH:MM-HH:MM\" membership; ranges that cross midnight work ("22:00-06:00")."""
-    start_s, end_s = window.split("-")
-    sh, sm = map(int, start_s.split(":"))
-    eh, em = map(int, end_s.split(":"))
-    minutes = now.hour * 60 + now.minute
-    start, end = sh * 60 + sm, eh * 60 + em
-    if start <= end:
-        return start <= minutes < end
-    return minutes >= start or minutes < end
+    """Delegates to the one window authority: daily recursion, midnight-
+    crossing, and date-pinned reservations are decided in one place."""
+    return window_holds(window, now)
 
 
 def in_any_window(now: datetime, windows: list[str]) -> bool:

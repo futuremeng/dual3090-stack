@@ -720,14 +720,15 @@ class TestReservations(unittest.TestCase):
     vram_gib + gpus hold that VRAM for placement while the service lies
     down — and are never double-counted once it runs."""
 
-    def _server(self, wall_hour=3, train_active=False, comfy_min=1.0):
+    def _server(self, wall_hour=3, train_active=False, comfy_min=1.0, train_windows=None):
         import datetime as _dt
         cfg = build_cfg(serve=ServeSpec(avg_job_seconds=30.0, min_free_gib=comfy_min))
         comfy, haru = cfg.services[1], cfg.services[0]
         comfy.gpus_auto = True
         comfy.gpus = None
         haru.gpus = [0]
-        train = Service(name="train", policy="nightly", windows=["01:00-08:00"],
+        train = Service(name="train", policy="nightly",
+                        windows=train_windows or ["01:00-08:00"],
                         gpus=[1], vram_gib=4.0)
         cfg.services.append(train)
         cmds = []
@@ -771,6 +772,18 @@ class TestReservations(unittest.TestCase):
     def test_running_train_is_not_double_counted(self):
         server, cmds, comfy = self._server(train_active=True)
         self.assertEqual(server.card_view()[1]["free_mib"], 1576)  # its VRAM is measured
+
+    def test_dated_reservation_expires_after_its_night(self):
+        # pinned to 2026-12-09's night: at 23:00 the reservation holds...
+        server, cmds, comfy = self._server(wall_hour=23, train_windows=["2026-12-09 22:00-23:30"])
+        self.assertEqual([(o["name"], o["status"]) for o in server.card_view()[1]["occupants"]],
+                         [("train", "reserved")])
+        # ...and once 22:30 has passed, the same declaration is paper again
+        server, cmds, comfy = self._server(wall_hour=23, train_windows=["2026-12-09 22:00-22:30"])
+        self.assertEqual(server.card_view()[1]["free_mib"], 1576)
+        # train returns to the ledger as an ordinary down resident — no longer reserved
+        self.assertEqual([(o["name"], o["status"]) for o in server.card_view()[1]["occupants"]],
+                         [("train", "down")])
 
     def test_reserved_tenant_is_never_evicted(self):
         server, cmds, comfy = self._server()

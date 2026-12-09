@@ -280,3 +280,51 @@ class TestWindowHolds(unittest.TestCase):
         self.assertTrue(window_holds("22:00-06:00", dt(5)))
         self.assertFalse(window_holds("22:00-06:00", dt(6)))
         self.assertFalse(window_holds("22:00-06:00", dt(12)))
+
+def _parse_probe(w):
+    from stackctl.config import _parse_window
+    return _parse_window(w, "window")
+
+
+class TestDatedWindow(unittest.TestCase):
+    """A date-pinned window reserves exactly ONE night; the bare form keeps
+    its daily recursion. Midnight-crossing closes on the following day."""
+
+    def test_one_night_only(self):
+        from datetime import datetime as dtc
+        w = "2026-12-10 22:00-06:00"
+        self.assertTrue(window_holds(w, dtc(2026, 12, 10, 23, 0)))    # opens tonight
+        self.assertTrue(window_holds(w, dtc(2026, 12, 11, 5, 59)))    # still that night
+        self.assertFalse(window_holds(w, dtc(2026, 12, 11, 6, 0)))    # end exclusive
+        self.assertFalse(window_holds(w, dtc(2026, 12, 11, 23, 0)))   # next night: gone
+        self.assertFalse(window_holds(w, dtc(2026, 12, 9, 23, 0)))    # before: never was
+
+    def test_same_day_no_crossing(self):
+        from datetime import datetime as dtc
+        w = "2026-12-10 01:00-08:00"
+        self.assertTrue(window_holds(w, dtc(2026, 12, 10, 3, 0)))
+        self.assertFalse(window_holds(w, dtc(2026, 12, 11, 3, 0)))
+
+    def test_bad_date_is_loud(self):
+        with self.assertRaises(ConfigError):
+            window_holds("2026-13-45 01:00-02:00", None) if False else _parse_probe("2026-13-45 01:00-02:00")
+        # and in config validation
+        cfg_load = '\n[[service]]\nname = "n"\npolicy = "nightly"\nwindows = ["2026-02-30 01:00-02:00"]\n'
+        from tempfile import TemporaryDirectory as TD
+        from pathlib import Path
+        with TD() as tmp:
+            p = Path(tmp) / "s.toml"
+            p.write_text(MINIMAL + cfg_load)
+            with self.assertRaises(ConfigError):
+                StackConfig.load(p)
+
+    def test_dated_nightly_config_loads(self):
+        from tempfile import TemporaryDirectory as TD
+        from pathlib import Path
+        with TD() as tmp:
+            p = Path(tmp) / "s.toml"
+            p.write_text(MINIMAL + ('\n[[service]]\nname = "n"\npolicy = "nightly"\n'
+                                    'start_cmd = "t"\nwindows = ["2026-12-10 01:00-08:00"]\n'))
+            cfg = StackConfig.load(p)
+            self.assertEqual([s for s in cfg.services if s.name == "n"][0].windows,
+                             ["2026-12-10 01:00-08:00"])

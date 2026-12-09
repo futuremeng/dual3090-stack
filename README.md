@@ -118,7 +118,9 @@ vram_gib = 12                   # optional: declared working footprint; with win
 [[service]]
 name = "train-reserve"
 policy = "nightly"
-windows = ["22:00-06:00"]
+windows = ["22:00-06:00"]          # daily recursion; a date prefix reserves
+                                  # exactly one night:
+                                  # windows = ["2026-12-10 22:00-06:00"]
 gpus = "1"
 vram_gib = 12                     # no start_cmd needed: pure reservation;
                                   # with one, it also really runs

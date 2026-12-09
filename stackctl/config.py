@@ -7,6 +7,7 @@ CPU tiers, per-service policies and how to probe busy-ness. stdlib only
 
 from __future__ import annotations
 
+import datetime
 import re
 import tomllib
 from dataclasses import dataclass, field
@@ -76,36 +77,51 @@ def expand_service(service: "Service") -> list:
         out.append(clone)
     return out
 
-_WINDOW_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$")
+_WINDOW_RE = re.compile(r"^(?:(\d{4}-\d{2}-\d{2}) )?([01]\d|2[0-3]):([0-5]\d)-([01]\d|2[0-3]):([0-5]\d)$")
 
 
 class ConfigError(ValueError):
     """Raised for any invalid or inconsistent stack configuration."""
 
 
-def _parse_window(window: str, where: str) -> tuple[int, int]:
-    """Validate "HH:MM-HH:MM" and return (start_minutes, end_minutes).
+def _parse_window(window: str, where: str) -> tuple[str | None, int, int]:
+    """Validate a window and return (date | None, start_minutes, end_minutes).
 
-    A window may cross midnight ("22:00-06:00") — that is the nightly
-    shape this scheduler exists for. The endpoint is exclusive.
+    The bare "HH:MM-HH:MM" form recurs daily. A date-prefixed
+    "YYYY-MM-DD HH:MM-HH:MM" reserves exactly ONE night: it opens at that
+    calendar date's start time and closes at the end time — the following
+    day when the range crosses midnight. The endpoint is exclusive.
     """
-    m = re.fullmatch(r"(\d{2}):(\d{2})-(\d{2}):(\d{2})", window or "")
+    m = _WINDOW_RE.fullmatch(window or "")
     if not m:
-        raise ConfigError(f"{where}: {window!r}, expected 'HH:MM-HH:MM'")
-    h1, m1, h2, m2 = (int(g) for g in m.groups())
+        raise ConfigError(f"{where}: {window!r}, expected 'HH:MM-HH:MM' or 'YYYY-MM-DD HH:MM-HH:MM'")
+    date_s = m.group(1)
+    if date_s is not None:
+        try:
+            datetime.date.fromisoformat(date_s)
+        except ValueError:
+            raise ConfigError(f"{where}: {window!r} — no such date") from None
+    h1, m1, h2, m2 = (int(g) for g in m.groups()[1:])
     if h1 > 23 or h2 > 23 or m1 > 59 or m2 > 59:
         raise ConfigError(f"{where}: {window!r} out of clock range")
-    return h1 * 60 + m1, h2 * 60 + m2
+    return date_s, h1 * 60 + m1, h2 * 60 + m2
 
 
 def window_holds(window: str, now) -> bool:
     """True while wall-clock `now` (a datetime) falls inside a reservation
-    window; midnight-crossing windows work."""
-    start, end = _parse_window(window, "window")
-    t = now.hour * 60 + now.minute
-    if start <= end:
-        return start <= t < end
-    return t >= start or t < end
+    window. The bare form recurs daily; a date-prefixed form holds exactly
+    that one night — midnight-crossing ends on the following calendar day."""
+    date_s, start, end = _parse_window(window, "window")
+    if date_s is None:
+        t = now.hour * 60 + now.minute
+        if start <= end:
+            return start <= t < end
+        return t >= start or t < end
+    d = datetime.date.fromisoformat(date_s)
+    opens = datetime.datetime.combine(d, datetime.time(start // 60, start % 60))
+    closes_day = d if end > start else d + datetime.timedelta(days=1)
+    closes = datetime.datetime.combine(closes_day, datetime.time(end // 60, end % 60))
+    return opens <= now < closes
 
 
 @dataclass

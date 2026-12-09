@@ -105,7 +105,8 @@ vram_gib = 12                    # 可选：声明工作显存足迹；与 windo
 [[service]]
 name = "train-reserve"
 policy = "nightly"
-windows = ["22:00-06:00"]
+windows = ["22:00-06:00"]          # 每日循环；带日期则只订那一晚：
+# windows = ["2026-12-10 22:00-06:00"]  # 只在这一晚开窗，跨午夜按次日收口
 gpus = "1"
 vram_gib = 12                      # 无需 start_cmd：纯预约；写上则同时真跑
 

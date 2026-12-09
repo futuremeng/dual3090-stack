@@ -327,6 +327,17 @@ class ServeServer:
             self._evict_tries.pop(name, None)   # a fresh eviction starts soft
             self._evict_last.pop(name, None)
         if deferred:
+            # A deferred restart keeps making room: a tenant whose cached
+            # 19 GB blocks a 43 GB reload gets its free hook again — and,
+            # like admission, escalates to a hard stop after four requests
+            # that moved nothing. Silence here used to mean a stalled box.
+            gpus = set()
+            for name in self._evicted:
+                s = self._service(name)
+                if s and s.gpus:
+                    gpus.update(s.gpus)
+            if gpus:
+                self._make_room(sorted(gpus), why="restore")
             self._restore_after = self._monotonic() + 10
 
     def _self_heal(self) -> None:

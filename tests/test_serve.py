@@ -112,9 +112,14 @@ class TestVramAdmission(unittest.TestCase):
         cmds.clear()
         clock[0] += 21                               # grace passed
         server._restore_evictions()
-        self.assertEqual(cmds, [])                   # gpu 0 has 1.6 GiB free: all deferred
+        # gpu 0 has 1.6 GiB free: every restart defers — and the deferred
+        # cycle keeps making room instead of stalling silently
+        self.assertEqual(cmds, [
+            "systemctl --user stop stack-haru.service",
+            "free", "free",
+        ])
         self.assertGreater(server._restore_after, 1000.0)
-        self.assertEqual(server._evicted, {"haru", "extra"})
+        self.assertEqual(server._evicted, {"haru", "extra", "comfyui"})
 
         class FreeingCol:
             def gpu(self):
@@ -124,8 +129,10 @@ class TestVramAdmission(unittest.TestCase):
                 ]
         server.collector = FreeingCol()
         clock[0] += 11
+        cmds.clear()
         server._restore_evictions()
         self.assertEqual(cmds, [
+            "systemctl --user start stack-comfyui.service",
             "systemctl --user start stack-extra.service",
             "systemctl --user start stack-haru.service",
         ])
@@ -195,6 +202,25 @@ class TestVramAdmission(unittest.TestCase):
         self.assertFalse(server._admit(comfy))
         self.assertEqual(cmds, ["systemctl --user stop stack-haru.service"])
         self.assertNotIn("free", cmds)          # extra has a live job: never evicted
+    def test_deferred_restore_keeps_making_room(self):
+        # A silent defer once stalled a box: cached 19 GB blocked the 43 GB
+        # reload and nobody kept making room. Deferred cycles re-issue hooks.
+        server, cmds, comfy = self._server()
+        server._service("haru").vram_gib = 43.0
+        server._service("extra").vram_gib = 10.0
+        clock = [1000.0]
+        server._monotonic = lambda: clock[0]
+        server._admit(comfy)                 # evicts haru + extra
+        cmds.clear()
+        server._restore_evictions()          # first drain: hooks + 20 s grace
+        cmds.clear()
+        clock[0] += 21                       # grace passed; VRAM still tight
+        server._restore_evictions()          # deferred: keep making room
+        self.assertIn("free", cmds)          # hooks re-issued for the evicted
+        self.assertIn("systemctl --user stop stack-haru.service", cmds)
+        self.assertGreater(server._restore_after, 1000.0)   # cycle re-arms
+
+
 
 class TestPlan(unittest.TestCase):
     """Negotiation, not preemption: ask what a job would face before you

@@ -64,6 +64,7 @@ class ServeServer:
         self._run = run or self._shell
         self._evicted: set[str] = set()
         self._evict_last: dict[str, float] = {}
+        self._unloaded: dict[str, float] = {}   # service → last job stamp we self-unloaded for
         self._monotonic = time.monotonic
         self._restore_after = 0.0
         self._lock = threading.Lock()
@@ -210,6 +211,43 @@ class ServeServer:
         if deferred:
             self._restore_after = self._monotonic() + 10
 
+    def _self_unload(self) -> None:
+        """Backup duty: a served service that declares idle_unload_seconds
+        takes itself down once its queues have been quiet for that long —
+        handing the cards (and host RAM) back to the resident primary.
+
+        Only services the gateway actually saw work through are touched:
+        a never-served backup is left exactly where its owner put it.
+        """
+        for s in self.cfg.services:
+            spec = s.serve
+            if spec is None or spec.idle_unload_seconds is None:
+                continue
+            try:
+                summary = self.gateway.summary()
+            except Exception:  # noqa: BLE001
+                continue
+            g = summary["services"].get(s.name)
+            if g and (g["queued"] or g["running"]):
+                continue
+            last = max((j["finished"] for j in summary["jobs"]
+                        if j["service"] == s.name and j.get("finished")), default=None)
+            if last is None or self._monotonic() - last < spec.idle_unload_seconds:
+                continue
+            if self._unloaded.get(s.name, 0.0) >= last:
+                continue  # already self-unloaded for this last job
+            unit = self._unit_of(s)
+            cmd = f"systemctl --user stop {unit}" if unit else s.stop_cmd
+            if not cmd:
+                continue
+            log.info("idle unload: %s quiet %ds — stopping it back into the wings",
+                     s.name, int(self._monotonic() - last))
+            self._unloaded[s.name] = last
+            try:
+                self._run(cmd)
+            except Exception:  # noqa: BLE001
+                log.exception("self-unload %s failed", s.name)
+
     # -- gate ---------------------------------------------------------------
 
     def _gate_state(self) -> str:
@@ -223,6 +261,7 @@ class ServeServer:
             try:
                 self.gateway.tick(self._gate_state())
                 self._restore_evictions()
+                self._self_unload()
             except Exception:  # noqa: BLE001 — the loop must survive anything
                 log.exception("tick failed")
 

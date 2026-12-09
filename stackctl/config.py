@@ -117,6 +117,7 @@ class ServeSpec:
     avg_job_seconds: float = 60.0   # default ETA guess, refined by measurement
     max_parallel: int = 1
     min_free_gib: float | None = None  # admission: free VRAM needed before a job may dispatch
+    idle_unload_seconds: float | None = None  # backup duty: self-stop once this quiet after drain
     description: str | None = None  # one-liner shown by /api/docs and /docs
 
     def validate(self, where: str) -> None:
@@ -128,6 +129,8 @@ class ServeSpec:
             raise ConfigError(f"{where}: serve.max_parallel must be >= 1")
         if self.min_free_gib is not None and self.min_free_gib <= 0:
             raise ConfigError(f"{where}: serve.min_free_gib must be > 0")
+        if self.idle_unload_seconds is not None and self.idle_unload_seconds <= 0:
+            raise ConfigError(f"{where}: serve.idle_unload_seconds must be > 0")
 
 
 @dataclass
@@ -423,6 +426,7 @@ class StackConfig:
                 avg_job_seconds=float(serve_raw.get("avg_job_seconds", 60.0)),
                 max_parallel=int(serve_raw.get("max_parallel", 1)),
                 min_free_gib=float(serve_raw["min_free_gib"]) if serve_raw.get("min_free_gib") is not None else None,
+                idle_unload_seconds=float(serve_raw["idle_unload_seconds"]) if serve_raw.get("idle_unload_seconds") is not None else None,
                 description=serve_raw.get("description"),
             ) if serve_raw is not None else None
             dispatch_raw = raw_service.get("dispatch")

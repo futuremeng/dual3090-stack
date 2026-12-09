@@ -226,3 +226,67 @@ class TestServeHTTP(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestIdleUnload(unittest.TestCase):
+    """Backup duty: a served service with idle_unload_seconds takes itself
+    down once its queues have been quiet — then re-arms for the next job."""
+
+    def _server(self, unload=60.0):
+        serve = ServeSpec(avg_job_seconds=30.0, idle_unload_seconds=unload)
+        cfg = build_cfg(serve=serve)
+        target = cfg.services[1]  # comfyui: unit falls back to stack-comfyui.service
+        cmds = []
+        server = ServeServer(cfg, host="127.0.0.1", port=0, user=True,
+                             tick_seconds=99.0, run=cmds.append)
+        clock = [1000.0]
+        server._monotonic = lambda: clock[0]
+        state = {"running": 0, "finished": 990.0, "served": True}
+
+        class FakeGw:
+            def summary(self):
+                jobs = [{"service": target.name, "finished": state["finished"]}] if state["served"] else []
+                return {"services": {target.name: {"queued": 0, "running": state["running"]}},
+                        "jobs": jobs}
+
+        server.gateway = FakeGw()
+        return server, cmds, target, state, clock
+
+    def test_never_served_backup_is_left_alone(self):
+        server, cmds, target, state, _ = self._server()
+        state["served"] = False
+        server._self_unload()
+        self.assertEqual(cmds, [])
+        self.assertEqual(server._unloaded, {})
+
+    def test_waits_while_busy_and_until_quiet(self):
+        server, cmds, target, state, clock = self._server()
+        state["running"] = 1
+        server._self_unload()
+        self.assertEqual(cmds, [])            # a job is in flight
+        state["running"] = 0
+        server._self_unload()
+        self.assertEqual(cmds, [])            # 10 s quiet: under the 60 s line
+        state["finished"] = 1040.0            # fresh work just wrapped
+        clock[0] += 51
+        server._self_unload()
+        self.assertEqual(cmds, [])            # 11 s quiet: still under the line
+        clock[0] += 50
+        server._self_unload()
+        self.assertEqual(cmds, ["systemctl --user stop stack-comfyui.service"])  # 61 s: over
+
+    def test_stops_once_and_rearms_for_next_job(self):
+        server, cmds, target, state, clock = self._server()
+        clock[0] += 51
+        server._self_unload()
+        self.assertEqual(cmds, ["systemctl --user stop stack-comfyui.service"])
+        server._self_unload()
+        self.assertEqual(len(cmds), 1)        # no repeat for the same job
+        state["running"] = 1                  # new work flows...
+        state["finished"] = 995.0
+        clock[0] += 9
+        server._self_unload()
+        self.assertEqual(len(cmds), 1)
+        state["running"] = 0                  # ...and drains again
+        clock[0] += 56
+        server._self_unload()
+        self.assertEqual(len(cmds), 2)        # rearmed: stops a second time

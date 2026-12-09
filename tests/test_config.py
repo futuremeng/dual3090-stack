@@ -174,3 +174,14 @@ class TestValidation(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+    def test_serve_idle_unload_parses(self):
+        cfg = StackConfig.load(self._write_toml("""
+[stack]
+name = "t"
+[service]
+name = "backup"
+policy = "on-demand"
+[service.serve]
+idle_unload_seconds = 60
+"""))
+        self.assertEqual(cfg.services[0].serve.idle_unload_seconds, 60.0)

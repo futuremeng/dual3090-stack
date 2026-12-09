@@ -345,7 +345,10 @@ function drawWires() {
     for (const target of s.relations.blocks) {
       const sb = cardBox(s.name), tb = cardBox(target);
       if (!sb || !tb) continue;
-      edge(sb, tb, "var(--phos)", true, `⤫ ${s.name} stops ${target}`, true);
+      // no inline label: the gap is 40 px wide next to a card, and the
+      // relationship is already a tag on the source card — the dashed wire
+      // carries the structure, the tag carries the words
+      edge(sb, tb, "var(--phos)", true, "", true);
     }
   }
 
@@ -356,7 +359,7 @@ function drawWires() {
       if (o === s || !o.gpus || !(o.gpus || []).some(g => s.gpus.includes(g))) continue;
       const sb = cardBox(s.name), ob = cardBox(o.name);
       if (!sb || !ob) continue;
-      edge(ob, sb, "var(--safe)", false, `admits: evicts idle ${o.name}`, true);
+      edge(ob, sb, "var(--safe)", false, "", true);
     }
   }
 

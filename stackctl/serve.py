@@ -115,33 +115,34 @@ class ServeServer:
             others = [dict(e) for e in self._snapshot.get("services", [])]
         for other in others:
             name = other.get("name")
-            if name == service.name or name in self._evicted:
+            if name == service.name:
                 continue
             ogpus = other.get("gpus") or []
             if not set(ogpus) & set(service.gpus):
-                continue
-            if other.get("busy"):
-                return False  # genuinely working: queue and wait it out
-            if not other.get("active"):
                 continue
             s = self._service(name)
             cmd = (s.on_busy or s.stop_cmd) if s else None
             if cmd is None:
                 unit = self._unit_of(s)
                 cmd = f"systemctl --user stop {unit}" if unit else None
-            if cmd:
-                # an unload is asynchronous and ComfyUI sometimes ignores it right
-                # after a job: retry the same hook every 10 s until VRAM frees
-                now = self._monotonic()
-                if now - self._evict_last.get(name, 0.0) < 10:
+            if not cmd:
+                continue
+            evicted = name in self._evicted
+            if not evicted:
+                if other.get("busy"):
+                    return False  # genuinely working: queue and wait it out
+                if not other.get("active"):
                     continue
-                self._evict_last[name] = now
-                log.info("vram admission: evicting %s for %s", name, service.name)
-                self._evicted.add(name)
-                try:
-                    self._run(cmd)
-                except Exception:  # noqa: BLE001
-                    log.exception("evict %s failed", name)
+            now = self._monotonic()
+            if now - self._evict_last.get(name, 0.0) < 10:
+                continue  # evicted seconds ago; VRAM frees asynchronously
+            self._evict_last[name] = now
+            self._evicted.add(name)
+            log.info("vram admission: %s %s for %s", "retry-evicting" if evicted else "evicting", name, service.name)
+            try:
+                self._run(cmd)
+            except Exception:  # noqa: BLE001
+                log.exception("evict %s failed", name)
         return False  # eviction is asynchronous; re-check next tick
 
     def _restore_evictions(self) -> None:

@@ -29,6 +29,9 @@ class TestVramAdmission(unittest.TestCase):
         comfy, haru = cfg.services[1], cfg.services[0]
         comfy.gpus = list(comfy_gpus)
         haru.gpus = [0, 1]   # no explicit unit: admission falls back to stack-haru.service
+        extra = Service(name="extra", policy="on-demand", on_busy="free")
+        extra.gpus = [0]     # a second idle co-tenant with a free hook
+        cfg.services.append(extra)
         cmds = []
         server = ServeServer(cfg, host="127.0.0.1", port=0, user=True,
                              tick_seconds=99.0, run=cmds.append)
@@ -43,6 +46,7 @@ class TestVramAdmission(unittest.TestCase):
         server._snapshot = {"services": [
             {"name": "haru", "gpus": [0, 1], "active": True, "busy": haru_busy},
             {"name": "comfyui", "gpus": list(comfy_gpus), "active": True, "busy": False},
+            {"name": "extra", "gpus": [0], "active": True, "busy": False},
         ]}
         return server, cmds, comfy
 
@@ -51,13 +55,13 @@ class TestVramAdmission(unittest.TestCase):
         clock = [1000.0]
         server._monotonic = lambda: clock[0]
         self.assertFalse(server._admit(comfy))       # 1.6 GiB free < 16 → waits
-        self.assertEqual(cmds, ["systemctl --user stop stack-haru.service"])
-        self.assertEqual(server._evicted, {"haru"})
+        self.assertEqual(cmds, ["systemctl --user stop stack-haru.service", "free"])
+        self.assertEqual(server._evicted, {"haru", "extra"})
         self.assertFalse(server._admit(comfy))       # within the 10 s throttle: no repeat
-        self.assertEqual(len(cmds), 1)
-        clock[0] += 11                               # throttle expired: retry the evict
-        self.assertFalse(server._admit(comfy))
         self.assertEqual(len(cmds), 2)
+        clock[0] += 11                               # throttle expired: retry the evicts
+        self.assertFalse(server._admit(comfy))
+        self.assertEqual(len(cmds), 4)
 
     def test_busy_occupant_blocks_without_evicting(self):
         server, cmds, comfy = self._server(haru_busy=True)
@@ -87,7 +91,10 @@ class TestVramAdmission(unittest.TestCase):
         clock[0] += 21                               # grace passed → restore runs
         cmds.clear()
         server._restore_evictions()
-        self.assertEqual(cmds, ["systemctl --user start stack-haru.service"])
+        self.assertEqual(cmds, [
+            "systemctl --user start stack-extra.service",
+            "systemctl --user start stack-haru.service",
+        ])
         self.assertEqual(server._evicted, set())
 
     def test_restore_waits_while_jobs_run(self):
@@ -98,7 +105,7 @@ class TestVramAdmission(unittest.TestCase):
         server._restore_evictions()
         self.assertEqual(cmds, [])
         self.assertEqual(server._restore_after, 0.0)  # timer disarmed while busy
-        self.assertEqual(server._evicted, {"haru"})
+        self.assertEqual(server._evicted, {"haru", "extra"})
 
 
 class TestServeHTTP(unittest.TestCase):

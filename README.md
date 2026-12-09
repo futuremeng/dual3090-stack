@@ -141,6 +141,11 @@ min_free_gib = 16       # optional: VRAM admission — free VRAM needed before a
                         # dispatches; when short, idle co-tenants on the same GPUs
                         # are evicted (on_busy → stop_cmd → stop unit) and restored
                         # automatically once every queue drains
+idle_unload_seconds = 60 # optional: backup duty — once the queues have been quiet
+                        # this long the service stops itself and hands the card
+                        # back; it cold-starts again on the next job
+# Residents (policy = "always" / "shared") also self-heal: a deploy restart
+# forgets eviction bookkeeping, and a down Haru is a wound the tick loop closes.
 
 [service.dispatch]
 kind = "http"                     # or "command" for shell jobs

@@ -132,6 +132,10 @@ max_parallel = 1
 min_free_gib = 16       # 可选：显存准入——分发前要求的空闲显存；不足时，同卡上
                         # 空闲的租户先被卸载（on_busy → stop_cmd → 停 unit），
                         # 所有队列排空后自动恢复
+idle_unload_seconds = 60 # 可选：备用定位——队列静默这么久后，服务自己停下
+                        # 把卡让出来；下一个作业进来时再冷启动自举
+# 常驻租户（policy = "always" / "shared"）还会自愈：部署重启会丢掉驱逐记账，
+# 躺倒的 Haru 是伤口，tick 循环负责把它合上
 
 [service.dispatch]
 kind = "http"                     # 或 "command" 跑 shell 作业

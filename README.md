@@ -69,7 +69,22 @@ none of it special-cased.
 ## Configuration reference
 
 Top-level tables: `[stack] name`, `[cpu] latency_cpus/batch_cpus` (CPU lists for
-the slices), `[tune] swappiness`, `[gate] poll_seconds / idle_after_minutes /
+the slices), `## Fragments and calibration
+
+As the stack grows, adding a service should not mean editing the monolith:
+
+```toml
+[include]
+dir = "services.d"      # relative to the main config; each *.toml holds [[service]] blocks
+```
+
+Fragments validate identically; a name collision is an error, not a shadow.
+`vram_gib` is a declaration and reality drifts — the monitor card and
+`stackctl check` (when the machine is measurable) warn once measured usage
+has drifted more than 1.5x from declared: under-declaration admits jobs that
+don't fit; over-declaration leaves capacity idle.
+
+[tune] swappiness`, `[gate] poll_seconds / idle_after_minutes /
 state_file`. Then `[[service]]` entries:
 
 ```toml
@@ -83,6 +98,30 @@ unit = "existing.service"       # or manage a unit you already have
 on_busy = "cmd"                 # hooks fired on gate transitions (shared)
 on_idle = "cmd"
 windows = ["01:00-08:00"]       # nightly only; midnight-crossing ranges work
+gpus = "0,1"                    # or [0, 1]; omitted = every card (served services);
+instances = 2                    # optional: multi-instance — renders stack-<name>-0/1
+port_base = 8188                 # port template base: {port} = port_base + instance
+
+# Multi-instance: the {instance} / {port} templates may appear in start_cmd,
+# stop_cmd, on_busy, on_idle, unit, and every dispatch address/command. One
+# queue feeds all instances; dispatch balances per instance (the cap stays
+# max_parallel per clone); the job record carries instance for audit.
+                               # "auto" = per-job placement onto the roomiest card
+vram_gib = 12                   # optional: declared working footprint; with windows it
+                                # becomes a reservation (see below)
+
+# Reservation by declaration: a temporary training run that wants VRAM held
+# aside in a window writes one block — while the window is open and the
+# service lies down, that share is deducted from placement headroom per card;
+# once it actually runs there is no double-count (the measurement already has
+# it), and eviction never treats the paper reservation as a tenant.
+[[service]]
+name = "train-reserve"
+policy = "nightly"
+windows = ["22:00-06:00"]
+gpus = "1"
+vram_gib = 12                     # no start_cmd needed: pure reservation;
+                                  # with one, it also really runs
 
 [service.busy_probe]            # optional; only on always/shared services
 kind = "command"                # command | http | port
@@ -137,8 +176,12 @@ note = "models stay in 128 GB RAM; /free yields VRAM when a call starts"
 when = "any"           # "any" = always dispatchable; "idle" = only when the gate says idle
 avg_job_seconds = 60   # seed for the ETA; refined by measurement (EWMA)
 max_parallel = 1
-min_free_gib = 16       # optional: VRAM admission — free VRAM needed before a job
-                        # dispatches; when short, idle co-tenants on the same GPUs
+min_free_gib = 16       # optional: VRAM admission — free VRAM needed on ONE card
+                        # (any declared card may satisfy it) before a job
+                        # dispatches; a splittable model declares
+                        # min_free_gib_total instead (sum across its cards);
+                        # both may be declared — then both must hold.
+                        # When short, idle co-tenants on the same GPUs
                         # are evicted (on_busy → stop_cmd → stop unit) and restored
                         # automatically once every queue drains
 idle_unload_seconds = 60 # optional: backup duty — once the queues have been quiet

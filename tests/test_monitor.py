@@ -246,3 +246,14 @@ class TestMonitorUnit(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestVramCalibration(unittest.TestCase):
+    """T10: a declared footprint that drifted from measured usage warns."""
+
+    def test_thresholds(self):
+        from stackctl.monitor import vram_warning
+        self.assertIsNone(vram_warning(None, 100))          # blind: no verdict
+        self.assertIsNone(vram_warning(5.0, None))          # unmeasured: no verdict
+        self.assertIsNone(vram_warning(5.0, 6000))          # 5.9 GiB: within 1.5x
+        self.assertIn("under-declared", vram_warning(5.0, 12 * 1024))   # 12 > 7.5
+        self.assertIn("over-declared", vram_warning(20.0, 5000))        # 4.9 < 10

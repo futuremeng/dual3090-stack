@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from .config import StackConfig
+from .config import StackConfig, expand_service
 
 UNIT_DIR = "/etc/systemd/system"
 SYSCTL_DIR = "/etc/sysctl.d"
@@ -56,7 +56,7 @@ def render_batch_slice(cfg: StackConfig) -> str:
 
 def render_service(cfg: StackConfig, service) -> str | None:
     """Unit for a stackctl-managed service (created from its start_cmd)."""
-    if not service.start_cmd or service.unit:
+    if not service.start_cmd or (service.unit and not service.clone):
         return None  # it lives in its own unit or nowhere; no unit to render
     slice_name = f"stack-{service.cpu}.slice" if service.cpu in ("latency", "batch") else None
     resident = service.policy in ("always", "shared")  # shared tenants keep running; they auto-evict models
@@ -90,6 +90,11 @@ def render_service(cfg: StackConfig, service) -> str | None:
         "Restart=on-failure",
         "RestartSec=5",
     ]
+    if service.gpus:
+        # T5: the declaration lands in the environment — an explicit export
+        # in start_cmd still wins, because it runs inside the shell.
+        lines.insert(len(lines) - 2,
+                     "Environment=CUDA_VISIBLE_DEVICES=" + ",".join(str(g) for g in service.gpus))
     if resident:
         lines += ["", "[Install]", "WantedBy=multi-user.target"]
     lines.append("")
@@ -103,6 +108,8 @@ def render_dropin(cfg: StackConfig, service) -> tuple[str, str]:
         "[Service]",
         f"# installed by stackctl for stack {cfg.name!r}, service {service.name!r}",
     ]
+    if service.gpus:
+        lines.append("Environment=CUDA_VISIBLE_DEVICES=" + ",".join(str(g) for g in service.gpus))
     if cpus:
         lines.append(f"CPUAffinity={cpus}")
     else:
@@ -184,12 +191,13 @@ def rendered_files(cfg: StackConfig, config_path: str, python: str = "/usr/bin/p
     if cfg.cpu.batch_cpus:
         files["stack-batch.slice"] = render_batch_slice(cfg)
     for service in cfg.services:
-        unit = render_service(cfg, service)
-        if unit:
-            files[f"stack-{service.name}.service"] = unit
-        if service.unit and service.cpu:
-            unit_name, dropin = render_dropin(cfg, service)
-            files[f"{unit_name}.d/50-stackctl.conf"] = dropin
+        for clone in expand_service(service):
+            unit = render_service(cfg, clone)
+            if unit:
+                files[f"{clone.unit or f'stack-{clone.name}'}.service"] = unit
+            if clone.unit and clone.cpu and (service.unit or clone.instance is None):
+                unit_name, dropin = render_dropin(cfg, clone)
+                files[f"{unit_name}.d/50-stackctl.conf"] = dropin
     files[GATE_UNIT] = render_gate_unit(cfg, config_path, python)
     files[GATE_SLICE] = render_slice(GATE_SLICE, "stackctl: gate daemon", None)
     # serve hosts the page too: it supersedes a standalone monitor on the port

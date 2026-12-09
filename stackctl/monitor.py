@@ -29,6 +29,23 @@ log = logging.getLogger(__name__)
 HTML_PATH = Path(__file__).with_name("monitor.html")
 
 
+def vram_warning(declared_gib: float | None, measured_mib: int | None) -> str | None:
+    """T10 calibration: a declared footprint that has drifted from measured
+    usage is a placement lie waiting to happen. Over 1.5x measured means
+    under-declared (admission lets jobs through that don't fit); under half
+    means over-declared (capacity sits idle). None when fine or blind."""
+    if declared_gib is None or not measured_mib:
+        return None
+    declared_mib = declared_gib * 1024
+    if measured_mib > declared_mib * 1.5:
+        return (f"measured {measured_mib / 1024:.1f} GiB vs declared "
+                f"{declared_gib:g} GiB — under-declared")
+    if measured_mib * 2 < declared_mib:
+        return (f"measured {measured_mib / 1024:.1f} GiB vs declared "
+                f"{declared_gib:g} GiB — over-declared")
+    return None
+
+
 class UptimeLedger:
     """Accumulated active seconds per service, persisted so restarts don't lose history.
 
@@ -322,12 +339,25 @@ class Collector:
                 entry["metrics"] = {"label": s.metrics.label, "queue": self.queue_depth(s.metrics)}
             if s.relations is not None:
                 entry["relations"] = {"coexists_with": s.relations.coexists_with, "note": s.relations.note, "blocks": s.relations.blocks}
-            if s.gpus is not None:
-                entry["gpus"] = s.gpus
+            gpus = s.gpus
+            defaulted = gpus is None and s.serve is not None
+            if defaulted:
+                # Silence means 'use everything': mirror the admission-side
+                # default so eviction sees the service as a co-tenant too.
+                try:
+                    gpus = [int(g["index"]) for g in self.gpu()] or None
+                except Exception:  # noqa: BLE001
+                    gpus = None
+            if gpus is not None:
+                entry["gpus"] = gpus
+            if defaulted and gpus:
+                entry["gpus_defaulted"] = True
             if s.serve is not None:
                 entry["served"] = {"when": s.serve.when, "max_parallel": s.serve.max_parallel}
                 if s.serve.min_free_gib is not None:
                     entry["served"]["min_free_gib"] = s.serve.min_free_gib
+                if s.serve.min_free_gib_total is not None:
+                    entry["served"]["min_free_gib_total"] = s.serve.min_free_gib_total
                 if s.serve.description:
                     entry["description"] = s.serve.description
             services.append(entry)
@@ -347,6 +377,9 @@ class Collector:
             info = proc.get(entry["name"]) or {}
             if info.get("vram_mib"):
                 entry["vram_mib"] = info["vram_mib"]
+            warn = vram_warning(s.vram_gib, info.get("vram_mib"))
+            if warn:
+                entry["vram_warn"] = warn   # T10: the declaration drifted from reality
             if info.get("rss_gib", 0) >= 0.5:
                 entry["rss_gib"] = info["rss_gib"]
             if info.get("cpu_pct") is not None:

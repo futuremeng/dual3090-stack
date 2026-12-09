@@ -35,6 +35,47 @@ def _parse_gpus(raw, where: str) -> list[int] | None:
     return out or None
 PROBE_KINDS = ("command", "http", "port")
 
+# fields a multi-instance declaration may template with {instance} / {port}
+_TEMPLATE_FIELDS = ("start_cmd", "stop_cmd", "on_busy", "on_idle")
+_DISPATCH_TEMPLATE_FIELDS = ("url", "done_url", "start_cmd", "ready_url", "cmd")
+
+
+def _substitute(text: str | None, service: "Service", instance: int) -> str | None:
+    """{instance} → the clone's index; {port} → port_base + index. A {port}
+    without port_base was rejected at validation, so this never guesses."""
+    if not text or ("{instance}" not in text and "{port}" not in text):
+        return text
+    out = text.replace("{instance}", str(instance))
+    if "{port}" in text:
+        out = out.replace("{port}", str(service.port_base + instance))
+    return out
+
+
+def expand_service(service: "Service") -> list:
+    """The service as it runs: identity when instances = 1 (same object —
+    no behavioral drift for the common case), else one clone per instance.
+    Clones template their commands and unit names and share the rest; the
+    gateway balances across them because they keep one service name."""
+    if service.instances <= 1:
+        return [service]
+    import copy as _copy
+    out = []
+    for i in range(service.instances):
+        clone = _copy.copy(service)
+        clone.instance = i
+        clone.clone = True
+        for attr in _TEMPLATE_FIELDS:
+            setattr(clone, attr, _substitute(getattr(clone, attr), service, i))
+        clone.unit = (_substitute(service.unit, service, i) if service.unit
+                      else f"stack-{service.name}-{i}")
+        if service.dispatch is not None:
+            d = _copy.copy(service.dispatch)
+            for attr in _DISPATCH_TEMPLATE_FIELDS:
+                setattr(d, attr, _substitute(getattr(d, attr), service, i))
+            clone.dispatch = d
+        out.append(clone)
+    return out
+
 _WINDOW_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$")
 
 
@@ -141,7 +182,8 @@ class ServeSpec:
     when: str = "any"               # any | idle (dispatch only while the gate is idle)
     avg_job_seconds: float = 60.0   # default ETA guess, refined by measurement
     max_parallel: int = 1
-    min_free_gib: float | None = None  # admission: free VRAM needed before a job may dispatch
+    min_free_gib: float | None = None  # admission: free VRAM needed on ONE card before a job may dispatch
+    min_free_gib_total: float | None = None  # admission: free VRAM summed across its cards (splittable models)
     idle_unload_seconds: float | None = None  # backup duty: self-stop once this quiet after drain
     window: str | None = None          # reservation window "HH:MM-HH:MM": while this queue is
                                        # non-empty, other served services wait their turn
@@ -156,6 +198,8 @@ class ServeSpec:
             raise ConfigError(f"{where}: serve.max_parallel must be >= 1")
         if self.min_free_gib is not None and self.min_free_gib <= 0:
             raise ConfigError(f"{where}: serve.min_free_gib must be > 0")
+        if self.min_free_gib_total is not None and self.min_free_gib_total <= 0:
+            raise ConfigError(f"{where}: serve.min_free_gib_total must be > 0")
         if self.idle_unload_seconds is not None and self.idle_unload_seconds <= 0:
             raise ConfigError(f"{where}: serve.idle_unload_seconds must be > 0")
         if self.window is not None:
@@ -205,6 +249,7 @@ class Service:
     policy: str
     cpu: str | None = None              # latency | batch | None (unpinned)
     gpus: list[int] | None = None       # which GPUs this service runs on, e.g. [0, 1]
+    gpus_auto: bool = False              # gpus = "auto": the roomiest card per job picks itself
     vram_gib: float | None = None       # declared working VRAM footprint (sum over its gpus), GiB
     start_cmd: str | None = None        # how to launch it (installer makes a unit from it)
     stop_cmd: str | None = None         # how to stop it (default: stop the unit)
@@ -213,6 +258,10 @@ class Service:
     on_busy: str | None = None          # hook run when the gate turns busy (shared services)
     on_idle: str | None = None          # hook run when the gate turns idle
     windows: list[str] = field(default_factory=list)  # nightly: "HH:MM-HH:MM" ranges
+    instances: int = 1               # > 1: N templated clones, units stack-<name>-<i>
+    port_base: int | None = None     # base port; {port} in any command renders port_base + instance
+    instance: int | None = None      # set on expanded clones only — never in config
+    clone: bool = False               # True on expanded clones (stackctl renders their units)
     metrics: MetricsSpec | None = None
     relations: RelationsSpec | None = None
     serve: ServeSpec | None = None
@@ -224,6 +273,16 @@ class Service:
         return self.policy in ("shared", "idle", "nightly")
 
     def validate(self, where: str) -> None:
+        if self.instances < 1:
+            raise ConfigError(f"{where}: {self.name!r}: instances must be >= 1")
+        if self.port_base is not None and self.port_base + self.instances - 1 > 65535:
+            raise ConfigError(f"{where}: {self.name!r}: port_base {self.port_base} runs off the port space")
+        texts = [self.start_cmd, self.stop_cmd, self.unit, self.on_busy, self.on_idle]
+        if self.dispatch is not None:
+            texts += [self.dispatch.url, self.dispatch.done_url, self.dispatch.start_cmd,
+                      self.dispatch.ready_url, self.dispatch.cmd]
+        if self.port_base is None and any("{port}" in t for t in texts if t):
+            raise ConfigError(f"{where}: {self.name!r} uses {{port}} without declaring 'port_base'")
         if self.policy not in POLICIES:
             raise ConfigError(f"{where}: policy {self.policy!r}, expected one of {POLICIES}")
         if self.cpu is not None and self.cpu not in CPU_TIERS:
@@ -247,7 +306,10 @@ class Service:
             for w in self.windows:
                 if not _WINDOW_RE.match(w):
                     raise ConfigError(f"{where}: bad window {w!r}, expected \"HH:MM-HH:MM\"")
-            if not has_launcher:
+            if not has_launcher and not (self.vram_gib and self.gpus):
+                # a pure reservation holds its room on paper: windows +
+                # vram_gib + gpus is a declaration enough — it never runs,
+                # it only keeps placement honest during the window
                 raise ConfigError(f"{where}: 'nightly' service needs 'start_cmd' or 'unit'")
         if self.policy == "shared" and not (self.on_busy or self.on_idle):
             raise ConfigError(
@@ -418,8 +480,26 @@ class StackConfig:
         cfg.serve.validate()
 
         seen: set[str] = set()
-        for i, raw_service in enumerate(raw.get("service", raw.get("services", []))):
-            where = f"service[{i}] ({raw_service.get('name', '?')})"
+        services_raw = list(raw.get("service", raw.get("services", [])))
+        sources = [(rs, f"{path.name}: ") for rs in services_raw]
+        include_dir = (raw.get("include") or {}).get("dir")
+        if include_dir:
+            # service fragments: adding a service is dropping a TOML in a
+            # directory, not editing the monolith. Fragments carry only
+            # [[service]] blocks; gate/serve/monitor stay in the main file.
+            directory = (path.parent / str(include_dir)).resolve()
+            if not directory.is_dir():
+                raise ConfigError(f"{path}: [include] dir {include_dir!r} does not exist")
+            for frag in sorted(directory.glob("*.toml")):
+                try:
+                    frag_raw = tomllib.loads(frag.read_text(encoding="utf-8"))
+                except tomllib.TOMLDecodeError as exc:
+                    raise ConfigError(f"{frag}: {exc}") from exc
+                for rs in frag_raw.get("service", frag_raw.get("services", [])):
+                    sources.append((dict(rs), f"{frag.name}: "))
+
+        for i, (raw_service, origin) in enumerate(sources):
+            where = f"{origin}service[{i}] ({raw_service.get('name', '?')})"
             probe_raw = raw_service.get("busy_probe")
             probe = None
             if probe_raw is not None:
@@ -455,6 +535,7 @@ class StackConfig:
                 avg_job_seconds=float(serve_raw.get("avg_job_seconds", 60.0)),
                 max_parallel=int(serve_raw.get("max_parallel", 1)),
                 min_free_gib=float(serve_raw["min_free_gib"]) if serve_raw.get("min_free_gib") is not None else None,
+                min_free_gib_total=float(serve_raw["min_free_gib_total"]) if serve_raw.get("min_free_gib_total") is not None else None,
                 idle_unload_seconds=float(serve_raw["idle_unload_seconds"]) if serve_raw.get("idle_unload_seconds") is not None else None,
                 window=serve_raw.get("window"),
                 description=serve_raw.get("description"),
@@ -475,11 +556,16 @@ class StackConfig:
                 ready_timeout=float(dispatch_raw.get("ready_timeout", 600.0)),
                 example=dispatch_raw.get("example"),
             ) if dispatch_raw is not None else None
+            gpus_raw = raw_service.get("gpus")
+            gpus_auto = isinstance(gpus_raw, str) and gpus_raw.strip() == "auto"
             service = Service(
                 name=str(raw_service["name"]),
                 policy=str(raw_service.get("policy", "on-demand")),
                 cpu=raw_service.get("cpu"),
-                gpus=_parse_gpus(raw_service.get("gpus"), where),
+                gpus=None if gpus_auto else _parse_gpus(gpus_raw, where),
+                gpus_auto=gpus_auto,
+                instances=int(raw_service.get("instances", 1)),
+                port_base=int(raw_service["port_base"]) if raw_service.get("port_base") is not None else None,
                 vram_gib=float(raw_service["vram_gib"]) if raw_service.get("vram_gib") is not None else None,
                 start_cmd=raw_service.get("start_cmd"),
                 stop_cmd=raw_service.get("stop_cmd"),
@@ -504,6 +590,11 @@ class StackConfig:
         if not any(s.policy == "always" for s in cfg.services):
             raise ConfigError(f"{path}: no 'always' service declared — the gate needs at least one primary")
         names = {s.name for s in cfg.services}
+        seen_names: set[str] = set()
+        for s in cfg.services:
+            if s.name in seen_names:
+                raise ConfigError(f"{path}: duplicate service name {s.name!r} — include fragment collision?")
+            seen_names.add(s.name)
         for s in cfg.services:
             if s.relations is not None and s.relations.blocks:
                 for b in s.relations.blocks:

@@ -124,6 +124,8 @@ stop_cmd = "systemctl stop stack-mineru-popo"
 name = "jev-train"
 policy = "nightly"
 cpu = "batch"
+# 想让它提前留出显存？加 vram_gib = N：窗口开着且未运行时，放置余量按卡
+# 扣减它的份额；真跑起来不双计。
 windows = ["01:00-08:00"]
 start_cmd = "/home/jiulu/one-pattern-env/bin/python /mnt/data/github/jev-gec/train/run.sh"
 stop_cmd = "systemctl stop stack-jev-train"
@@ -152,7 +154,7 @@ note = "121 GB model pack must evict Haru's resident experts — a job self-boot
 [service.serve]
 when = "any"
 avg_job_seconds = 60
-min_free_gib = 5           # admission: 5 GiB free on its cards before a job
+min_free_gib = 5           # admission: 5 GiB free on ONE of its cards before a job
                            # may dispatch; short? evict idle co-tenants first
 idle_unload_seconds = 60   # backup duty: queue quiet for 60 s → stop itself,
                            # handing cards and RAM back to Haru; rearms for

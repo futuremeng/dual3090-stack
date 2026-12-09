@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from stackctl.config import ConfigError, StackConfig, window_holds
+from stackctl.config import ConfigError, StackConfig, expand_service, window_holds
 
 EXAMPLE = Path(__file__).parent.parent / "examples" / "dual3090.toml"
 
@@ -152,6 +152,85 @@ class TestValidation(unittest.TestCase):
         self.assertEqual([s for s in cfg.services if s.name == "y"][0].serve.min_free_gib, 16.0)
         with self.assertRaises(ConfigError):
             self._load(base.format(v="0"))
+
+    def test_serve_min_free_gib_total(self):
+        base = ('\n[[service]]\nname = "y"\npolicy = "shared"\nstart_cmd = "t"\non_busy = "free"\n'
+                '[service.serve]\nmin_free_gib_total = {v}\n[service.dispatch]\nkind = "command"\ncmd = "echo"\n')
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "stack.toml"
+            path.write_text(MINIMAL + base.format(v="48"))
+            cfg = StackConfig.load(path)
+        spec = [s for s in cfg.services if s.name == "y"][0].serve
+        self.assertEqual(spec.min_free_gib_total, 48.0)
+        self.assertIsNone(spec.min_free_gib)   # the two rulers stay independent
+        with self.assertRaises(ConfigError):
+            self._load(base.format(v="0"))
+
+    def test_nightly_pure_reservation(self):
+        # windows + vram_gib + gpus is a declaration enough: a nightly that
+        # only reserves room needs no launcher
+        cfg = self._load('\n[[service]]\nname = "tr"\npolicy = "nightly"\n'
+                         'windows = ["01:00-02:00"]\ngpus = "1"\nvram_gib = 12\n')
+        s = [x for x in cfg.services if x.name == "tr"][0]
+        self.assertIsNone(s.start_cmd)
+        # without the reservation ruler, a launcher is still demanded
+        with self.assertRaises(ConfigError):
+            self._load('\n[[service]]\nname = "tr"\npolicy = "nightly"\n'
+                       'windows = ["01:00-02:00"]\n')
+
+    def test_instances_and_port_templating(self):
+        cfg = self._load(
+            '\n[[service]]\nname = "worker"\npolicy = "shared"\n'
+            'start_cmd = "serve --port {port}"\non_busy = "free {instance}"\n'
+            'instances = 2\nport_base = 8188\n')
+        s = [x for x in cfg.services if x.name == "worker"][0]
+        clones = expand_service(s)
+        self.assertEqual(len(clones), 2)
+        self.assertIn("serve --port 8188", clones[0].start_cmd)
+        self.assertIn("serve --port 8189", clones[1].start_cmd)
+        self.assertIn("free 1", clones[1].on_busy)
+        self.assertEqual(clones[0].unit, "stack-worker-0")
+        self.assertEqual(clones[1].unit, "stack-worker-1")
+        # one instance is identity: the common path never clones
+        one = [x for x in self._load(
+            '\n[[service]]\nname = "w1"\npolicy = "shared"\nstart_cmd = "t"\non_busy = "free"\n'
+        ).services if x.name == "w1"][0]
+        self.assertEqual(expand_service(one), [one])
+        # {port} without port_base, and instances = 0, are errors
+        with self.assertRaises(ConfigError):
+            self._load('\n[[service]]\nname = "w"\npolicy = "shared"\n'
+                       'start_cmd = "serve --port {port}"\non_busy = "free"\n')
+        with self.assertRaises(ConfigError):
+            self._load('\n[[service]]\nname = "w"\npolicy = "shared"\nstart_cmd = "t"\n'
+                       'on_busy = "free"\ninstances = 0\n')
+
+    def test_include_fragments(self):
+        with TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            (d / "services.d").mkdir()
+            (d / "stack.toml").write_text(MINIMAL + '\n[include]\ndir = "services.d"\n')
+            frag = ('[[service]]\nname = "frag"\npolicy = "on-demand"\nstart_cmd = "t"\n')
+            (d / "services.d" / "extra.toml").write_text(frag)
+            cfg = StackConfig.load(d / "stack.toml")
+            self.assertIn("frag", {s.name for s in cfg.services})
+            # a name collision across fragments is an error, not a shadow
+            (d / "services.d" / "dupe.toml").write_text(frag)
+            with self.assertRaises(ConfigError):
+                StackConfig.load(d / "stack.toml")
+            # a missing include dir is loud, not silent
+            (d / "services.d" / "dupe.toml").unlink()
+            (d / "stack.toml").write_text(MINIMAL + '\n[include]\ndir = "nope"\n')
+            with self.assertRaises(ConfigError):
+                StackConfig.load(d / "stack.toml")
+
+    def test_gpus_auto(self):
+        cfg = self._load('\n[[service]]\nname = "x"\npolicy = "on-demand"\nstart_cmd = "t"\ngpus = "auto"\n')
+        s = [x for x in cfg.services if x.name == "x"][0]
+        self.assertTrue(s.gpus_auto)
+        self.assertIsNone(s.gpus)   # auto says nothing about cards; it asks
+        # a list entry is not auto: "auto" is a string-only declaration
+        with self.assertRaises(ConfigError):
+            self._load('\n[[service]]\nname = "x"\npolicy = "on-demand"\nstart_cmd = "t"\ngpus = ["auto"]\n')
 
     def test_probe_command_requires_cmd(self):
         with self.assertRaises(ConfigError):

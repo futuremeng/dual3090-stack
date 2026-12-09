@@ -439,7 +439,8 @@ function tagsOf(s, gw, verdicts, sched, res) {
     } else {
       t.push(`<span class="tag good">served${s.served.when === "idle" ? " · waits for a quiet gate" : ""}</span>`);
     }
-    if (s.served.min_free_gib) t.push(`<span class="tag">admits at ${s.served.min_free_gib} GiB free</span>`);
+    if (s.served.min_free_gib) t.push(`<span class="tag">admits at ${s.served.min_free_gib} GiB free on one card</span>`);
+    if (s.served.min_free_gib_total) t.push(`<span class="tag">admits at ${s.served.min_free_gib_total} GiB free across its cards</span>`);
   } else if (s.policy === "on-demand") {
     t.push(`<span class="tag">on call, not in the gateway</span>`);
   }
@@ -463,6 +464,7 @@ function cardHtml(s, gw, hero, verdicts, sched, res) {
   const vram = s.vram_gib ? `<div class="vram">
       <div class="nums"><span>VRAM in use</span><span>${s.vram_mib != null ? (s.vram_mib / 1024).toFixed(1) : "?"} / ${s.vram_gib} GiB</span></div>
       <div class="bar"><span style="inline-size:${Math.min(100, s.vram_mib != null ? (s.vram_mib / 1024 / s.vram_gib) * 100 : 0).toFixed(1)}%"></span></div>
+      ${s.vram_warn ? `<div class="nums">⚠ ${esc(s.vram_warn)}</div>` : ""}
     </div>` : "";
   const note = s.relations && s.relations.note ? `<p class="note">${esc(s.relations.note)}</p>` : "";
   const dim = hero ? (s.policy === "always" ? "" : " dim")
@@ -575,7 +577,7 @@ function drawWires() {
 
   // 3. admission edges: a served service evicts idle co-tenants on its GPUs
   for (const s of data.services) {
-    if (!s.served || !s.served.min_free_gib || !s.gpus) continue;
+    if (!s.served || (!s.served.min_free_gib && !s.served.min_free_gib_total) || !s.gpus) continue;
     for (const o of data.services) {
       if (o === s || !o.gpus || !(o.gpus || []).some(g => s.gpus.includes(g))) continue;
       const sb = cardBox(s.name), ob = cardBox(o.name);

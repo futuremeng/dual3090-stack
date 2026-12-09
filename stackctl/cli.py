@@ -39,7 +39,25 @@ def cmd_check(args: argparse.Namespace) -> None:
     for s in cfg.services:
         cpu = f" [{s.cpu} CPUs]" if s.cpu else ""
         probe = " (gate input)" if s in cfg.gate_inputs else ""
-        print(f"  {s.name:<24} {s.policy:<10}{cpu}{probe}")
+        gpus = ""
+        if s.gpus is not None:
+            gpus = " [gpus " + "+".join(str(g) for g in s.gpus) + "]"
+        elif s.gpus_auto:
+            gpus = " [gpus: auto]"
+        elif s.serve is not None:
+            gpus = " [gpus: all cards by default]"
+        print(f"  {s.name:<24} {s.policy:<10}{cpu}{gpus}{probe}")
+    if shutil.which("nvidia-smi"):
+        # T10: live calibration — a declared footprint that drifted from
+        # measured usage warns here and on the monitor card
+        try:
+            from .monitor import Collector
+            snap = Collector(cfg).collect()
+            for entry in snap.get("services", []):
+                if entry.get("vram_warn"):
+                    print(f"  ! {entry['name']}: {entry['vram_warn']}")
+        except Exception:  # noqa: BLE001 — check validates, it does not demand telemetry
+            pass
 
 
 def cmd_render(args: argparse.Namespace) -> None:

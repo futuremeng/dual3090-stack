@@ -230,6 +230,7 @@ class TestPlan(unittest.TestCase):
         cfg = build_cfg(serve=ServeSpec(avg_job_seconds=30.0, min_free_gib=16.0))
         comfy = cfg.services[1]
         comfy.gpus = [0]
+        cfg.services[0].gpus = [0, 1]   # the ledger reads config, not the snapshot mirror
         night = Service(name="night", policy="on-demand")
         night.serve = ServeSpec(avg_job_seconds=30.0, window="01:00-08:00")
         night.gpus = [0]
@@ -408,6 +409,49 @@ class TestServeHTTP(unittest.TestCase):
         status, _ = req(self.base + "/v1/jobs", "POST", {"payload": {}})
         self.assertEqual(status, 400)
 
+    def test_instances_balance_the_queue(self):
+        # instances = 2, max_parallel = 1: two jobs run at once on the two
+        # clones; the third waits its turn
+        self.cfg.services[1].instances = 2
+        gw = Gateway(self.cfg, post=self.t.post, get=self.t.get,
+                     clock=lambda: self.now)
+        gw.submit("comfyui", {"prompt": {"a": 1}})
+        gw.submit("comfyui", {"prompt": {"b": 2}})
+        gw.submit("comfyui", {"prompt": {"c": 3}})
+        gw.tick("idle")
+        gw.tick("idle")
+        running = [j for j in gw.summary()["jobs"] if j["state"] == "running"]
+        self.assertEqual(len(running), 2)
+        self.assertEqual({j["instance"] for j in running}, {0, 1})
+        queued = [j for j in gw.summary()["jobs"] if j["state"] == "queued"]
+        self.assertEqual(len(queued), 1)
+
+    def test_single_instance_keeps_instance_none(self):
+        gw = Gateway(self.cfg, post=self.t.post, get=self.t.get,
+                     clock=lambda: self.now)
+        gw.submit("comfyui", {"prompt": {}})
+        gw.tick("idle")
+        job = [j for j in gw.summary()["jobs"] if j["state"] == "running"][0]
+        self.assertIsNone(job["instance"])
+
+    def test_admit_verdict_list_stamps_placement(self):
+        # an auto placement rides the admit verdict onto the job record
+        gw = Gateway(self.cfg, post=self.t.post, get=self.t.get,
+                     clock=lambda: self.now, admit=lambda s: [1])
+        jid = gw.submit("comfyui", {"prompt": {}}).id
+        gw.tick("idle")
+        job = [j for j in gw.summary()["jobs"] if j["id"] == jid][0]
+        self.assertEqual(job["placement"], [1])
+
+    def test_admit_false_still_holds_the_queue(self):
+        gw = Gateway(self.cfg, post=self.t.post, get=self.t.get,
+                     clock=lambda: self.now, admit=lambda s: False)
+        jid = gw.submit("comfyui", {"prompt": {}}).id
+        gw.tick("idle")
+        job = [j for j in gw.summary()["jobs"] if j["id"] == jid][0]
+        self.assertEqual(job["state"], "queued")
+        self.assertIsNone(job["placement"])
+
     def test_cancel(self):
         _, body = req(self.base + "/v1/jobs", "POST", {"service": "comfyui", "payload": {}})
         job_id = json.loads(body)["job_id"]
@@ -441,6 +485,297 @@ class TestServeHTTP(unittest.TestCase):
     def test_no_such_job(self):
         status, _ = req(self.base + "/v1/jobs/deadbeef")
         self.assertEqual(status, 404)
+
+
+class TestDualSemantics(unittest.TestCase):
+    """min_free_gib is a single-card ruler; min_free_gib_total sums across
+    the declared cards. A split model declares the total; an unsplittable
+    model declares the per-card need. On one card they are equivalent."""
+
+    def _server(self, free_per_card, **serve_kw):
+        """Two cards, each with exactly free_per_card MiB free."""
+        cfg = build_cfg(serve=ServeSpec(avg_job_seconds=30.0, **serve_kw))
+        comfy, haru = cfg.services[1], cfg.services[0]
+        comfy.gpus = [0, 1]
+        haru.gpus = [0, 1]
+        cmds = []
+        server = ServeServer(cfg, host="127.0.0.1", port=0, user=True,
+                             tick_seconds=99.0, run=cmds.append)
+
+        class FakeCol:
+            def gpu(self):
+                return [
+                    {"index": 0, "used_mib": 24576 - free_per_card, "total_mib": 24576, "util_pct": 0, "name": "3090"},
+                    {"index": 1, "used_mib": 24576 - free_per_card, "total_mib": 24576, "util_pct": 0, "name": "3090"},
+                ]
+        server.collector = FakeCol()
+        server._snapshot = {"services": [
+            {"name": "haru", "gpus": [0, 1], "active": True, "busy": False},
+            {"name": "comfyui", "gpus": [0, 1], "active": True, "busy": False},
+        ]}
+        return server, cmds, comfy
+
+    def test_total_semantics_admits_split_model(self):
+        # 1.5 GiB per card: no card alone holds 2 GiB, the pair holds 3.
+        # A splittable model declares the total and is admitted.
+        server, cmds, comfy = self._server(1500, min_free_gib_total=2.5)
+        self.assertTrue(server._admit(comfy))
+        self.assertEqual(cmds, [])
+
+    def test_per_card_semantics_rejects_when_only_sum_fits(self):
+        # Same box, unsplittable ruler: 2.5 GiB must live on ONE card.
+        # The sum fits but no card does — this is the fragmentation trap.
+        server, cmds, comfy = self._server(1500, min_free_gib=2.5)
+        self.assertFalse(server._admit(comfy))
+        self.assertEqual(cmds, ["systemctl --user stop stack-haru.service"])
+        self.assertEqual(server.plan(comfy.name)["admit"], "evicts:haru")
+
+    def test_both_rulers_must_hold(self):
+        # per-card passes (1.5 GiB >= 1), total fails (3 < 3.5 GiB)
+        server, cmds, comfy = self._server(1500, min_free_gib=1.0, min_free_gib_total=3.5)
+        self.assertFalse(server._admit(comfy))
+        # and the mirror: per-card fails, total passes — still rejected
+        server, cmds, comfy = self._server(1500, min_free_gib=2.5, min_free_gib_total=2.5)
+        self.assertFalse(server._admit(comfy))
+
+    def test_single_card_equivalence(self):
+        # One card: total == per-card; 1.5 GiB free admits a 1 GiB ruler.
+        server, cmds, comfy = self._server(1500, min_free_gib_total=1.0)
+        comfy.gpus = [0]
+        self.assertTrue(server._admit(comfy))
+
+
+class TestDefaultGpus(unittest.TestCase):
+    """A served service that declares no gpus is measured against every card
+    the box has — silence means 'use everything', not 'never measured'. A
+    non-served service stays exactly as before: no declaration, no admission."""
+
+    def _server(self, collector=None, **serve_kw):
+        cfg = build_cfg(serve=ServeSpec(avg_job_seconds=30.0, **serve_kw))
+        comfy, haru = cfg.services[1], cfg.services[0]
+        haru.gpus = [0, 1]   # co-tenant spanning both cards; comfy declares nothing
+        extra = Service(name="extra", policy="on-demand", on_busy="free")
+        extra.gpus = [0]
+        cfg.services.append(extra)
+        cmds = []
+        server = ServeServer(cfg, host="127.0.0.1", port=0, user=True,
+                             tick_seconds=99.0, run=cmds.append)
+
+        class FakeCol:
+            def gpu(self):
+                if collector == "blind":
+                    raise RuntimeError("no nvidia-smi")
+                return [
+                    {"index": 0, "used_mib": 22915, "total_mib": 24576, "util_pct": 0, "name": "3090"},
+                    {"index": 1, "used_mib": 22467, "total_mib": 24576, "util_pct": 0, "name": "3090"},
+                ]
+        server.collector = FakeCol()
+        server._snapshot = {"services": [
+            {"name": "haru", "gpus": [0, 1], "active": True, "busy": False},
+            {"name": "comfyui", "gpus": [], "active": True, "busy": False},
+            {"name": "extra", "gpus": [0], "active": True, "busy": False},
+        ]}
+        return server, cmds, comfy, haru
+
+    def test_admits_when_a_card_fits(self):
+        server, cmds, comfy, _ = self._server(min_free_gib=1.0)
+        self.assertTrue(server._admit(comfy))    # 1.6 GiB free on card 0 ≥ 1
+        self.assertEqual(cmds, [])
+
+    def test_evicts_when_no_card_fits(self):
+        server, cmds, comfy, _ = self._server(min_free_gib=2.5)
+        self.assertFalse(server._admit(comfy))   # no single card holds 2.5 GiB
+        self.assertEqual(cmds, ["systemctl --user stop stack-haru.service", "free"])
+        self.assertEqual(server.plan(comfy.name)["admit"], "evicts:haru,extra")
+
+    def test_unserved_stays_unmeasured(self):
+        server, cmds, comfy, haru = self._server()
+        bystander = Service(name="bystander", policy="on-demand")  # no serve, no gpus
+        self.assertIsNone(server._effective_gpus(bystander))   # not served: no default set
+        self.assertFalse(server._way_back_short(bystander))    # and nothing to measure
+
+    def test_blind_box_passes_through(self):
+        server, cmds, comfy, _ = self._server(collector="blind", min_free_gib=99.0)
+        self.assertTrue(server._admit(comfy))    # no measurements: no admission
+
+
+class TestCardLedger(unittest.TestCase):
+    """card_view is the one ledger: statuses strongest-first, plan carries
+    it, and a down tenant is neither evicted nor waited on."""
+
+    def _server(self):
+        cfg = build_cfg(serve=ServeSpec(avg_job_seconds=30.0, min_free_gib=16.0))
+        comfy, haru = cfg.services[1], cfg.services[0]
+        comfy.gpus = [0]
+        haru.gpus = [0, 1]
+        dormant = Service(name="dormant", policy="on-demand", gpus=[0])
+        cfg.services.append(dormant)
+        cmds = []
+        server = ServeServer(cfg, host="127.0.0.1", port=0, user=True,
+                             tick_seconds=99.0, run=cmds.append)
+        server._snapshot = {"services": [
+            {"name": "haru", "gpus": [0, 1], "active": True, "busy": False},
+            {"name": "comfyui", "gpus": [0], "active": True, "busy": False},
+            {"name": "dormant", "gpus": [0], "active": False, "busy": False},
+        ]}
+
+        class FakeCol:
+            def gpu(self):
+                return [
+                    {"index": 0, "used_mib": 22915, "total_mib": 24576, "util_pct": 0, "name": "3090"},
+                    {"index": 1, "used_mib": 22467, "total_mib": 24576, "util_pct": 0, "name": "3090"},
+                ]
+        server.collector = FakeCol()
+        state = {n: {"queued": 0, "running": 0}
+                 for n in ("comfyui", "haru", "dormant")}
+
+        class FakeGw:
+            def summary(self):
+                return {"services": {n: dict(v) for n, v in state.items()}, "jobs": []}
+        server.gateway = FakeGw()
+        return server, cmds, comfy, state
+
+    def test_status_mapping_and_free(self):
+        server, cmds, comfy, state = self._server()
+        view = server.card_view()
+        self.assertEqual(view[0]["free_mib"], 24576 - 22915)
+        got = {o["name"]: o["status"] for o in view[0]["occupants"]}
+        self.assertEqual(got, {"haru": "idle", "comfyui": "idle", "dormant": "down"})
+        self.assertEqual([o["name"] for o in view[1]["occupants"]], ["haru"])
+
+    def test_working_and_down_in_the_verdict(self):
+        server, cmds, comfy, state = self._server()
+        state["haru"]["running"] = 1
+        p = server.plan(comfy.name)
+        self.assertEqual(p["admit"], "waits:haru")
+        # a down co-tenant is neither evicted nor waited on
+        state["haru"]["running"] = 0
+        p = server.plan(comfy.name)
+        self.assertEqual(p["evicts"], ["haru"])   # dormant (down) absent
+
+    def test_plan_carries_the_ledger(self):
+        server, cmds, comfy, state = self._server()
+        p = server.plan(comfy.name)
+        self.assertEqual(len(p["cards"]), 1)
+        card = p["cards"][0]
+        self.assertEqual(card["gpu"], 0)
+        self.assertEqual(card["free_mib"], 24576 - 22915)
+        self.assertIn("haru", card["occupants"])
+
+    def test_evicted_status_flows_into_the_ledger(self):
+        server, cmds, comfy, state = self._server()
+        clock = [1000.0]
+        server._monotonic = lambda: clock[0]
+        self.assertFalse(server._admit(comfy))     # evicts haru on both cards
+        view = server.card_view()
+        got = {o["name"]: o["status"] for o in view[0]["occupants"]}
+        self.assertEqual(got["haru"], "evicted")
+        self.assertEqual(cmds, ["systemctl --user stop stack-haru.service"])
+
+
+class TestAutoPlacement(unittest.TestCase):
+    """'auto' placement: the roomiest card that satisfies the declared rulers
+    picks itself per job; the choice is auditable on /v1/plan and the job."""
+
+    def _server(self, **serve_kw):
+        cfg = build_cfg(serve=ServeSpec(avg_job_seconds=30.0, **serve_kw))
+        comfy, haru = cfg.services[1], cfg.services[0]
+        comfy.gpus_auto = True          # says nothing about cards: it asks
+        comfy.gpus = None
+        haru.gpus = [0, 1]
+        cmds = []
+        server = ServeServer(cfg, host="127.0.0.1", port=0, user=True,
+                             tick_seconds=99.0, run=cmds.append)
+
+        class FakeCol:
+            def gpu(self):
+                return [
+                    {"index": 0, "used_mib": 22915, "total_mib": 24576, "util_pct": 0, "name": "3090"},  # 1.6 free
+                    {"index": 1, "used_mib": 500, "total_mib": 24576, "util_pct": 0, "name": "3090"},    # 23.5 free
+                ]
+        server.collector = FakeCol()
+        server._snapshot = {"services": [
+            {"name": "haru", "gpus": [0, 1], "active": True, "busy": False},
+            {"name": "comfyui", "gpus": [], "active": True, "busy": False},
+        ]}
+        return server, cmds, comfy
+
+    def test_picks_the_roomiest_card(self):
+        server, cmds, comfy = self._server(min_free_gib=2.0)
+        p = server.plan(comfy.name)
+        self.assertEqual(p["placement"], [1])
+        self.assertEqual(p["admit"], "now")
+        self.assertEqual(server._admit(comfy), [1])   # the choice rides the verdict
+
+    def test_nothing_fits_the_roomiest_card_gets_the_eviction(self):
+        server, cmds, comfy = self._server(min_free_gib=25.0)
+        self.assertFalse(server._admit(comfy))
+        # eviction follows the chosen card: haru spans card 1
+        self.assertEqual(cmds, ["systemctl --user stop stack-haru.service"])
+        self.assertEqual(server.plan(comfy.name)["placement"], [1])
+
+
+class TestReservations(unittest.TestCase):
+    """A nightly training run books its room before it exists: windows +
+    vram_gib + gpus hold that VRAM for placement while the service lies
+    down — and are never double-counted once it runs."""
+
+    def _server(self, wall_hour=3, train_active=False, comfy_min=1.0):
+        import datetime as _dt
+        cfg = build_cfg(serve=ServeSpec(avg_job_seconds=30.0, min_free_gib=comfy_min))
+        comfy, haru = cfg.services[1], cfg.services[0]
+        comfy.gpus_auto = True
+        comfy.gpus = None
+        haru.gpus = [0]
+        train = Service(name="train", policy="nightly", windows=["01:00-08:00"],
+                        gpus=[1], vram_gib=4.0)
+        cfg.services.append(train)
+        cmds = []
+        server = ServeServer(cfg, host="127.0.0.1", port=0, user=True,
+                             tick_seconds=99.0, run=cmds.append,
+                             wall=lambda: _dt.datetime(2026, 12, 9, wall_hour, 0))
+
+        class FakeCol:
+            def gpu(self):
+                return [
+                    {"index": 0, "used_mib": 22915, "total_mib": 24576, "util_pct": 0, "name": "3090"},  # 1.6 free
+                    {"index": 1, "used_mib": 23000, "total_mib": 24576, "util_pct": 0, "name": "3090"},  # 1.5 free
+                ]
+        server.collector = FakeCol()
+        server._snapshot = {"services": [
+            {"name": "haru", "gpus": [0], "active": True, "busy": False},
+            {"name": "comfyui", "gpus": [], "active": True, "busy": False},
+            {"name": "train", "gpus": [1], "active": train_active, "busy": False},
+        ]}
+        return server, cmds, comfy
+
+    def test_open_window_holds_vram(self):
+        server, cmds, comfy = self._server()
+        view = server.card_view()
+        self.assertEqual(view[1]["free_mib"], 0)   # 1.5 free − 4 reserved
+        self.assertEqual([(o["name"], o["status"]) for o in view[1]["occupants"]],
+                         [("train", "reserved")])  # one entry, not down + reserved
+
+    def test_placement_avoids_the_reserved_card(self):
+        server, cmds, comfy = self._server()   # card 0 fits 1 GiB; card 1 held to 0
+        self.assertEqual(server._placement_gpus(comfy), [0])
+        self.assertEqual(server.plan(comfy.name)["placement"], [0])
+
+    def test_closed_window_frees_the_card(self):
+        server, cmds, comfy = self._server(wall_hour=12)
+        self.assertEqual(server.card_view()[1]["free_mib"], 1576)
+        self.assertNotIn("train",
+                         [o["name"] for o in server.card_view()[1]["occupants"]
+                          if o["status"] == "reserved"])
+
+    def test_running_train_is_not_double_counted(self):
+        server, cmds, comfy = self._server(train_active=True)
+        self.assertEqual(server.card_view()[1]["free_mib"], 1576)  # its VRAM is measured
+
+    def test_reserved_tenant_is_never_evicted(self):
+        server, cmds, comfy = self._server()
+        server._make_room([1], exclude="comfyui")
+        self.assertEqual(cmds, [])   # a paper reservation is not a tenant to evict
 
 
 if __name__ == "__main__":
@@ -600,3 +935,57 @@ class TestIdleUnload(unittest.TestCase):
         server._self_unload()
         self.assertEqual(len(cmds), 2)        # rearmed: stops a second time
 
+
+
+class TestOwnRoom(unittest.TestCase):
+    """T8: a second job on the same cards must see the service's own
+    footprint free while a job is in flight — the first model load is
+    asynchronous and the measurement may not see it yet."""
+
+    def _server(self, running=0, used=20480):
+        cfg = build_cfg(serve=ServeSpec(avg_job_seconds=30.0))
+        comfy = cfg.services[1]
+        comfy.gpus = [0]
+        comfy.vram_gib = 8.0
+        cfg.services[0].gpus = [1]   # a co-tenant on the OTHER card
+        cmds = []
+        server = ServeServer(cfg, host="127.0.0.1", port=0, user=True,
+                             tick_seconds=99.0, run=cmds.append)
+
+        class FakeCol:
+            def gpu(self):
+                return [
+                    {"index": 0, "used_mib": used, "total_mib": 24576, "util_pct": 0, "name": "3090"},
+                    {"index": 1, "used_mib": 500, "total_mib": 24576, "util_pct": 0, "name": "3090"},
+                ]
+        server.collector = FakeCol()
+        server._snapshot = {"services": [
+            {"name": "haru", "gpus": [1], "active": True, "busy": False},
+            {"name": "comfyui", "gpus": [0], "active": True, "busy": False},
+        ]}
+        jobs = [{"id": f"j{i}", "service": "comfyui", "state": "running"} for i in range(running)]
+        state = {"comfyui": {"queued": running, "running": running},
+                 "haru": {"queued": 0, "running": 0}}
+
+        class FakeGw:
+            def summary(self):
+                svcs = {n: dict(v, avg_job_seconds=30.0) for n, v in state.items()}
+                return {"services": svcs, "jobs": jobs}
+        server.gateway = FakeGw()
+        return server, cmds, comfy
+
+    def test_first_job_needs_no_own_room(self):
+        server, cmds, comfy = self._server(running=0)
+        self.assertTrue(server._admit(comfy))    # no ruler, no job in flight
+
+    def test_second_job_waits_for_own_share(self):
+        server, cmds, comfy = self._server(running=1)   # 4 GiB free < 8 GiB share
+        self.assertFalse(server._admit(comfy))
+        self.assertEqual(cmds, [])            # co-tenant lives on the other card
+        p = server.plan(comfy.name)
+        self.assertEqual(p["admit"], "waits:comfyui")
+        self.assertFalse(p["next"])
+
+    def test_second_job_fits_when_room_exists(self):
+        server, cmds, comfy = self._server(running=1, used=4096)   # 20 GiB free
+        self.assertTrue(server._admit(comfy))

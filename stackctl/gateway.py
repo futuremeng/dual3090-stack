@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import queue
 import subprocess
 import threading
@@ -24,7 +25,7 @@ import urllib.request
 import uuid
 from dataclasses import dataclass, field
 
-from .config import StackConfig
+from .config import StackConfig, expand_service
 
 log = logging.getLogger(__name__)
 
@@ -46,6 +47,8 @@ class Job:
     started: float | None = None
     finished: float | None = None
     remote_id: str | None = None    # e.g. ComfyUI prompt_id
+    placement: list[int] | None = None  # cards an auto placement chose for this job
+    instance: int | None = None     # which clone of a multi-instance service runs it
     result: dict | None = None
     error: str | None = None
 
@@ -178,6 +181,7 @@ class Gateway:
                 {
                     "id": j.id, "service": j.service, "state": j.state,
                     "created": j.created, "finished": j.finished,
+                    "placement": j.placement, "instance": j.instance,
                 }
                 for j in sorted(self._jobs.values(), key=lambda j: j.created, reverse=True)[:20]
             ]
@@ -195,16 +199,30 @@ class Gateway:
             return True
         return gate_state == "idle"
 
+    def _targets(self):
+        """Every runnable face of every served service: identity when
+        instances = 1, one clone per instance otherwise. Clones keep the
+        service NAME, so one queue feeds them all and the per-clone cap
+        below is what balances across them."""
+        for s in self.cfg.served:
+            yield from expand_service(s)
+
     def _dispatch(self, gate_state: str) -> None:
-        for service in self.cfg.served:
-            name = service.name
+        for target in self._targets():
+            name = target.name
             with self._lock:
-                while self._queues[name] and len(self._running[name]) < service.serve.max_parallel:
-                    if not self._gate_allows(service, gate_state):
+                while (self._queues[name] and
+                       sum(1 for j in self._running[name] if j.instance == target.instance)
+                       < target.serve.max_parallel):
+                    if not self._gate_allows(target, gate_state):
                         break
-                    if self._admit_cb is not None and not self._admit_cb(service):
+                    verdict = self._admit_cb(target) if self._admit_cb is not None else True
+                    if not verdict:
                         break  # not enough VRAM; the job stays queued with its position
                     job = self._jobs[self._queues[name].pop(0)]
+                    if isinstance(verdict, list):
+                        job.placement = list(verdict)  # auto placement, audited on the job
+                    job.instance = target.instance
                     self._running[name].append(job)
                     job.state = STATE_RUNNING
                     job.started = self._clock()
@@ -212,15 +230,17 @@ class Gateway:
             for job in pending:
                 if job.remote_id is not None or job.state == STATE_DONE:
                     continue
-                spec = service.dispatch
+                target = next(t for t in self._targets()
+                              if t.name == name and t.instance == job.instance)
+                spec = target.dispatch
                 if spec.start_cmd or spec.ready_url:
                     # cold start happens in its own thread: waiting here would
                     # stall completion detection for every other job. Mark the
                     # job so the next tick does not spawn a second cold start.
                     job.remote_id = "booting"
-                    self._spawn(lambda s=service, j=job: self._cold_start_dispatch(s, j))
+                    self._spawn(lambda s=target, j=job: self._cold_start_dispatch(s, j))
                 else:
-                    self._dispatch_one(service, job)
+                    self._dispatch_one(target, job)
 
     def _unit_active(self, service) -> bool:
         if self._active_check is not None:
@@ -244,10 +264,13 @@ class Gateway:
         """llama-swap's on-demand idea: bring the service up, wait until it answers, then dispatch."""
         spec = service.dispatch
         try:
+            env = None
+            if job.placement:
+                env = {**os.environ, "CUDA_VISIBLE_DEVICES": ",".join(str(g) for g in job.placement)}
             if not self._unit_active(service):
                 subprocess.run(  # noqa: S602 — command is trusted config
                     ["/bin/sh", "-c", spec.start_cmd],
-                    capture_output=True, timeout=300, check=False,
+                    capture_output=True, timeout=300, check=False, env=env,
                 )
             deadline = self._clock() + spec.ready_timeout
             ready = False
@@ -302,12 +325,13 @@ class Gateway:
             job.remote_id = "spawned"  # marks: nothing to poll
 
     def _check_running(self) -> None:
-        for service in self.cfg.served:
-            spec = service.dispatch
+        for target in self._targets():
+            spec = target.dispatch
             if spec.kind != "http" or spec.done_url is None:
                 continue
             with self._lock:
-                running = [j for j in self._running[service.name] if j.remote_id and j.state == STATE_RUNNING]
+                running = [j for j in self._running[target.name]
+                           if j.instance == target.instance and j.remote_id and j.state == STATE_RUNNING]
             for job in running:
                 url = spec.done_url.replace("{id}", job.remote_id)
                 try:

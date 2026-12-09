@@ -63,7 +63,20 @@ stackctl status -c stack.toml            # gate 状态、单元状态、显存�
 ## 配置参考
 
 顶层表：`[stack] name`、`[cpu] latency_cpus/batch_cpus`（slice 用的 CPU 列表）、
-`[tune] swappiness`、`[gate] poll_seconds / idle_after_minutes / state_file`。
+`## 配置分片与显存校准
+
+服务多起来之后，加一个服务不该改主配置：
+
+```toml
+[include]
+dir = "services.d"      # 相对主配置；每个 *.toml 只放 [[service]] 块
+```
+
+分片走同一套校验，同名冲突报错而不是静默覆盖。`vram_gib` 是声明，现实会漂移——
+monitor 卡片和 `stackctl check`（机器可测时）在实测偏离声明 1.5 倍以上时给警告：
+低报会让准入放进来放不下的作业，高报让容量空转。
+
+[tune] swappiness`、`[gate] poll_seconds / idle_after_minutes / state_file`。
 然后是 `[[service]]` 条目：
 
 ```toml
@@ -77,6 +90,24 @@ unit = "existing.service"       # 或接管已有的 systemd 单元
 on_busy = "cmd"                 # gate 状态切换钩子（shared）
 on_idle = "cmd"
 windows = ["01:00-08:00"]       # 仅 nightly；支持跨午夜区间
+gpus = "0,1"                   # 或 [0, 1]；省略 = 全部卡（served 服务）；"auto" = 逐作业自动放置
+instances = 2                   # 可选：多实例——渲染 stack-<name>-0/1 两份单元
+port_base = 8188                 # 端口模板基数：{port} = port_base + 实例号
+
+# 多实例：{instance} / {port} 两个模板可写进 start_cmd、stop_cmd、on_busy、
+# on_idle、unit 和 dispatch 的各地址/命令。一个队列喂所有实例，按实例分摊
+# 分发（每实例上限仍是 max_parallel），job 记录带 instance 字段可审计。
+vram_gib = 12                    # 可选：声明工作显存足迹；与 windows 共存即成预约（见下）
+
+# 预约式留卡：临时训练任务想在固定窗口留出一块显存，写一份声明即可——
+# 窗口开着而服务躺着时，按卡从放置余量里扣掉 vram_gib 的份额；真跑起来
+# 则不会双计（实测占用已在量里），也永远不会被驱逐当成租户清掉。
+[[service]]
+name = "train-reserve"
+policy = "nightly"
+windows = ["22:00-06:00"]
+gpus = "1"
+vram_gib = 12                      # 无需 start_cmd：纯预约；写上则同时真跑
 
 [service.busy_probe]            # 可选；只在 always/shared 服务上
 kind = "command"                # command | http | port
@@ -129,7 +160,9 @@ note = "模型常驻 128 GB 内存；通话开始 /free 让出显存即可并存
 when = "any"           # "any" = 随时可派；"idle" = 等 gate 说闲了才派
 avg_job_seconds = 60   # ETA 种子值；完成后按实测 EWMA 修正
 max_parallel = 1
-min_free_gib = 16       # 可选：显存准入——分发前要求的空闲显存；不足时，同卡上
+min_free_gib = 16       # 可选：显存准入——分发前要求单卡有这么多空闲显存（任一声明卡满足即可）；
+                        # 可切分模型改用 min_free_gib_total（跨声明卡求和）；两者可并存，
+                        # 都须满足。不足时，同卡上
                         # 空闲的租户先被卸载（on_busy → stop_cmd → 停 unit），
                         # 所有队列排空后自动恢复
 idle_unload_seconds = 60 # 可选：备用定位——队列静默这么久后，服务自己停下

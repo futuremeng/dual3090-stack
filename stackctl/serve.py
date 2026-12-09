@@ -25,7 +25,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from .config import StackConfig, window_holds
+from .config import StackConfig, expand_service, window_holds
 from .docs import docs_payload, render_docs_html
 from .gateway import Gateway, NotServed, UnknownService
 from .monitor import Collector, HTML_PATH
@@ -112,10 +112,182 @@ class ServeServer:
                 out[i] = max(0, rows[i]["total_mib"] - rows[i]["used_mib"])
         return out or None
 
-    def _free_mib(self, gpus) -> int | None:
-        """Free VRAM across the given gpu indices; None when unmeasurable."""
-        per = self._free_mib_per_gpu(gpus)
-        return None if per is None else sum(per.values())
+    @staticmethod
+    def _fits(free_per, per_mib, total_mib) -> bool:
+        """Free VRAM passes every declared ruler: min_free_gib needs ONE whole
+        card free (a model that cannot split); min_free_gib_total needs the
+        sum across the declared cards (a model that splits across them).
+        A service may declare both — then both must hold."""
+        if per_mib is not None and not any(free >= per_mib for free in free_per.values()):
+            return False
+        if total_mib is not None and sum(free_per.values()) < total_mib:
+            return False
+        return True
+
+    def card_view(self) -> dict:
+        """The per-card occupancy ledger — one source of truth for room
+        decisions. What is declared on each card (or defaulted per
+        _effective_gpus), what state each holder is really in, and how much
+        VRAM is free. Statuses, strongest first: working (a job in flight),
+        evicted, busy (a probe says so), down, idle."""
+        with self._lock:
+            entries = {e.get("name"): dict(e) for e in self._snapshot.get("services", [])}
+        try:
+            gw = self.gateway.summary()["services"]
+        except Exception:  # noqa: BLE001 — no gateway view: fall back to busy flag
+            gw = {}
+        try:
+            rows = {g["index"]: g for g in self.collector.gpu()}
+        except Exception:  # noqa: BLE001 — no measurements: free_mib stays None
+            rows = {}
+        cards: dict[int, dict] = {}
+        reserved_by_card: dict[int, list] = {}
+        for r in self._reservations():
+            reserved_by_card.setdefault(r["gpu"], []).append(r)
+        reserved_names = {r["name"] for r in self._reservations()}
+        for s in self.cfg.services:
+            entry = entries.get(s.name) or {}
+            if s.name in reserved_names and not entry.get("active"):
+                continue   # inside its window it IS the reservation: one entry, in pass 2
+            for i in self._placement_gpus(s) or []:
+                c = cards.setdefault(i, {"gpu": i, "free_mib": None, "occupants": []})
+                if i in rows and c["free_mib"] is None:
+                    c["free_mib"] = max(0, rows[i]["total_mib"] - rows[i]["used_mib"])
+                entry = entries.get(s.name) or {}
+                g = gw.get(s.name) or {}
+                if g.get("queued") or g.get("running"):
+                    status = "working"
+                elif s.name in self._evicted:
+                    status = "evicted"
+                elif entry.get("busy"):
+                    status = "busy"
+                elif not entry.get("active"):
+                    status = "down"
+                else:
+                    status = "idle"
+                c["occupants"].append({"name": s.name, "status": status})
+        for i, holders in reserved_by_card.items():
+            c = cards.setdefault(i, {"gpu": i, "free_mib": None, "occupants": []})
+            if i in rows and c["free_mib"] is None:
+                c["free_mib"] = max(0, rows[i]["total_mib"] - rows[i]["used_mib"])
+            for r in holders:
+                if c["free_mib"] is not None:
+                    c["free_mib"] = max(0, c["free_mib"] - r["share_mib"])
+                c["occupants"].append({"name": r["name"], "status": "reserved"})
+        return cards
+
+    def _co_tenants(self, gpus, exclude) -> dict:
+        """Name → status for every other holder on the given cards,
+        in config order — the ledger's view, deduplicated."""
+        view = self.card_view()
+        by_name: dict[str, str] = {}
+        for i in gpus or []:
+            for occ in view.get(i, {}).get("occupants", []):
+                if occ["name"] != exclude:
+                    by_name.setdefault(occ["name"], occ["status"])
+        return by_name
+
+    def _admission_need_mib(self, service):
+        """(single-card, total) VRAM admission rulers in MiB; (None, None)
+        when the service declares no ruler — there is nothing to measure."""
+        spec = getattr(service, "serve", None)
+        per = total = None
+        if spec is not None:
+            if spec.min_free_gib is not None:
+                per = int(spec.min_free_gib * 1024)
+            if spec.min_free_gib_total is not None:
+                total = int(spec.min_free_gib_total * 1024)
+        return per, total
+
+    def _effective_gpus(self, service):
+        """The card set a decision measures against: the declared set, or —
+        for a served service that says nothing — every card the box has.
+        Silence means 'use everything', not 'never measured'. Non-served
+        services stay as before: no declaration, no admission."""
+        if service.gpus:
+            return list(service.gpus)
+        if service.serve is None:
+            return None
+        try:
+            rows = self.collector.gpu()
+        except Exception:  # noqa: BLE001 — no measurements: no default set
+            return None
+        return [int(g["index"]) for g in rows] or None
+
+    def _reservations(self) -> list:
+        """Pure VRAM reservations: a service declaring windows + vram_gib +
+        gpus whose window is open RIGHT NOW while it lies down — nobody else
+        may take that share of those cards. A service that is actually
+        running is never double-counted: its VRAM already sits inside the
+        measurement. This is how a nightly training run books its room
+        before it exists."""
+        out = []
+        now_wall = self._wall()
+        with self._lock:
+            entries = {e.get("name"): dict(e) for e in self._snapshot.get("services", [])}
+        for s in self.cfg.services:
+            if not (s.windows and s.vram_gib and s.gpus):
+                continue
+            if entries.get(s.name, {}).get("active"):
+                continue
+            if not any(window_holds(w, now_wall) for w in s.windows):
+                continue
+            share = int(s.vram_gib * 1024 / max(1, len(s.gpus)))
+            for i in s.gpus:
+                out.append({"name": s.name, "gpu": i, "share_mib": share})
+        return out
+
+    def _placement_gpus(self, service):
+        """The cards a job of this service would land on: declared, or
+        defaulted, or — for 'auto' — the roomiest card that satisfies the
+        declared rulers. Ranking: free VRAM minus open reservations first,
+        ties by lowest index so the choice is auditable. Pure report: the
+        same function decides dispatch and answers /v1/plan."""
+        if not service.gpus_auto:
+            return self._effective_gpus(service)
+        try:
+            rows = self.collector.gpu()
+        except Exception:  # noqa: BLE001 — blind box: no placement
+            return None
+        if not rows:
+            return None
+        reserved: dict[int, int] = {}
+        for r in self._reservations():
+            reserved[r["gpu"]] = reserved.get(r["gpu"], 0) + r["share_mib"]
+        free = {}
+        for g in rows:
+            i = g["index"]
+            free[i] = max(0, g["total_mib"] - g["used_mib"] - reserved.get(i, 0))
+        per, _total = self._admission_need_mib(service)
+        ranked = sorted(free, key=lambda i: (-free[i], i))
+        for i in ranked:
+            if per is None or free[i] >= per:
+                return [i]
+        return [ranked[0]]  # nowhere fits: the roomiest card gets the eviction
+
+    def _way_back_short(self, s) -> bool:
+        """Would restarting this service starve on its cards? Served services
+        are measured with the same ruler as dispatch admission; everything
+        else falls back to a declared vram_gib split across its cards."""
+        gpus = self._placement_gpus(s)
+        if not gpus:
+            return False
+        per, total = self._admission_need_mib(s)
+        if per is None and total is None:
+            # The vram_gib fallback keeps its own, stricter ruler: a model
+            # spread across cards needs EVERY card to hold its share — not
+            # just one card to be free. That is how the rule always read.
+            if not s.vram_gib:
+                return False
+            free_per = self._free_mib_per_gpu(gpus)
+            if free_per is None:
+                return False
+            share = int(s.vram_gib * 1024 / max(1, len(gpus)))
+            return any(free < share for free in free_per.values())
+        free_per = self._free_mib_per_gpu(gpus)
+        if free_per is None:
+            return False
+        return not self._fits(free_per, per, total)
 
     # -- negotiation: windows, outlook, plan ------------------------------
 
@@ -145,27 +317,34 @@ class ServeServer:
         holder = self._window_holder(service, gw, now)
         if holder:
             return {"admit": f"deferred:{holder}", "evicts": [], "waits": None}
-        need = getattr(service.serve, "min_free_gib", None)
-        if not need or not service.gpus:
+        per, total = self._admission_need_mib(service)
+        own = self._needs_own_room(service)
+        if per is None and total is None and not own:
             return {"admit": "now", "evicts": [], "waits": None}
-        free = self._free_mib(service.gpus)
-        if free is None or free >= need * 1024:
+        gpus = self._placement_gpus(service)
+        if not gpus:
+            return {"admit": "now", "evicts": [], "waits": None}
+        if own:
+            share = self._own_room_mib(service, gpus)
+            per = share if per is None else max(per, share)
+        free_per = self._free_mib_per_gpu(gpus)
+        if free_per is None or self._fits(free_per, per, total):
             return {"admit": "now", "evicts": [], "waits": None}
         evicts: list[str] = []
         waits: str | None = None
-        with self._lock:
-            others = [dict(e) for e in self._snapshot.get("services", [])]
-        for other in others:
-            name = other.get("name")
-            if name == service.name or not (set(other.get("gpus") or []) & set(service.gpus)):
-                continue
-            g = gw.get(name) or {}
-            if g.get("queued") or g.get("running") or other.get("busy"):
+        for name, status in self._co_tenants(gpus, service.name).items():
+            if status in ("working", "busy"):
                 waits = waits or name
-            elif other.get("active"):
+            elif status in ("idle", "evicted"):
                 evicts.append(name)
         if waits:
             return {"admit": f"waits:{waits}", "evicts": evicts, "waits": waits}
+        if evicts:
+            return {"admit": "evicts:" + ",".join(evicts), "evicts": evicts, "waits": None}
+        if own:
+            # nothing to evict, but OUR card has no room for the next copy:
+            # the honest verdict is that you wait on your own running job
+            return {"admit": f"waits:{service.name}", "evicts": [], "waits": service.name}
         return {"admit": "evicts:" + ",".join(evicts), "evicts": evicts, "waits": None}
 
     def plan(self, name: str) -> dict | None:
@@ -180,6 +359,8 @@ class ServeServer:
         avg = g.get("avg_job_seconds") or s.serve.avg_job_seconds
         outlook = self._outlook(s, gw, self._wall())
         behind = queued + running
+        view = self.card_view()
+        gpus = self._placement_gpus(s) or []
         admit = outlook["admit"]
         return {
             "service": name,
@@ -195,7 +376,38 @@ class ServeServer:
             # reservation window is not
             "next": behind == 0 and (admit == "now" or admit.startswith("evicts")),
             "window": s.serve.window,
+            # the per-card ledger this verdict was measured against: free
+            # VRAM and every holder on the cards your job would land on
+            "cards": [
+                {"gpu": i, "free_mib": view[i]["free_mib"],
+                 "occupants": [o["name"] for o in view[i]["occupants"]]}
+                for i in gpus if i in view
+            ],
+            # where a job of yours would land: declared, defaulted, or the
+            # card auto placement picked (roomiest, reservation-aware)
+            "placement": self._placement_gpus(s) or [],
         }
+
+    def _running_jobs(self, name: str) -> int:
+        """Live jobs the gateway has in flight for a service — the number a
+        per-card concurrency ruler multiplies by."""
+        try:
+            jobs = self.gateway.summary()["jobs"]
+        except Exception:  # noqa: BLE001 — no view: assume none
+            return 0
+        return sum(1 for j in jobs if j.get("service") == name and j.get("state") == "running")
+
+    def _needs_own_room(self, service) -> bool:
+        """T8: a service with a declared footprint and a job already in
+        flight must show its own share free before the NEXT job may land on
+        the same cards — the first job's model load is asynchronous and the
+        measurement may not see it yet."""
+        return bool(service.vram_gib) and self._running_jobs(service.name) > 0
+
+    def _own_room_mib(self, service, gpus) -> int | None:
+        if not (service.vram_gib and gpus):
+            return None
+        return int(service.vram_gib * 1024 / max(1, len(gpus)))
 
     def _admit(self, service) -> bool:
         """Enough VRAM for this job? If not, evict whatever idles on its GPUs."""
@@ -203,17 +415,23 @@ class ServeServer:
         holder = self._window_holder(service, gw, self._wall())
         if holder:
             return False  # a reservation window holds the box: wait the turn
-        need = getattr(service.serve, "min_free_gib", None)
-        if need is None or not service.gpus:
+        per, total = self._admission_need_mib(service)
+        own = self._needs_own_room(service)
+        if per is None and total is None and not own:
             return True
-        free = self._free_mib(service.gpus)
-        if free is None:
+        gpus = self._placement_gpus(service)
+        if not gpus:
             return True
-        need_mib = int(need * 1024)
-        if free >= need_mib:
+        if own:
+            share = self._own_room_mib(service, gpus)
+            per = share if per is None else max(per, share)
+        free_per = self._free_mib_per_gpu(gpus)
+        if free_per is None:
+            return True  # no measurements: no admission
+        if self._fits(free_per, per, total):
             self._evict_tries.clear()  # admission succeeded: forget the tries
-            return True
-        self._make_room(service.gpus, exclude=service.name, why=service.name)
+            return gpus if service.gpus_auto else True  # auto: the choice rides on the job
+        self._make_room(gpus, exclude=service.name, why=service.name)
         return False  # eviction is asynchronous; re-check next tick
 
     def _make_room(self, gpus, exclude=None, why="") -> bool:
@@ -223,33 +441,20 @@ class ServeServer:
         the gateway counts as working even while it waits for a model to
         load — and the caller should queue and wait it out instead.
         """
-        with self._lock:
-            others = [dict(e) for e in self._snapshot.get("services", [])]
-        try:
-            gw = self.gateway.summary()["services"]
-        except Exception:  # noqa: BLE001 — no gateway view: fall back to busy flag
-            gw = {}
-        for other in others:
-            name = other.get("name")
-            if name == exclude:
-                continue
-            ogpus = other.get("gpus") or []
-            if not set(ogpus) & set(gpus):
-                continue
+        for name, status in self._co_tenants(gpus, exclude).items():
             # A service we just asked back is not a co-tenant to evict: heal
             # and restore bring it up, and eviction mid-load loses 40 s.
             if self._monotonic() - self._waking.get(name, 0.0) < 90:
                 continue
-            g = gw.get(name)
-            if g and (g.get("queued") or g.get("running")):
+            if status == "working":
                 return False  # tenant is mid-job: wait it out, cold start included
-            s = self._service(name)
-            evicted = name in self._evicted
+            evicted = status == "evicted"
             if not evicted:
-                if other.get("busy"):
+                if status == "busy":
                     return False  # genuinely working: queue and wait it out
-                if not other.get("active"):
-                    continue
+                if status in ("down", "reserved"):
+                    continue      # a down unit or a paper reservation: not to evict
+            s = self._service(name)
             now = self._monotonic()
             if now - self._evict_last.get(name, 0.0) < 10:
                 continue  # evicted seconds ago; VRAM frees asynchronously
@@ -314,23 +519,24 @@ class ServeServer:
             # A restart is admission for the way back: a 43 GB model must not
             # reload onto a card a running job still occupies. Measured with
             # the same ruler as eviction — not guessed with a fixed grace.
-            if s is not None and getattr(s, "vram_gib", None) and s.gpus:
-                per = self._free_mib_per_gpu(s.gpus)
-                if per is not None:
-                    need = s.vram_gib * 1024 / max(1, len(s.gpus))
-                    if any(free < need for free in per.values()):
-                        deferred = True
-                        continue
-            unit = self._unit_of(s)
-            cmd = f"systemctl --user start {unit}" if unit else (s.start_cmd if s else None)
-            if cmd:
+            if s is not None and self._way_back_short(s):
+                deferred = True
+                continue
+            started = False
+            for c in (expand_service(s) if s else []):   # every clone comes back
+                unit = self._unit_of(c)
+                cmd = f"systemctl --user start {unit}" if unit else c.start_cmd
+                if not cmd:
+                    continue
                 log.info("vram admission: restoring %s", name)
                 self._waking[name] = self._monotonic()
                 try:
                     self._run(cmd)
+                    started = True
                 except Exception:  # noqa: BLE001
                     log.exception("restore %s failed", name)
-            self._evicted.discard(name)
+            if started:
+                self._evicted.discard(name)
             self._evict_tries.pop(name, None)   # a fresh eviction starts soft
             self._evict_last.pop(name, None)
         if deferred:
@@ -341,8 +547,8 @@ class ServeServer:
             gpus = set()
             for name in self._evicted:
                 s = self._service(name)
-                if s and s.gpus:
-                    gpus.update(s.gpus)
+                if s and self._placement_gpus(s):
+                    gpus.update(self._placement_gpus(s))
             if gpus:
                 self._make_room(sorted(gpus), why="restore")
             self._restore_after = self._monotonic() + 10
@@ -363,9 +569,8 @@ class ServeServer:
             return  # work in flight: the residents have reasons to stay put
         with self._lock:
             entries = {e.get("name"): e for e in self._snapshot.get("services", [])}
-        for s in self.cfg.services:
-            if s.policy not in ("always", "shared"):
-                continue
+        for s in [c for svc in self.cfg.services if svc.policy in ("always", "shared")
+                  for c in expand_service(svc)]:   # residents come back per clone
             if s.name in self._evicted:
                 continue            # the restore path owns it
             entry = entries.get(s.name)
@@ -376,13 +581,9 @@ class ServeServer:
                 continue
             # room for the way back — the same ruler as eviction: if a
             # co-tenant still holds the card, make room first, heal next tick
-            if s.vram_gib and s.gpus:
-                per = self._free_mib_per_gpu(s.gpus)
-                if per is not None:
-                    need = s.vram_gib * 1024 / max(1, len(s.gpus))
-                    if any(free < need for free in per.values()):
-                        self._make_room(s.gpus, exclude=s.name, why=f"{s.name} (self-heal)")
-                        continue
+            if self._way_back_short(s):
+                self._make_room(self._placement_gpus(s) or [], exclude=s.name, why=f"{s.name} (self-heal)")
+                continue
             now = self._monotonic()
             if now - self._heal_last.get(s.name, 0.0) < 30:
                 continue
@@ -494,6 +695,7 @@ class ServeServer:
                         snapshot["negotiation"] = server.negotiation_all()
                         snapshot["scheduler"] = server.scheduler_state()
                         snapshot["reservations"] = server.reservations()
+                        snapshot["cards"] = list(server.card_view().values())
                         self._json(200, snapshot)
                     elif path == "/v1/jobs":
                         self._json(200, server.gateway.summary())
@@ -616,6 +818,10 @@ class ServeServer:
         if job.state in ("done", "failed") or not brief:
             view["result"] = job.result
             view["error"] = job.error
+        if job.placement:
+            view["gpus"] = job.placement   # the card auto placement chose for this job
+        if job.instance is not None:
+            view["instance"] = job.instance
         return view
 
     def refresh(self) -> None:

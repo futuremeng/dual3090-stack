@@ -128,9 +128,38 @@ class TestUnits(unittest.TestCase):
         self.assertIn("strata-server.service.d/50-stackctl.conf", files)
         self.assertIn("CPUAffinity=16-31", files["strata-server.service.d/50-stackctl.conf"])
 
+    def test_instances_render_one_unit_per_clone(self):
+        from stackctl.config import Service
+        worker = Service(name="w", policy="shared", cpu="batch",
+                         start_cmd="serve --port {port}", on_busy="free",
+                         instances=2, port_base=8188)
+        self.cfg.services.append(worker)
+        files = U.rendered_files(self.cfg, "/etc/stackctl/stack.toml")
+        self.assertIn("stack-w-0.service", files)
+        self.assertIn("stack-w-1.service", files)
+        self.assertIn("serve --port 8189", files["stack-w-1.service"])
+        self.assertNotIn("stack-w.service", files)
+
     def test_sysctl_rendered(self):
         text = U.render_sysctl(self.cfg)
         self.assertIn("vm.swappiness = 10", text)
+
+    def test_declared_gpus_inject_cuda_visible_devices(self):
+        # T5: the declaration lands in the unit environment; haru spans 0,1.
+        haru = next(s for s in self.cfg.services if s.name == "haru")
+        text = U.render_service(self.cfg, haru)
+        self.assertIn("Environment=CUDA_VISIBLE_DEVICES=0,1", text)
+
+    def test_auto_gpus_inject_nothing_static(self):
+        from stackctl.config import Service
+        service = Service(name="a", policy="on-demand", start_cmd="serve", gpus_auto=True)
+        text = U.render_service(self.cfg, service)
+        self.assertNotIn("CUDA_VISIBLE_DEVICES", text)  # per-job: rides on the job record
+
+    def test_existing_unit_dropin_carries_gpus(self):
+        strata = next(s for s in self.cfg.services if s.name == "strata")
+        unit, dropin = U.render_dropin(self.cfg, strata)
+        self.assertIn("Environment=CUDA_VISIBLE_DEVICES=0,1", dropin)
 
     def test_gate_unit_uses_config_flag_and_absolute_path(self):
         files = U.rendered_files(self.cfg, "/etc/stackctl/stack.toml")

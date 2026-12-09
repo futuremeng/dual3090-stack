@@ -491,6 +491,9 @@ class ServeServer:
                         with server._lock:
                             snapshot = dict(server._snapshot)
                         snapshot["gateway"] = server.gateway.summary()
+                        snapshot["negotiation"] = server.negotiation_all()
+                        snapshot["scheduler"] = server.scheduler_state()
+                        snapshot["reservations"] = server.reservations()
                         self._json(200, snapshot)
                     elif path == "/v1/jobs":
                         self._json(200, server.gateway.summary())
@@ -556,6 +559,40 @@ class ServeServer:
         return Handler
 
     # -- lifecycle ----------------------------------------------------------
+
+    def negotiation_all(self) -> dict:
+        """The verdict for every served service, in one shape — the page
+        shows what each job would face if sent right now."""
+        out = {}
+        for s in self.cfg.served:
+            p = self.plan(s.name)
+            if p:
+                out[s.name] = {"admit": p["admit"], "behind": p["behind"],
+                               "eta_seconds": p["eta_seconds"], "next": p["next"],
+                               "window": p["window"]}
+        return out
+
+    def scheduler_state(self) -> dict:
+        """The negotiation ledger, live: who is out, who is being asked
+        back, who self-unloaded, and whether a restore is waiting on VRAM."""
+        now = self._monotonic()
+        return {
+            "evicted": sorted(self._evicted),
+            "waking": {n: max(0, int(t + 90 - now)) for n, t in self._waking.items()},
+            "self_unloaded": sorted(self._unloaded),
+            "restore_in": max(0, int(self._restore_after - now)) if self._restore_after else None,
+        }
+
+    def reservations(self) -> list:
+        """Every declared time window, config as truth: reservation windows
+        from served services, nightly windows from the gate's own schedules."""
+        out = []
+        for s in self.cfg.services:
+            if s.serve is not None and s.serve.window:
+                out.append({"service": s.name, "window": s.serve.window, "kind": "reservation"})
+            for w in s.windows or []:
+                out.append({"service": s.name, "window": w, "kind": "nightly"})
+        return out
 
     def negotiation(self, name: str) -> dict:
         """Fields folded into a 202: what is owed after this submit, and

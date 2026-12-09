@@ -335,6 +335,48 @@ class TestServeHTTP(unittest.TestCase):
         self.assertEqual(job["result"], {"status": {"status_str": "success"}})
 
 
+
+    def test_status_carries_negotiation_scheduler_and_reservations(self):
+        # The page reads the negotiation model from one snapshot: verdicts
+        # per served service, the live eviction ledger, declared windows.
+        self.cfg.services[1].gpus = [0]
+        night = Service(name="night", policy="on-demand")
+        night.serve = ServeSpec(avg_job_seconds=30.0, window="01:00-08:00")
+        night.dispatch = DispatchSpec(kind="command", cmd="true")
+        self.cfg.services.append(night)
+        status, body = req(self.base + "/api/status")
+        self.assertEqual(status, 200)
+        d = json.loads(body)
+        self.assertIn("admit", d["negotiation"]["comfyui"])
+        self.assertEqual(d["scheduler"]["evicted"], [])
+        self.assertEqual(d["scheduler"]["waking"], {})
+        kinds = {(r["service"], r["kind"]) for r in d["reservations"]}
+        self.assertIn(("night", "reservation"), kinds)
+
+    def test_scheduler_ledger_reflects_evictions(self):
+        # After an admission eviction the ledger says who is out.
+        comfy = self.cfg.services[1]
+        comfy.gpus = [0]
+        comfy.serve.min_free_gib = 16.0
+        self.cfg.services[0].gpus = [0, 1]   # a co-tenant on the same card
+        self.server.refresh = lambda: None    # freeze measurements for the test
+        self.server._snapshot = {"services": [
+            {"name": "haru", "gpus": [0, 1], "active": True, "busy": False},
+            {"name": "comfyui", "gpus": [0], "active": True, "busy": False},
+        ]}
+
+        class Col:
+            def gpu(self):
+                return [
+                    {"index": 0, "used_mib": 22915, "total_mib": 24576, "util_pct": 0, "name": "3090"},
+                    {"index": 1, "used_mib": 22467, "total_mib": 24576, "util_pct": 0, "name": "3090"},
+                ]
+        self.server.collector = Col()
+        self.assertFalse(self.server._admit(comfy))
+        status, body = req(self.base + "/api/status")
+        d = json.loads(body)
+        self.assertIn("haru", d["scheduler"]["evicted"])
+
     def test_plan_endpoint(self):
         status, body = req(self.base + "/v1/plan?service=comfyui")
         self.assertEqual(status, 200)

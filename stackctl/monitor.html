@@ -55,6 +55,21 @@
   @keyframes wire { from { background-position: -40% 0; } to { background-position: 140% 0; } }
 
   /* ---------- wiring: the signal chain, console language ---------- */
+  /* ---------- reservations: a 24 h rail, config as truth ---------- */
+  #windows { border-bottom: 1px solid var(--hair); }
+  #windows .wrap { padding: 16px 32px 18px; }
+  #windows h2 { margin: 0 0 10px; font: 600 12px var(--sans); color: var(--steel); }
+  .railrow { display: grid; grid-template-columns: 130px 1fr 170px; gap: 14px; align-items: center; padding: 4px 0; }
+  .railrow .who { font-size: 12.5px; font-weight: 600; }
+  .railrow .what { font-size: 11px; color: var(--steel); text-align: right; font-variant-numeric: tabular-nums; }
+  .rail { position: relative; height: 10px; border-radius: 5px; background: var(--surface2); }
+  .rail .band { position: absolute; top: 0; bottom: 0; border-radius: 5px; }
+  .rail .band.reservation { background: rgba(242, 163, 60, .45); }
+  .rail .band.nightly { background: rgba(120, 201, 139, .35); }
+  .rail .nowline { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ivory); opacity: .85; }
+  #windows .hours { position: relative; height: 16px; margin: 8px 184px 0 144px; }
+  #windows .hours span { position: absolute; font-size: 9.5px; color: var(--steel); transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+
   /* ---------- wiring: hero on the left, full roster on the right ---------- */
   #wiring { position: relative; border-bottom: 1px solid var(--hair); background: var(--ink); }
   #wiring .grid { position: relative; display: grid; grid-template-columns: 360px minmax(80px, 1fr) minmax(0, 1.75fr); gap: 0 28px; padding: 26px 32px 30px; align-items: start; }
@@ -153,6 +168,7 @@
     </div>
   </div>
 </section>
+<section id="windows" aria-label="reservation windows"></section>
 <section id="wiring" aria-label="how the services are wired"></section>
 <section id="machine" aria-label="hardware instruments"></section>
 <section id="feed" class="wrap" aria-label="queue and recent jobs"></section>
@@ -198,6 +214,39 @@ function renderTally(data) {
 }
 
 /* ---------- wiring: who watches whom, who yields to whom ---------- */
+/* ---------- reservations: the declared day ---------- */
+function renderWindows(data) {
+  const elm = el("windows");
+  if (!elm) return;
+  const rs = data.reservations || [];
+  if (!rs.length) { elm.innerHTML = ""; return; }
+  const now = new Date();
+  const nowPct = ((now.getHours() * 60 + now.getMinutes()) / 1440 * 100).toFixed(2);
+  const rows = [];
+  for (const r of rs) {
+    const m = /^(\d{2}):(\d{2})-(\d{2}):(\d{2})$/.exec(r.window || "");
+    if (!m) continue;
+    const a = (+m[1]) * 60 + (+m[2]), b = (+m[3]) * 60 + (+m[4]);
+    const kind = r.kind === "nightly" ? "nightly" : "reservation";
+    let bands;
+    if (a <= b) {
+      bands = `<span class="band ${kind}" style="left:${(a / 1440 * 100).toFixed(2)}%;width:${((b - a) / 1440 * 100).toFixed(2)}%"></span>`;
+    } else {
+      // crosses midnight: two bands, one per side of the day
+      bands = `<span class="band ${kind}" style="left:${(a / 1440 * 100).toFixed(2)}%;width:${((1440 - a) / 1440 * 100).toFixed(2)}%"></span>` +
+              `<span class="band ${kind}" style="left:0;width:${(b / 1440 * 100).toFixed(2)}%"></span>`;
+    }
+    rows.push(`<div class="railrow">
+      <span class="who">${esc(r.service)}</span>
+      <span class="rail">${bands}<span class="nowline" style="left:${nowPct}%"></span></span>
+      <span class="what">${esc(r.window)} · ${kind === "nightly" ? "nightly" : "reservation"}</span>
+    </div>`);
+  }
+  if (!rows.length) { elm.innerHTML = ""; return; }
+  const hours = `<div class="hours">${[0, 6, 12, 18, 24].map(h => `<span style="left:${(h / 24 * 100).toFixed(2)}%">${String(h).padStart(2, "0")}</span>`).join("")}</div>`;
+  elm.innerHTML = `<div class="wrap"><h2>Reservations — the day, as declared</h2>${rows.join("")}${hours}</div>`;
+}
+
 /* ---------- wiring: hero + full roster + real wires ---------- */
 let wiringData = null;
 
@@ -215,12 +264,26 @@ function svcStateOf(s) {
   return { lamp, word, up, cpu };
 }
 
-function tagsOf(s, gw) {
+function tagsOf(s, gw, verdicts, sched) {
   const t = [];
+  const schedHas = (list) => (list || []).includes(s.name);
+  if (schedHas(sched.evicted)) t.push(`<span class="tag hot">out — evicted for a job</span>`);
+  if (sched.waking && sched.waking[s.name]) t.push(`<span class="tag good">returning · ~${sched.waking[s.name]}s</span>`);
+  if (schedHas(sched.self_unloaded)) t.push(`<span class="tag">self-unloaded — back in the wings</span>`);
   if (s.probe) t.push(`<span class="tag hot">watches the gate</span>`);
   if (s.hooks) t.push(`<span class="tag hot">yields when busy</span>`);
+  const v = verdicts && verdicts[s.name];
   if (s.served) {
-    t.push(`<span class="tag good">served${s.served.when === "idle" ? " · waits for a quiet gate" : ""}</span>`);
+    if (v) {
+      // the negotiation verdict, live: what a job of yours would face now
+      if (v.admit === "now") t.push(`<span class="tag good">admits now</span>`);
+      else if (v.admit.startsWith("evicts:")) t.push(`<span class="tag hot">admits by evicting ${esc(v.admit.slice(7))}</span>`);
+      else if (v.admit.startsWith("waits:")) t.push(`<span class="tag">waits for ${esc(v.admit.slice(6))}</span>`);
+      else if (v.admit.startsWith("deferred:")) t.push(`<span class="tag">deferred by ${esc(v.admit.slice(9))}</span>`);
+      if (v.behind > 0) t.push(`<span class="tag good">${v.behind} behind · ~${Math.round(v.eta_seconds)}s</span>`);
+    } else {
+      t.push(`<span class="tag good">served${s.served.when === "idle" ? " · waits for a quiet gate" : ""}</span>`);
+    }
     if (s.served.min_free_gib) t.push(`<span class="tag">admits at ${s.served.min_free_gib} GiB free</span>`);
   } else if (s.policy === "on-demand") {
     t.push(`<span class="tag">on call, not in the gateway</span>`);
@@ -233,14 +296,14 @@ function tagsOf(s, gw) {
   const g = gw[s.name];
   if (g) {
     if (g.running || g.queued) t.push(`<span class="tag good">${g.running} running · ${g.queued} queued</span>`);
-    else t.push(`<span class="tag">served · ~${Math.round(g.avg_job_seconds)}s / job</span>`);
+    else if (!v) t.push(`<span class="tag">served · ~${Math.round(g.avg_job_seconds)}s / job</span>`);
     if (g.done_total) t.push(`<span class="tag good">done ${g.done_total}${g.failed_total ? " · failed " + g.failed_total : ""}</span>`);
   }
   if (s.metrics && s.metrics.queue > 0) t.push(`<span class="tag good">${esc(s.metrics.label)} ${s.metrics.queue}</span>`);
   return t;
 }
 
-function cardHtml(s, gw, hero) {
+function cardHtml(s, gw, hero, verdicts, sched) {
   const st = svcStateOf(s);
   const vram = s.vram_gib ? `<div class="vram">
       <div class="nums"><span>VRAM in use</span><span>${s.vram_mib != null ? (s.vram_mib / 1024).toFixed(1) : "?"} / ${s.vram_gib} GiB</span></div>
@@ -255,7 +318,7 @@ function cardHtml(s, gw, hero) {
     <header><span class="lamp ${st.lamp}"></span><${title}>${esc(s.name)}</${title}></header>
     ${s.description ? `<p class="desc">${esc(s.description)}</p>` : ""}
     <p class="state${s.active || s.busy ? " live" : ""}" role="img" aria-label="${label}">${st.word}${st.up}${st.cpu}</p>
-    <div class="tags">${tagsOf(s, gw).join("")}</div>
+    <div class="tags">${tagsOf(s, gw, verdicts, sched).join("")}</div>
     ${vram}${note}
   </article>`;
 }
@@ -264,13 +327,15 @@ function renderWiring(data) {
   wiringData = data;
   const svcs = data.services || [];
   const gw = (data.gateway || {}).services || {};
+  const verdicts = data.negotiation || {};
+  const sched = data.scheduler || {};
   const primary = svcs.find(s => s.policy === "always" || s.cpu_tier === "latency");
   const rest = svcs.filter(s => s !== primary);
   rest.sort((a, b) => ((a.served ? 0 : 1) - (b.served ? 0 : 1)) || a.name.localeCompare(b.name));
   el("wiring").innerHTML = `<div class="grid" role="group" aria-label="services and their wiring">
     <svg id="wires" aria-hidden="true"></svg>
-    ${primary ? cardHtml(primary, gw, true) : ""}
-    <div class="cards">${rest.map(s => cardHtml(s, gw, false)).join("")}</div>
+    ${primary ? cardHtml(primary, gw, true, verdicts, sched) : ""}
+    <div class="cards">${rest.map(s => cardHtml(s, gw, false, verdicts, sched)).join("")}</div>
   </div>`;
   requestAnimationFrame(drawWires);
 }
@@ -452,6 +517,7 @@ async function tick() {
     failures = 0;
     el("offline").style.display = "none";
     renderTally(data);
+    renderWindows(data);
     renderWiring(data);
     renderMachine(data);
     renderFeed(data);

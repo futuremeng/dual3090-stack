@@ -152,15 +152,15 @@ class TestVramAdmission(unittest.TestCase):
         server._admit(comfy)                    # first pass: unit-stop haru, "free" extra
         self.assertEqual(cmds, ["systemctl --user stop stack-haru.service", "free"])
         frees = 0
-        for _ in range(3):
+        for _ in range(2):
             clock[0] += 11
             cmds.clear()
             server._admit(comfy)
             frees += sum(1 for c in cmds if c == "free")
-        self.assertEqual(frees, 3)              # tries 2-4: soft hook, three times
+        self.assertEqual(frees, 2)              # tries 2-3: soft hook again
         cmds.clear()
         clock[0] += 11
-        server._admit(comfy)                    # try 5: escalate
+        server._admit(comfy)                    # try 4: escalate
         self.assertIn("systemctl --user stop stack-extra.service", cmds)
         self.assertNotIn("free", cmds)
 

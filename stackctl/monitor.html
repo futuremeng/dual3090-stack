@@ -291,7 +291,12 @@ function drawWires() {
   const primary = data.services.find(s => s.policy === "always" || s.cpu_tier === "latency");
   const heroEl = host.querySelector(".hero");
   const hb = heroEl ? boxOf(heroEl, host) : null;
-  const midX = hb ? Math.max(hb.right + 46, W * 0.30) : W * 0.30;
+  // the gate rides the middle of the real gap between hero and roster
+  const firstCardEl = host.querySelector(".cards .card");
+  const fc = firstCardEl ? boxOf(firstCardEl, host) : null;
+  const bandL = hb ? hb.right + 34 : 40;
+  const bandR = fc ? Math.max(bandL + 60, fc.left - 34) : W * 0.72;
+  const midX = (bandL + bandR) / 2;
   const gateY = hb ? hb.cy : H * 0.3;
   const gs = data.gate ? data.gate.gate : "unknown";
   const gateColor = gs === "busy" ? "var(--phos)" : gs === "idle" ? "var(--safe)" : "var(--steel)";
@@ -303,15 +308,15 @@ function drawWires() {
   // one geometry for every wire: leave the nearest facing side, bow through
   // the middle gap, enter the far side of the target
   const edge = (a, b, color, live, label, dashed) => {
-    let x1, x2, mx;
-    if (a.right + 8 <= b.left) { x1 = a.right; x2 = b.left; mx = (x1 + x2) / 2; }
-    else if (b.right + 8 <= a.left) { x1 = a.left; x2 = b.right; mx = (x1 + x2) / 2; }
-    else { x1 = a.left; x2 = b.left; mx = Math.min(x1, x2) - 56; }
+    let x1, x2, mx, lx, anchor = "middle";
+    if (a.right + 8 <= b.left) { x1 = a.right; x2 = b.left; mx = lx = (x1 + x2) / 2; }
+    else if (b.right + 8 <= a.left) { x1 = a.left; x2 = b.right; mx = lx = (x1 + x2) / 2; }
+    else { x1 = a.left; x2 = b.left; mx = Math.min(x1, x2) - 56; lx = mx - 10; anchor = "end"; }
     const path = `M ${x1} ${a.cy} C ${mx} ${a.cy}, ${mx} ${b.cy}, ${x2} ${b.cy}`;
     out += `<path d="${path}" fill="none" stroke="${color}" stroke-width="1.4"${dashed ? ' stroke-dasharray="6 4"' : ""} marker-end="url(#we-${live ? "b" : "a"})"${live && !dashed ? ' class="wflow"' : ""}/>`;
     if (label) {
-      const lx = (x1 + x2) / 2, ly = (a.cy + b.cy) / 2 - 6;
-      out += `<text x="${lx}" y="${ly}" text-anchor="middle">${label}</text>`;
+      const ly = (a.cy + b.cy) / 2 - 6;
+      out += `<text x="${lx}" y="${ly}" text-anchor="${anchor}">${label}</text>`;
     }
   };
   const cardBox = (name) => boxOf(host.querySelector(`[data-name="${name}"]`), host);
@@ -319,16 +324,16 @@ function drawWires() {
   // 1. the gate chain: primary probe → gate → stand-down hooks
   if (hb && primary) {
     const probeLive = !!primary.busy;
-    out += `<line x1="${hb.right}" y1="${hb.cy}" x2="${midX - 20}" y2="${gateY}" stroke="${probeLive ? "var(--phos)" : "var(--hair2)"}" stroke-width="1.4"${probeLive ? ' class="wflow" stroke-dasharray="8 5"' : ""} marker-end="url(#we-${probeLive ? "b" : "a"})"/>`;
+    out += `<line x1="${hb.right}" y1="${hb.cy}" x2="${midX - 36}" y2="${gateY}" stroke="${probeLive ? "var(--phos)" : "var(--hair2)"}" stroke-width="1.4"${probeLive ? ' class="wflow" stroke-dasharray="8 5"' : ""} marker-end="url(#we-${probeLive ? "b" : "a"})"/>`;
     out += `<text x="${(hb.right + midX) / 2}" y="${(hb.cy + gateY) / 2 - 6}" text-anchor="middle">busy probe</text>`;
-    out += `<circle cx="${midX}" cy="${gateY}" r="26" fill="var(--surface)" stroke="${gateColor}" stroke-width="1.5"/>
+    out += `<circle cx="${midX}" cy="${gateY}" r="32" fill="var(--surface)" stroke="${gateColor}" stroke-width="1.5"/>
       <text x="${midX}" y="${gateY - 2}" text-anchor="middle" style="fill:${gateColor};stroke:none;font-weight:700">GATE</text>
-      <text x="${midX}" y="${gateY + 12}" text-anchor="middle" style="fill:${gateColor};stroke:none">${gs.toUpperCase()}</text>`;
+      <text x="${midX}" y="${gateY + 13}" text-anchor="middle" style="fill:${gateColor};stroke:none">${gs.toUpperCase()}</text>`;
     for (const s of data.services) {
       if (s === primary || !s.hooks) continue;
       const b = cardBox(s.name);
       if (!b) continue;
-      edge({ left: midX + 24, right: midX + 24, cy: gateY }, b, "var(--hair2)", gs === "busy", "stand-down", false);
+      edge({ left: midX + 40, right: midX + 40, cy: gateY }, b, "var(--hair2)", gs === "busy", "stand-down", false);
     }
   }
 

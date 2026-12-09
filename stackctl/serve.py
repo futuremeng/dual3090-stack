@@ -19,6 +19,7 @@ import json
 import logging
 import subprocess
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
@@ -62,6 +63,8 @@ class ServeServer:
         self.collector = collector or Collector(cfg, user=user)
         self._run = run or self._shell
         self._evicted: set[str] = set()
+        self._monotonic = time.monotonic
+        self._restore_after = 0.0
         self._lock = threading.Lock()
         self._snapshot: dict = {"loading": True}
         self._stop = threading.Event()
@@ -135,7 +138,11 @@ class ServeServer:
         return False  # eviction is asynchronous; re-check next tick
 
     def _restore_evictions(self) -> None:
-        """Bring the evicted services back once every queue is drained."""
+        """Bring the evicted services back once every queue is drained.
+
+        A grace period follows the drain: an unload is asynchronous (ComfyUI
+        takes seconds to drop 19 GB), and a 60 GB reload racing it fails.
+        """
         if not self._evicted:
             return
         try:
@@ -143,7 +150,15 @@ class ServeServer:
         except Exception:  # noqa: BLE001
             return
         if any(s["queued"] or s["running"] for s in summary["services"].values()):
+            self._restore_after = 0.0  # work flowing again: re-arm when it drains
             return
+        now = self._monotonic()
+        if self._restore_after == 0.0:
+            self._restore_after = now + 15
+            return
+        if now < self._restore_after:
+            return
+        self._restore_after = 0.0
         for name in sorted(self._evicted):
             s = self._service(name)
             unit = self._unit_of(s)

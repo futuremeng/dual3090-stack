@@ -72,9 +72,15 @@ class TestVramAdmission(unittest.TestCase):
 
     def test_restore_after_queues_drain(self):
         server, cmds, comfy = self._server()
+        clock = [1000.0]
+        server._monotonic = lambda: clock[0]
         self.assertFalse(server._admit(comfy))
         cmds.clear()
-        server._restore_evictions()                  # no jobs anywhere → bring haru back
+        server._restore_evictions()                  # drained: grace period starts
+        self.assertEqual(cmds, [])
+        self.assertGreater(server._restore_after, 1000.0)
+        clock[0] += 16                               # grace passed → restore runs
+        server._restore_evictions()
         self.assertEqual(cmds, ["systemctl --user start stack-haru.service"])
         self.assertEqual(server._evicted, set())
 
@@ -85,6 +91,7 @@ class TestVramAdmission(unittest.TestCase):
         server.gateway.submit("comfyui", {})          # a job in flight keeps haru down
         server._restore_evictions()
         self.assertEqual(cmds, [])
+        self.assertEqual(server._restore_after, 0.0)  # timer disarmed while busy
         self.assertEqual(server._evicted, {"haru"})
 
 

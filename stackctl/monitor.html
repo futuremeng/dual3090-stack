@@ -330,8 +330,12 @@ function renderVitals(data) {
     running ? "running" : queued ? "queued" : "",
     spark("jobs", "#78c98b", false),
     sub(running ? `plus ${queued} waiting` : queued ? "waiting for a quiet gate" : "queue empty") +
-    sub(`gateway · ${done} done${failed ? ` · ${failed} failed — check /v1/jobs` : " · no failures"}`),
+    sub("submit verdicts live on each served card"),
     (running || queued) ? "hot" : ""));
+  out.push(card("gateway", done ? done.toLocaleString("en-US") : "0", "done", "",
+    sub(failed ? `${failed} failed — check /v1/jobs` : "no failures recorded") +
+    sub(done ? "cumulative since the ledger opened" : "nothing served yet — POST /v1/jobs"),
+    failed ? "alert" : done ? "" : ""));
   for (const g2 of data.gpu || []) {
     const pct = g2.total_mib ? (g2.used_mib / g2.total_mib) * 100 : 0;
     const stroke = pct > 95 ? "#e05252" : pct > 80 ? "#f2a33c" : "#78c98b";

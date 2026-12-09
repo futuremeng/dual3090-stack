@@ -55,26 +55,25 @@
   @keyframes wire { from { background-position: -40% 0; } to { background-position: 140% 0; } }
 
   /* ---------- wiring: the signal chain, console language ---------- */
-  /* ---------- vitals: key numbers, big, one strip of panels ---------- */
-  #vitals { border-bottom: 1px solid var(--hair); }
-  #vitals .wrap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 14px 32px 16px; }
-  .metric { background: var(--surface); border: 1px solid var(--hair2); border-radius: 10px; padding: 12px 16px 13px; display: flex; flex-direction: column; }
+  /* ---------- vitals: reference anatomy — four big cards, dots carry the rest ---------- */
+  #vitals .wrap { padding: 16px 32px 14px; }
+  #vitals .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .metric { background: var(--surface); border: 1px solid var(--hair2); border-radius: 12px; padding: 16px 18px 14px; }
   .metric .m-label { font-size: 9.5px; color: var(--steel); }
-  .metric .m-num { margin-top: 6px; display: flex; align-items: baseline; gap: 6px; }
-  .metric .m-num b { font: 800 27px/1 var(--num); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--ivory); }
-  .metric .m-num small { font-size: 11.5px; color: var(--steel); font-weight: 600; }
-  .metric .m-sub { margin-top: 7px; font-size: 10.5px; color: var(--steel); }
-  .metric.good .m-num b { color: var(--safe); }
+  .metric .m-num { margin-top: 8px; display: flex; align-items: baseline; gap: 6px; }
+  .metric .m-num b { font: 800 30px/1 var(--num); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--ivory); }
+  .metric .m-num small { font-size: 11px; color: var(--steel); font-weight: 600; }
   .metric.hot .m-num b { color: var(--phos); }
   .metric.alert .m-num b { color: var(--alert); }
-  .metric .mbar { margin-top: 9px; block-size: 4px; border-radius: 2px; background: var(--surface2); overflow: hidden; }
-  .metric .spark { display: block; margin-top: 9px; block-size: 26px; inline-size: 100%; }
-  .metric .spark-hint { margin-top: 4px; font-size: 9px; color: rgba(156, 145, 132, .7); }
-  .metric .mbar > span { display: block; block-size: 100%; border-radius: 2px; background: var(--safe); }
-  .metric .mbar > span.warn { background: var(--phos); }
-  .metric .mbar > span.danger { background: var(--alert); }
-  .m-ledger { grid-column: 1 / -1; font-size: 11px; color: var(--phos); font-variant-numeric: tabular-nums; }
-  @media (max-width: 1180px) { #vitals .wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .metric .spark { display: block; margin-top: 12px; block-size: 24px; inline-size: 100%; }
+  .metric .m-sub { display: block; margin-top: 8px; font-size: 10.5px; color: var(--steel); }
+  #vitals .ribbon { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 14px; }
+  .rib { font-size: 11.5px; color: var(--steel); display: inline-flex; align-items: center; gap: 7px; }
+  .rib b { color: var(--ivory); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .rdot { width: 7px; height: 7px; border-radius: 50%; background: var(--safe); flex: none; }
+  .rdot.warn { background: var(--phos); }
+  .rdot.off { background: var(--steel); }
+  @media (max-width: 1180px) { #vitals .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
   /* ---------- reservations: a 24 h rail, config as truth ---------- */
   #windows { border-bottom: 1px solid var(--hair); }
@@ -181,15 +180,17 @@
     #tally .wrap { padding-top: 8px; padding-bottom: 8px; gap: 14px; }
     #tally h1 { font-size: 18px; }
     #tally p { margin-top: 1px; font-size: 11.5px; }
-    #vitals .wrap { grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); padding: 8px 32px 9px; gap: 8px; }
-    .metric { padding: 7px 12px 8px; min-inline-size: 138px; }
-    .metric .m-num { margin-top: 3px; gap: 5px; }
-    .metric .m-num b { font-size: 17px; }
-    .metric .m-num small { font-size: 10px; }
-    .metric .m-sub { margin-top: 3px; font-size: 9.5px; }
-    .metric .mbar { margin-top: 5px; block-size: 3px; }
-    .metric .spark { margin-top: 4px; block-size: 14px; }
-    .metric .spark-hint { display: none; }
+    #vitals .wrap { padding: 9px 32px 8px; }
+    #vitals .metrics { gap: 9px; }
+    .metric { padding: 8px 12px 7px; border-radius: 9px; }
+    .metric .m-num { margin-top: 4px; gap: 5px; }
+    .metric .m-num b { font-size: 18px; }
+    .metric .m-num small { font-size: 9.5px; }
+    .metric .spark { margin-top: 5px; block-size: 14px; }
+    .metric .m-sub { margin-top: 4px; font-size: 9.5px; }
+    .metric .m-sub + .m-sub { display: none; }
+    #vitals .ribbon { margin-top: 7px; gap: 4px 20px; }
+    .rib { font-size: 10px; }
     #windows .wrap { padding: 6px 32px 2px; }
     #windows h2 { display: none; }
     .railrow { padding: 1px 0; }
@@ -278,10 +279,12 @@ function renderTally(data) {
 }
 
 /* ---------- wiring: who watches whom, who yields to whom ---------- */
-/* ---------- vitals: key numbers, big, one strip of panels ---------- */
+/* ---------- vitals: four cards for the four numbers with a shape, dots for the rest ---------- */
 /* A ring per metric, 90 polls deep (5 s apart ≈ 7.5 minutes). Fixed 0-100% axes for
    things that HAVE a 100% (VRAM, RAM), autoscale for things that don't (jobs). The
-   reference rule from r9700-stack: shape only where shape can be seen, no holes in a row. */
+   reference rule from r9700-stack: shape only where shape can be seen, no holes in a row,
+   and the sparkline IS the bar — no two parallel rules on one card. Discrete states
+   (services up, scheduler) travel as a dot-and-words ribbon, not as cards. */
 const rings = {};
 function pushPoint(key, val) {
   const r = rings[key] || (rings[key] = []);
@@ -303,63 +306,51 @@ function renderVitals(data) {
   const gw = (data.gateway || {}).services || {};
   let queued = 0, running = 0, done = 0, failed = 0;
   for (const k in gw) { const g = gw[k]; queued += g.queued || 0; running += g.running || 0; done += g.done_total || 0; failed += g.failed_total || 0; }
-  const panel = (label, num, unit, sub, cls, barHtml) => `<div class="metric${cls ? " " + cls : ""}">
+  // this poll's shape, into the same rings every card reads
+  for (const g2 of data.gpu || []) pushPoint("gpu" + g2.index, g2.total_mib ? (g2.used_mib / g2.total_mib) * 100 : 0);
+  const m0 = data.memory || {};
+  if (m0.mem_total_bytes) pushPoint("mem", ((m0.mem_total_bytes - (m0.mem_available_bytes || 0)) / m0.mem_total_bytes) * 100);
+  pushPoint("jobs", running);
+  const card = (label, num, unit, sparkHtml, subs, cls) => `<div class="metric${cls ? " " + cls : ""}">
     <span class="m-label">${label}</span>
     <div class="m-num"><b>${num}</b>${unit ? `<small>${unit}</small>` : ""}</div>
-    ${sub ? `<span class="m-sub">${sub}</span>` : ""}
-    ${barHtml || ""}
+    ${sparkHtml || ""}${subs || ""}
   </div>`;
-  const bar = (pct, cls) => `<span class="mbar"><span class="${cls || ""}" style="inline-size:${Math.min(100, pct).toFixed(1)}%"></span></span>`;
+  const sub = (t) => `<span class="m-sub">${t}</span>`;
   const out = [];
-  // collect this poll's shape first — every panel reads the same rings
-  for (const g2 of data.gpu || []) pushPoint("gpu" + g2.index, g2.total_mib ? (g2.used_mib / g2.total_mib) * 100 : 0);
-  const mem0 = data.memory || {};
-  if (mem0.mem_total_bytes) {
-    pushPoint("mem", ((mem0.mem_total_bytes - (mem0.mem_available_bytes || 0)) / mem0.mem_total_bytes) * 100);
-  }
-  pushPoint("jobs", running);
-  const g = data.gate;
-  const gs = g ? g.gate : "unknown";
-  if (gs === "busy") {
-    out.push(panel("gate", "busy", "", `protecting ${(g.busy || [])[0] || "haru"} — tenants stand down`, "hot"));
-  } else if (gs === "idle") {
-    out.push(panel("gate", "open", "", "no call live — batch may run", "good"));
-  } else {
-    out.push(panel("gate", "?", "", "no state file — is stack-gate running?", "alert"));
-  }
-  out.push(panel("services up", String(upList.length), `of ${svcs.length}`,
-    upList.length ? esc(upList.map(s => s.name).join(" · ")) : "everyone is in the wings"));
-  out.push(panel("jobs in flight", String(running || queued), running ? "running" : queued ? "queued" : "",
-    running ? `plus ${queued} waiting` : queued ? "waiting for a quiet gate" : "queue empty",
-    (running || queued) ? "hot" : "", spark("jobs", "#f2a33c", false)));
-  out.push(panel("gateway", done ? done.toLocaleString("en-US") : "0", "done",
-    failed ? `failed ${failed} — check /v1/jobs` : "no failures recorded", failed ? "alert" : done ? "good" : ""));
+  out.push(card("jobs in flight", running || queued ? String(running || queued) : "0",
+    running ? "running" : queued ? "queued" : "",
+    spark("jobs", "#78c98b", false),
+    sub(running ? `plus ${queued} waiting` : queued ? "waiting for a quiet gate" : "queue empty") +
+    sub(`gateway · ${done} done${failed ? ` · ${failed} failed — check /v1/jobs` : " · no failures"}`),
+    (running || queued) ? "hot" : ""));
   for (const g2 of data.gpu || []) {
     const pct = g2.total_mib ? (g2.used_mib / g2.total_mib) * 100 : 0;
-    const cls = pct > 95 ? "alert" : pct > 80 ? "hot" : "";
     const stroke = pct > 95 ? "#e05252" : pct > 80 ? "#f2a33c" : "#78c98b";
-    out.push(panel(`gpu ${g2.index} · vram`, GiB(g2.used_mib), `of ${GiB(g2.total_mib)} GiB`,
-      `utilization ${g2.util_pct}%`, cls,
-      spark("gpu" + g2.index, stroke, true) + bar(pct, pct > 95 ? "danger" : pct > 80 ? "warn" : "")));
+    out.push(card(`gpu ${g2.index} · vram`, GiB(g2.used_mib), `of ${GiB(g2.total_mib)} GiB`,
+      spark("gpu" + g2.index, stroke, true),
+      sub(`utilization ${g2.util_pct}%`),
+      pct > 95 ? "alert" : pct > 80 ? "hot" : ""));
   }
-  const m = data.memory || {};
-  if (m.mem_total_bytes) {
-    const used = m.mem_total_bytes - (m.mem_available_bytes || 0);
-    const pct = (used / m.mem_total_bytes) * 100;
-    const sw = m.swap_total_bytes ? ` · swap ${gib(m.swap_total_bytes - m.swap_free_bytes)}` : "";
-    out.push(panel("memory", gib(used), `of ${gib(m.mem_total_bytes)} GiB`,
-      `model cache lives here${sw}`, pct > 90 ? "hot" : "",
-      spark("mem", pct > 90 ? "#f2a33c" : "#78c98b", true) + bar(pct, pct > 90 ? "warn" : "")));
+  if (m0.mem_total_bytes) {
+    const used = m0.mem_total_bytes - (m0.mem_available_bytes || 0);
+    const pct = (used / m0.mem_total_bytes) * 100;
+    const sw = m0.swap_total_bytes ? ` · swap ${gib(m0.swap_total_bytes - m0.swap_free_bytes)}` : "";
+    out.push(card("memory", gib(used), `of ${gib(m0.mem_total_bytes)} GiB`,
+      spark("mem", pct > 90 ? "#f2a33c" : "#78c98b", true),
+      sub("model cache lives here") + sub(`haru + comfyui weights${sw}`),
+      pct > 90 ? "hot" : ""));
   }
+  // discrete states: a dot and a few words, the reference's own shape
   const sched = data.scheduler || {};
   const led = [];
   if ((sched.evicted || []).length) led.push("out: " + sched.evicted.join(", "));
   if (sched.waking && Object.keys(sched.waking).length) led.push("returning: " + Object.keys(sched.waking).join(", "));
   if ((sched.self_unloaded || []).length) led.push("unloaded: " + sched.self_unloaded.join(", "));
-  out.push(panel("scheduler", led.length ? "active" : "settled", "",
-    led.length ? esc(led.join(" · ")) : "no evictions · no returns · nothing self-unloaded",
-    led.length ? "hot" : ""));
-  elm.innerHTML = `<div class="wrap">${out.join("")}</div>`;
+  const rib = [];
+  rib.push(`<span class="rib"><i class="rdot${upList.length ? "" : " off"}"></i>services up <b>${upList.length}/${svcs.length}</b>${upList.length ? " · " + esc(upList.map(s => s.name).join(", ")) : " · everyone in the wings"}</span>`);
+  rib.push(`<span class="rib"><i class="rdot${led.length ? " warn" : ""}"></i>scheduler <b>${led.length ? "active" : "settled"}</b>${led.length ? " · " + esc(led.join(" · ")) : " · nothing evicted, nothing returning"}</span>`);
+  elm.innerHTML = `<div class="wrap"><div class="metrics">${out.join("")}</div><div class="ribbon">${rib.join("")}</div></div>`;
 }
 
 /* ---------- reservations: the declared day ---------- */

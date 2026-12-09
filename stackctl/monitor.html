@@ -264,9 +264,12 @@ function svcStateOf(s) {
   return { lamp, word, up, cpu };
 }
 
-function tagsOf(s, gw, verdicts, sched) {
+function tagsOf(s, gw, verdicts, sched, res) {
   const t = [];
   const schedHas = (list) => (list || []).includes(s.name);
+  for (const r of res || []) {
+    if (r.service === s.name && r.kind === "nightly") t.push(`<span class="tag">${esc(r.window)} nightly</span>`);
+  }
   if (schedHas(sched.evicted)) t.push(`<span class="tag hot">out — evicted for a job</span>`);
   if (sched.waking && sched.waking[s.name]) t.push(`<span class="tag good">returning · ~${sched.waking[s.name]}s</span>`);
   if (schedHas(sched.self_unloaded)) t.push(`<span class="tag">self-unloaded — back in the wings</span>`);
@@ -281,6 +284,7 @@ function tagsOf(s, gw, verdicts, sched) {
       else if (v.admit.startsWith("waits:")) t.push(`<span class="tag">waits for ${esc(v.admit.slice(6))}</span>`);
       else if (v.admit.startsWith("deferred:")) t.push(`<span class="tag">deferred by ${esc(v.admit.slice(9))}</span>`);
       if (v.behind > 0) t.push(`<span class="tag good">${v.behind} behind · ~${Math.round(v.eta_seconds)}s</span>`);
+      if (v.window) t.push(`<span class="tag">${esc(v.window)} reservation</span>`);
     } else {
       t.push(`<span class="tag good">served${s.served.when === "idle" ? " · waits for a quiet gate" : ""}</span>`);
     }
@@ -303,7 +307,7 @@ function tagsOf(s, gw, verdicts, sched) {
   return t;
 }
 
-function cardHtml(s, gw, hero, verdicts, sched) {
+function cardHtml(s, gw, hero, verdicts, sched, res) {
   const st = svcStateOf(s);
   const vram = s.vram_gib ? `<div class="vram">
       <div class="nums"><span>VRAM in use</span><span>${s.vram_mib != null ? (s.vram_mib / 1024).toFixed(1) : "?"} / ${s.vram_gib} GiB</span></div>
@@ -318,7 +322,7 @@ function cardHtml(s, gw, hero, verdicts, sched) {
     <header><span class="lamp ${st.lamp}"></span><${title}>${esc(s.name)}</${title}></header>
     ${s.description ? `<p class="desc">${esc(s.description)}</p>` : ""}
     <p class="state${s.active || s.busy ? " live" : ""}" role="img" aria-label="${label}">${st.word}${st.up}${st.cpu}</p>
-    <div class="tags">${tagsOf(s, gw, verdicts, sched).join("")}</div>
+    <div class="tags">${tagsOf(s, gw, verdicts, sched, res).join("")}</div>
     ${vram}${note}
   </article>`;
 }
@@ -329,13 +333,14 @@ function renderWiring(data) {
   const gw = (data.gateway || {}).services || {};
   const verdicts = data.negotiation || {};
   const sched = data.scheduler || {};
+  const res = data.reservations || [];
   const primary = svcs.find(s => s.policy === "always" || s.cpu_tier === "latency");
   const rest = svcs.filter(s => s !== primary);
   rest.sort((a, b) => ((a.served ? 0 : 1) - (b.served ? 0 : 1)) || a.name.localeCompare(b.name));
   el("wiring").innerHTML = `<div class="grid" role="group" aria-label="services and their wiring">
     <svg id="wires" aria-hidden="true"></svg>
-    ${primary ? cardHtml(primary, gw, true, verdicts, sched) : ""}
-    <div class="cards">${rest.map(s => cardHtml(s, gw, false, verdicts, sched)).join("")}</div>
+    ${primary ? cardHtml(primary, gw, true, verdicts, sched, res) : ""}
+    <div class="cards">${rest.map(s => cardHtml(s, gw, false, verdicts, sched, res)).join("")}</div>
   </div>`;
   requestAnimationFrame(drawWires);
 }

@@ -34,8 +34,11 @@ class Installer:
         # systemd ExecStart refuses them
         if python:
             # which() returns a relative path verbatim when given one with a
-            # slash; systemd's ExecStart demands absolute, so resolve either way
-            self.python = str(Path(shutil.which(python) or python).resolve())
+            # slash; ExecStart demands absolute — but do NOT resolve symlinks:
+            # .venv/bin/python3 is a symlink, and resolving it escapes the venv.
+            found = shutil.which(python)
+            path = Path(found or python)
+            self.python = str(path if path.is_absolute() else Path.cwd() / path)
         else:
             self.python = shutil.which("python3") or "/usr/bin/python3"
         if user:

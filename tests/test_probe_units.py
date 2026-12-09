@@ -171,10 +171,27 @@ class TestUnits(unittest.TestCase):
         # ExecStart demands an absolute path; a relative --python must be
         # resolved, not passed through verbatim (systemd rejects ".venv/…").
         # It lands on the gate unit — services run their own start_cmd.
+        import os
         cfg = StackConfig.load(EXAMPLE)
-        installer = Installer(cfg, EXAMPLE, prefix=Path("/"), user=True,
-                              python=".venv/bin/python3")
+        with TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            venv = repo / ".venv" / "bin"
+            venv.mkdir(parents=True)
+            real = repo / "real-python"
+            real.write_text("")
+            real.chmod(0o755)
+            (venv / "python3").symlink_to(real)
+            cwd = os.getcwd()
+            try:
+                os.chdir(repo)
+                installer = Installer(cfg, EXAMPLE, prefix=Path("/"), user=True,
+                                      python=".venv/bin/python3")
+            finally:
+                os.chdir(cwd)
         self.assertTrue(Path(installer.python).is_absolute())
+        # absolute, but the venv path survives: resolving the symlink would
+        # escape the venv and systemd would run the bare interpreter
+        self.assertTrue(installer.python.endswith(".venv/bin/python3"))
         gate = U.render_gate_unit(cfg, str(EXAMPLE), installer.python)
         self.assertIn(f"ExecStart={installer.python} -m stackctl.cli", gate)
         self.assertNotIn("ExecStart=.venv", gate)

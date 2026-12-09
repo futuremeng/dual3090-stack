@@ -26,8 +26,20 @@ def _example_json(raw: str | None):
         return raw
 
 
-def _submit_command(base: str, name: str, example: str) -> str:
-    """A paste-ready curl for one service, example payload included."""
+def _submit_command(base: str, name: str, example: str, reference: bool = False) -> str:
+    """A paste-ready curl for one service.
+
+    ``reference=True`` emits the short form — payload points at the example
+    printed next to it on the page instead of embedding it, which keeps a huge
+    ComfyUI graph from doubling the page length.
+    """
+    if reference and example is not None:
+        return (
+            f"curl -s -X POST {base}/v1/jobs -d '{{\n"
+            f"  \"service\": \"{name}\",\n"
+            f"  \"payload\": <payload example below>\n"
+            f"}}'"
+        )
     if example is None:
         return (
             f"curl -s -X POST {base}/v1/jobs \\\n"
@@ -138,7 +150,7 @@ def render_docs_html(cfg: "StackConfig", base: str) -> str:
         if svc["description"]:
             body.append(f"<p class=\"desc\">{esc(svc['description'])}</p>")
         body.append(f"<div class=\"meta\">{''.join(meta)}</div>")
-        body.append(f"<pre class=\"cmd\">{esc(svc['submit'])}</pre>")
+        body.append(f"<pre class=\"cmd\">{esc(_submit_command(base, svc['name'], svc['payload_example'], reference=True))}</pre>")
         if svc["payload_example"]:
             body.append(
                 "<pre>" + esc(svc["payload_example"]) + "</pre>"

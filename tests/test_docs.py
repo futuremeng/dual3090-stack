@@ -60,6 +60,11 @@ class TestDocsPayload(unittest.TestCase):
         self.assertIn('    "a": 1', cmd)  # example lines get two-space indent inside payload
         self.assertTrue(cmd.startswith("curl -s -X POST http://b/v1/jobs -d '{"))
 
+    def test_reference_submit_is_short(self):
+        cmd = _submit_command("http://b", "gen", '{\n  "a": 1\n}', reference=True)
+        self.assertIn("<payload example below>", cmd)
+        self.assertNotIn('"a"', cmd)  # the point: no embedded graph on the page
+
 
 if __name__ == "__main__":
     unittest.main()

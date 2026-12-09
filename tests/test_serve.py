@@ -195,6 +195,83 @@ class TestVramAdmission(unittest.TestCase):
         self.assertFalse(server._admit(comfy))
         self.assertEqual(cmds, ["systemctl --user stop stack-haru.service"])
         self.assertNotIn("free", cmds)          # extra has a live job: never evicted
+
+class TestPlan(unittest.TestCase):
+    """Negotiation, not preemption: ask what a job would face before you
+    owe the box one — and let an open reservation window defer strangers."""
+
+    def _server(self, wall_hour=12, gpu0_used=22915):
+        import datetime as _dt
+        cfg = build_cfg(serve=ServeSpec(avg_job_seconds=30.0, min_free_gib=16.0))
+        comfy = cfg.services[1]
+        comfy.gpus = [0]
+        night = Service(name="night", policy="on-demand")
+        night.serve = ServeSpec(avg_job_seconds=30.0, window="01:00-08:00")
+        night.gpus = [0]
+        cfg.services.append(night)
+        cmds = []
+        server = ServeServer(cfg, host="127.0.0.1", port=0, user=True,
+                             tick_seconds=99.0, run=cmds.append,
+                             wall=lambda: _dt.datetime(2026, 12, 9, wall_hour, 0))
+        clock = [1000.0]
+        server._monotonic = lambda: clock[0]
+        server._snapshot = {"services": [
+            {"name": "haru", "gpus": [0, 1], "active": True, "busy": False},
+            {"name": "comfyui", "gpus": [0], "active": True, "busy": False},
+            {"name": "night", "gpus": [0], "active": False, "busy": False},
+        ]}
+
+        class Col:
+            def gpu(self):
+                return [
+                    {"index": 0, "used_mib": gpu0_used, "total_mib": 24576, "util_pct": 0, "name": "3090"},
+                    {"index": 1, "used_mib": 500, "total_mib": 24576, "util_pct": 0, "name": "3090"},
+                ]
+        server.collector = Col()
+        state = {"comfyui": {"queued": 0, "running": 0}, "night": {"queued": 0, "running": 0}}
+
+        class FakeGw:
+            def summary(self):
+                svcs = {n: dict(v, avg_job_seconds=30.0) for n, v in state.items()}
+                return {"services": svcs, "jobs": []}
+        server.gateway = FakeGw()
+        return server, cmds, comfy, state, clock
+
+    def test_plan_reports_eviction_and_next(self):
+        server, cmds, comfy, state, clock = self._server()
+        p = server.plan("comfyui")
+        self.assertEqual(p["admit"], "evicts:haru")
+        self.assertEqual(p["evicts"], ["haru"])
+        self.assertTrue(p["next"])           # a short eviction is still a yes
+        self.assertEqual(p["behind"], 0)
+        self.assertEqual(cmds, [])           # plan reports; it does not act
+
+    def test_plan_counts_owed_requests(self):
+        server, cmds, comfy, state, clock = self._server()
+        state["comfyui"] = {"queued": 2, "running": 0}
+        p = server.plan("comfyui")
+        self.assertEqual(p["behind"], 2)
+        self.assertEqual(p["eta_seconds"], 60.0)
+        self.assertFalse(p["next"])
+
+    def test_plan_waits_for_a_working_tenant(self):
+        server, cmds, comfy, state, clock = self._server()
+        server._snapshot["services"][0]["busy"] = True
+        p = server.plan("comfyui")
+        self.assertEqual(p["admit"], "waits:haru")
+        self.assertFalse(p["next"])
+
+    def test_open_window_defers_others_but_not_its_owner(self):
+        server, cmds, comfy, state, clock = self._server(wall_hour=3)
+        state["night"] = {"queued": 1, "running": 0}
+        p = server.plan("comfyui")
+        self.assertEqual(p["admit"], "deferred:night")
+        self.assertFalse(p["next"])
+        self.assertFalse(server._admit(comfy))       # dispatch waits…
+        self.assertEqual(cmds, [])                   # …and nobody gets evicted
+        self.assertTrue(server._admit(server._service("night")))  # owner passes
+
+
 class TestServeHTTP(unittest.TestCase):
     def setUp(self):
         self.cfg = build_cfg(serve=ServeSpec(avg_job_seconds=30.0))
@@ -231,6 +308,29 @@ class TestServeHTTP(unittest.TestCase):
         job = json.loads(body)
         self.assertEqual(job["state"], "done")
         self.assertEqual(job["result"], {"status": {"status_str": "success"}})
+
+
+    def test_plan_endpoint(self):
+        status, body = req(self.base + "/v1/plan?service=comfyui")
+        self.assertEqual(status, 200)
+        p = json.loads(body)
+        self.assertEqual(p["admit"], "now")
+        self.assertTrue(p["next"])
+        status, body = req(self.base + "/v1/plan?service=haru")
+        self.assertEqual(status, 404)          # not served
+        status, body = req(self.base + "/v1/plan")
+        self.assertEqual(status, 400)          # no ?service
+
+    def test_submit_response_negotiates(self):
+        status, body = req(self.base + "/v1/jobs", "POST",
+                           {"service": "comfyui", "payload": {"prompt": {"x": 1}}})
+        self.assertEqual(status, 202)
+        v = json.loads(body)
+        self.assertEqual(v["state"], "queued")
+        self.assertEqual(v["admit"], "now")
+        self.assertEqual(v["behind"], 1)       # your own request counts as owed
+        self.assertFalse(v["next"])            # one owed: hold the next one
+        self.assertEqual(v["position"], 0)     # the familiar fields all remain
 
     def test_unknown_service(self):
         status, body = req(self.base + "/v1/jobs", "POST", {"service": "haru"})

@@ -157,6 +157,9 @@ min_free_gib = 5           # admission: 5 GiB free on its cards before a job
 idle_unload_seconds = 60   # backup duty: queue quiet for 60 s → stop itself,
                            # handing cards and RAM back to Haru; rearms for
                            # the next job
+# window = "01:00-08:00"   # reservation window (optional): while THIS queue
+                           # is non-empty, other served jobs wait their turn;
+                           # GET /v1/plan?service=… reports the verdict
 
 [service.dispatch]
 kind = "command"  # payload JSON {"messages": [...]} goes in on stdin

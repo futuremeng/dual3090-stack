@@ -15,6 +15,7 @@ dispatch until the gate is idle.
 
 from __future__ import annotations
 
+import datetime
 import json
 import logging
 import subprocess
@@ -22,9 +23,9 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
-from .config import StackConfig
+from .config import StackConfig, window_holds
 from .docs import docs_payload, render_docs_html
 from .gateway import Gateway, NotServed, UnknownService
 from .monitor import Collector, HTML_PATH
@@ -52,6 +53,7 @@ class ServeServer:
         collector: Collector | None = None,
         tick_seconds: float | None = None,
         run=None,
+        wall=None,
     ) -> None:
         self.cfg = cfg
         self.host = host or cfg.serve.host
@@ -68,6 +70,7 @@ class ServeServer:
         self._heal_last: dict[str, float] = {}
         self._unloaded: dict[str, float] = {}   # service → last job stamp we self-unloaded for
         self._monotonic = time.monotonic
+        self._wall = wall or (lambda: datetime.datetime.now())
         self._restore_after = 0.0
         self._lock = threading.Lock()
         self._snapshot: dict = {"loading": True}
@@ -112,8 +115,92 @@ class ServeServer:
         per = self._free_mib_per_gpu(gpus)
         return None if per is None else sum(per.values())
 
+    # -- negotiation: windows, outlook, plan ------------------------------
+
+    def _gateway_services(self) -> dict:
+        try:
+            return self.gateway.summary()["services"]
+        except Exception:  # noqa: BLE001 — no gateway view: negotiate blind
+            return {}
+
+    def _window_holder(self, service, gw, now) -> str | None:
+        """Name a served service whose reservation window is open AND has
+        work in flight — the one moment a window defers anyone."""
+        for other in self.cfg.services:
+            o = other.serve
+            if other is service or o is None or not o.window:
+                continue
+            if not window_holds(o.window, now):
+                continue
+            g = gw.get(other.name) or {}
+            if g.get("queued") or g.get("running"):
+                return other.name
+        return None
+
+    def _outlook(self, service, gw, now) -> dict:
+        """What would happen if a job for this service arrived right now.
+        Pure report: no eviction is issued here."""
+        holder = self._window_holder(service, gw, now)
+        if holder:
+            return {"admit": f"deferred:{holder}", "evicts": [], "waits": None}
+        need = getattr(service.serve, "min_free_gib", None)
+        if not need or not service.gpus:
+            return {"admit": "now", "evicts": [], "waits": None}
+        free = self._free_mib(service.gpus)
+        if free is None or free >= need * 1024:
+            return {"admit": "now", "evicts": [], "waits": None}
+        evicts: list[str] = []
+        waits: str | None = None
+        with self._lock:
+            others = [dict(e) for e in self._snapshot.get("services", [])]
+        for other in others:
+            name = other.get("name")
+            if name == service.name or not (set(other.get("gpus") or []) & set(service.gpus)):
+                continue
+            g = gw.get(name) or {}
+            if g.get("queued") or g.get("running") or other.get("busy"):
+                waits = waits or name
+            elif other.get("active"):
+                evicts.append(name)
+        if waits:
+            return {"admit": f"waits:{waits}", "evicts": evicts, "waits": waits}
+        return {"admit": "evicts:" + ",".join(evicts), "evicts": evicts, "waits": None}
+
+    def plan(self, name: str) -> dict | None:
+        """The negotiation report for a service: may a job of yours start?
+        If not — who is ahead, how many requests are queued, when next?"""
+        s = self._service(name)
+        if s is None or s.serve is None:
+            return None
+        gw = self._gateway_services()
+        g = gw.get(name) or {}
+        queued, running = g.get("queued", 0), g.get("running", 0)
+        avg = g.get("avg_job_seconds") or s.serve.avg_job_seconds
+        outlook = self._outlook(s, gw, self._wall())
+        behind = queued + running
+        admit = outlook["admit"]
+        return {
+            "service": name,
+            "admit": admit,
+            "evicts": outlook["evicts"],
+            "waits": outlook["waits"],
+            "queued": queued,
+            "running": running,
+            "behind": behind,                       # requests still owed, yours included
+            "eta_seconds": round(behind * avg, 1),
+            # "send the next one": nothing owed and the box takes it now —
+            # a short eviction is still a yes, a busy tenant or an open
+            # reservation window is not
+            "next": behind == 0 and (admit == "now" or admit.startswith("evicts")),
+            "window": s.serve.window,
+        }
+
     def _admit(self, service) -> bool:
         """Enough VRAM for this job? If not, evict whatever idles on its GPUs."""
+        gw = self._gateway_services()
+        holder = self._window_holder(service, gw, self._wall())
+        if holder:
+            return False  # a reservation window holds the box: wait the turn
         need = getattr(service.serve, "min_free_gib", None)
         if need is None or not service.gpus:
             return True
@@ -388,6 +475,18 @@ class ServeServer:
                         self._json(200, snapshot)
                     elif path == "/v1/jobs":
                         self._json(200, server.gateway.summary())
+                    elif path == "/v1/plan":
+                        qs = parse_qs(urlparse(self.path).query)
+                        want = (qs.get("service") or [None])[0]
+                        if not want:
+                            self._json(400, {"error": "need ?service=NAME"})
+                            return
+                        p = server.plan(want)
+                        if p is None:
+                            self._json(404, {"error": f"no served service {want!r}",
+                                              "served": [s.name for s in server.cfg.served]})
+                            return
+                        self._json(200, p)
                     elif path.startswith("/v1/jobs/"):
                         job = server.gateway.job(path.rsplit("/", 1)[1])
                         if job is None:
@@ -421,7 +520,8 @@ class ServeServer:
                 except json.JSONDecodeError:
                     self._json(400, {"error": "body must be JSON"})
                     return
-                self._json(202, server.job_view(job, brief=True))
+                self._json(202, {**server.job_view(job, brief=True),
+                                 **server.negotiation(name)})
 
             def do_DELETE(self):  # noqa: N802
                 path = urlparse(self.path).path
@@ -437,6 +537,14 @@ class ServeServer:
         return Handler
 
     # -- lifecycle ----------------------------------------------------------
+
+    def negotiation(self, name: str) -> dict:
+        """Fields folded into a 202: what is owed after this submit, and
+        whether the caller should send the next request or hold."""
+        p = self.plan(name)
+        if p is None:
+            return {}
+        return {"admit": p["admit"], "behind": p["behind"], "next": p["next"]}
 
     def job_view(self, job, brief: bool = False) -> dict:
         view = {

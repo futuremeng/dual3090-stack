@@ -42,6 +42,31 @@ class ConfigError(ValueError):
     """Raised for any invalid or inconsistent stack configuration."""
 
 
+def _parse_window(window: str, where: str) -> tuple[int, int]:
+    """Validate "HH:MM-HH:MM" and return (start_minutes, end_minutes).
+
+    A window may cross midnight ("22:00-06:00") — that is the nightly
+    shape this scheduler exists for. The endpoint is exclusive.
+    """
+    m = re.fullmatch(r"(\d{2}):(\d{2})-(\d{2}):(\d{2})", window or "")
+    if not m:
+        raise ConfigError(f"{where}: {window!r}, expected 'HH:MM-HH:MM'")
+    h1, m1, h2, m2 = (int(g) for g in m.groups())
+    if h1 > 23 or h2 > 23 or m1 > 59 or m2 > 59:
+        raise ConfigError(f"{where}: {window!r} out of clock range")
+    return h1 * 60 + m1, h2 * 60 + m2
+
+
+def window_holds(window: str, now) -> bool:
+    """True while wall-clock `now` (a datetime) falls inside a reservation
+    window; midnight-crossing windows work."""
+    start, end = _parse_window(window, "window")
+    t = now.hour * 60 + now.minute
+    if start <= end:
+        return start <= t < end
+    return t >= start or t < end
+
+
 @dataclass
 class Probe:
     """How to decide, on one poll, whether a service is busy."""
@@ -118,6 +143,8 @@ class ServeSpec:
     max_parallel: int = 1
     min_free_gib: float | None = None  # admission: free VRAM needed before a job may dispatch
     idle_unload_seconds: float | None = None  # backup duty: self-stop once this quiet after drain
+    window: str | None = None          # reservation window "HH:MM-HH:MM": while this queue is
+                                       # non-empty, other served services wait their turn
     description: str | None = None  # one-liner shown by /api/docs and /docs
 
     def validate(self, where: str) -> None:
@@ -131,6 +158,8 @@ class ServeSpec:
             raise ConfigError(f"{where}: serve.min_free_gib must be > 0")
         if self.idle_unload_seconds is not None and self.idle_unload_seconds <= 0:
             raise ConfigError(f"{where}: serve.idle_unload_seconds must be > 0")
+        if self.window is not None:
+            _parse_window(self.window, f"{where}: serve.window")
 
 
 @dataclass
@@ -427,6 +456,7 @@ class StackConfig:
                 max_parallel=int(serve_raw.get("max_parallel", 1)),
                 min_free_gib=float(serve_raw["min_free_gib"]) if serve_raw.get("min_free_gib") is not None else None,
                 idle_unload_seconds=float(serve_raw["idle_unload_seconds"]) if serve_raw.get("idle_unload_seconds") is not None else None,
+                window=serve_raw.get("window"),
                 description=serve_raw.get("description"),
             ) if serve_raw is not None else None
             dispatch_raw = raw_service.get("dispatch")

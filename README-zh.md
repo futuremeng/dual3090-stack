@@ -163,7 +163,17 @@ curl -X POST http://主机:8080/v1/jobs -d '{"service": "comfyui", "payload": {"
 
 curl http://主机:8080/v1/jobs/f2095c5dbfa7   # queued|running|done|failed；running 时 eta 倒数
 curl -X DELETE http://主机:8080/v1/jobs/f2095c5dbfa7  # 还在排队时可取消
+curl http://主机:8080/v1/plan?service=comfyui # 先协商：admit | behind | next
 ```
+
+服务之间不再盲抢占，而是协商。投作业前先 `GET /v1/plan` 问一句：`admit` 是 `now`、
+`evicts:<名字>`（驱逐空闲租户）、`waits:<名字>`（有租户真在干活）还是
+`deferred:<服务>`（对方的预约窗口开着且手上有活）；`behind` 报累计还欠多少个
+请求，`eta_seconds` 报预计等待，`next` 直接告诉你该续发下一个还是按住。`POST /v1/jobs`
+的 202 响应会折进同一份判决。
+
+窗口来自配置——`[service.serve] window = "01:00-08:00"`——只在自己队列非空时
+拦外人；可以跨午夜。
 
 逐服务 FIFO 分发；`when = "idle"` 的服务安静地等 gate 转闲。每个完成的作业都会用实测耗时
 修正它的 ETA 估计。作业只存内存——重启即清空。

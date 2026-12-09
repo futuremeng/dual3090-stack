@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from stackctl.config import ConfigError, StackConfig
+from stackctl.config import ConfigError, StackConfig, window_holds
 
 EXAMPLE = Path(__file__).parent.parent / "examples" / "dual3090.toml"
 
@@ -122,7 +122,7 @@ class TestValidation(unittest.TestCase):
         with self.assertRaises(ConfigError):
             self._load(
                 '\n[[service]]\nname = "x"\npolicy = "shared"\nstart_cmd = "t"\n'
-                '[service.dispatch]\nkind = "http"\nurl = "http://x/prompt"\nid_field = "prompt_id"\n'
+                '[service.dispatch]\nkind = "command"\ncmd = "true"\nid_field = "prompt_id"\n'
                 'done_url = "http://x/history/{id}"\nstart_cmd = "systemctl --user start x"\n'
             )
 
@@ -132,7 +132,7 @@ class TestValidation(unittest.TestCase):
             path.write_text(
                 MINIMAL
                 + '\n[[service]]\nname = "y"\npolicy = "shared"\nstart_cmd = "t"\non_busy = "free"\n'
-                '[service.dispatch]\nkind = "http"\nurl = "http://x/prompt"\nid_field = "prompt_id"\n'
+                '[service.dispatch]\nkind = "command"\ncmd = "true"\nid_field = "prompt_id"\n'
                 'done_url = "http://x/history/{id}"\nstart_cmd = "boot"\nready_url = "http://x/ready"\n'
                 'ready_timeout = 900\n[service.serve]\navg_job_seconds = 60\n'
             )
@@ -172,16 +172,32 @@ class TestValidation(unittest.TestCase):
                 StackConfig.load(path)
 
 
-if __name__ == "__main__":
-    unittest.main()
     def test_serve_idle_unload_parses(self):
-        cfg = StackConfig.load(self._write_toml("""
-[stack]
-name = "t"
-[service]
-name = "backup"
-policy = "on-demand"
-[service.serve]
-idle_unload_seconds = 60
-"""))
-        self.assertEqual(cfg.services[0].serve.idle_unload_seconds, 60.0)
+        cfg = self._load('\n[[service]]\nname = "backup"\npolicy = "on-demand"\n[service.serve]\nidle_unload_seconds = 60\n[service.dispatch]\nkind = "command"\ncmd = "true"\n')
+        self.assertEqual(cfg.services[-1].serve.idle_unload_seconds, 60.0)
+
+    def test_serve_window_parses(self):
+        cfg = self._load('\n[[service]]\nname = "night"\npolicy = "on-demand"\n[service.serve]\nwindow = "01:00-08:00"\n[service.dispatch]\nkind = "command"\ncmd = "true"\n')
+        self.assertEqual(cfg.services[-1].serve.window, "01:00-08:00")
+
+    def test_window_bad_format_rejected(self):
+        for w in ("24:00-08:00", "1-8", "01:70-08:00"):
+            with self.assertRaises(ConfigError, msg=w):
+                self._load('\n[[service]]\nname = "night"\npolicy = "on-demand"\n[service.serve]\nwindow = "%s"\n[service.dispatch]\nkind = "command"\ncmd = "true"\n' % w)
+
+class TestWindowHolds(unittest.TestCase):
+    def test_day_window(self):
+        import datetime
+        dt = lambda h, m=0: datetime.datetime(2026, 1, 1, h, m)
+        self.assertTrue(window_holds("01:00-08:00", dt(3)))
+        self.assertFalse(window_holds("01:00-08:00", dt(8)))    # end exclusive
+        self.assertFalse(window_holds("01:00-08:00", dt(0)))
+        self.assertTrue(window_holds("01:00-08:00", dt(1)))     # start inclusive
+
+    def test_night_window_crosses_midnight(self):
+        import datetime
+        dt = lambda h: datetime.datetime(2026, 1, 1, h)
+        self.assertTrue(window_holds("22:00-06:00", dt(23)))
+        self.assertTrue(window_holds("22:00-06:00", dt(5)))
+        self.assertFalse(window_holds("22:00-06:00", dt(6)))
+        self.assertFalse(window_holds("22:00-06:00", dt(12)))

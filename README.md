@@ -174,7 +174,19 @@ curl -X POST http://HOST:8080/v1/jobs -d '{"service": "comfyui", "payload": {"pr
 curl http://HOST:8080/v1/jobs/f2095c5dbfa7     # state: queued|running|done|failed
                                                # eta_seconds counts down for running jobs
 curl -X DELETE http://HOST:8080/v1/jobs/f2095c5dbfa7   # cancel while queued
+curl http://HOST:8080/v1/plan?service=comfyui # negotiate first: admit | behind | next
 ```
+
+Services negotiate instead of preempting blindly. A `GET /v1/plan` answers
+before you owe the box a job: `admit` is `now`, `evicts:<names>`, `waits:<name>`
+(a tenant genuinely working), or `deferred:<service>` (its reservation window
+is open and has work); `behind` counts the requests still owed, `eta_seconds`
+the projected wait, and `next` tells you whether to send the following one or
+hold. A `POST /v1/jobs` folds the same verdict into its 202.
+
+The window comes from config — `[service.serve] window = "01:00-08:00"` —
+and only defers strangers while its own queue is non-empty; may or may not
+cross midnight.
 
 Per-service queues dispatch FIFO; an `idle` service simply waits for a quiet
 gate. Every finished job updates the ETA estimate from its measured runtime.

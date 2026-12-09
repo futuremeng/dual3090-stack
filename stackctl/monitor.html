@@ -55,18 +55,23 @@
   @keyframes wire { from { background-position: -40% 0; } to { background-position: 140% 0; } }
 
   /* ---------- wiring: the signal chain, console language ---------- */
-  /* ---------- vitals: the whole machine, one strip ---------- */
+  /* ---------- vitals: key numbers, big, one strip of panels ---------- */
   #vitals { border-bottom: 1px solid var(--hair); }
-  #vitals .wrap { display: flex; flex-wrap: wrap; gap: 7px 26px; align-items: center; padding: 9px 32px 10px; }
-  .vital { display: flex; flex-direction: column; gap: 1px; }
-  .vital > span:first-child { font-size: 9.5px; color: var(--steel); }
-  .vital b { font: 600 12.5px var(--num); font-variant-numeric: tabular-nums; color: var(--ivory); }
-  .vital b.warn { color: var(--alert); }
-  .vital b.hot { color: var(--phos); }
-  .vital .vbar { display: block; block-size: 3px; inline-size: 88px; border-radius: 2px; background: var(--surface2); overflow: hidden; margin-top: 2px; }
-  .vital .vbar > span { display: block; block-size: 100%; border-radius: 2px; background: var(--safe); }
-  .vital .vbar > span.warn { background: var(--phos); }
-  .vital .vbar > span.danger { background: var(--alert); }
+  #vitals .wrap { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 32px 16px; }
+  .metric { flex: 1 1 0; min-inline-size: 168px; background: var(--surface); border: 1px solid var(--hair2); border-radius: 10px; padding: 12px 16px 13px; display: flex; flex-direction: column; }
+  .metric .m-label { font-size: 9.5px; color: var(--steel); }
+  .metric .m-num { margin-top: 6px; display: flex; align-items: baseline; gap: 6px; }
+  .metric .m-num b { font: 800 27px/1 var(--num); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--ivory); }
+  .metric .m-num small { font-size: 11.5px; color: var(--steel); font-weight: 600; }
+  .metric .m-sub { margin-top: 7px; font-size: 10.5px; color: var(--steel); }
+  .metric.good .m-num b { color: var(--safe); }
+  .metric.hot .m-num b { color: var(--phos); }
+  .metric.alert .m-num b { color: var(--alert); }
+  .metric .mbar { margin-top: 9px; block-size: 4px; border-radius: 2px; background: var(--surface2); overflow: hidden; }
+  .metric .mbar > span { display: block; block-size: 100%; border-radius: 2px; background: var(--safe); }
+  .metric .mbar > span.warn { background: var(--phos); }
+  .metric .mbar > span.danger { background: var(--alert); }
+  .m-ledger { flex-basis: 100%; font-size: 11px; color: var(--phos); font-variant-numeric: tabular-nums; }
 
   /* ---------- reservations: a 24 h rail, config as truth ---------- */
   #windows { border-bottom: 1px solid var(--hair); }
@@ -173,7 +178,13 @@
     #tally .wrap { padding-top: 8px; padding-bottom: 8px; gap: 14px; }
     #tally h1 { font-size: 18px; }
     #tally p { margin-top: 1px; font-size: 11.5px; }
-    #vitals .wrap { padding: 6px 32px 7px; gap: 5px 20px; }
+    #vitals .wrap { padding: 8px 32px 9px; gap: 8px; }
+    .metric { padding: 7px 12px 8px; min-inline-size: 138px; }
+    .metric .m-num { margin-top: 3px; gap: 5px; }
+    .metric .m-num b { font-size: 17px; }
+    .metric .m-num small { font-size: 10px; }
+    .metric .m-sub { margin-top: 3px; font-size: 9.5px; }
+    .metric .mbar { margin-top: 5px; block-size: 3px; }
     #windows .wrap { padding: 6px 32px 2px; }
     #windows h2 { display: none; }
     .railrow { padding: 1px 0; }
@@ -262,41 +273,59 @@ function renderTally(data) {
 }
 
 /* ---------- wiring: who watches whom, who yields to whom ---------- */
-/* ---------- vitals: aggregate state, one strip ---------- */
+/* ---------- vitals: key numbers, big, one strip of panels ---------- */
 function renderVitals(data) {
   const elm = el("vitals");
   if (!elm) return;
   const svcs = data.services || [];
-  const up = svcs.filter(s => s.active).length;
+  const upList = svcs.filter(s => s.active);
   const gw = (data.gateway || {}).services || {};
   let queued = 0, running = 0, done = 0, failed = 0;
   for (const k in gw) { const g = gw[k]; queued += g.queued || 0; running += g.running || 0; done += g.done_total || 0; failed += g.failed_total || 0; }
-  const chip = (label, value, cls) => `<div class="vital"><span>${label}</span><b${cls ? ` class="${cls}"` : ""}>${value}</b></div>`;
-  const bar = (pct, cls) => `<span class="vbar"><span class="${cls || ""}" style="inline-size:${Math.min(100, pct).toFixed(1)}%"></span></span>`;
+  const panel = (label, num, unit, sub, cls, barHtml) => `<div class="metric${cls ? " " + cls : ""}">
+    <span class="m-label">${label}</span>
+    <div class="m-num"><b>${num}</b>${unit ? `<small>${unit}</small>` : ""}</div>
+    ${sub ? `<span class="m-sub">${sub}</span>` : ""}
+    ${barHtml || ""}
+  </div>`;
+  const bar = (pct, cls) => `<span class="mbar"><span class="${cls || ""}" style="inline-size:${Math.min(100, pct).toFixed(1)}%"></span></span>`;
   const out = [];
-  out.push(chip("services up", `${up} / ${svcs.length}`));
   const g = data.gate;
-  if (g) out.push(chip("gate", g.gate === "idle" ? "open" : g.gate === "busy" ? `protecting ${(g.busy || [])[0] || "haru"}` : g.gate, g.gate === "busy" ? "hot" : ""));
-  out.push(chip("jobs", running ? `${running} running · ${queued} queued` : queued ? `${queued} queued` : "none"));
-  out.push(chip("gateway", `done ${done}${failed ? ` · failed ${failed}` : ""}`));
+  const gs = g ? g.gate : "unknown";
+  if (gs === "busy") {
+    out.push(panel("gate", "busy", "", `protecting ${(g.busy || [])[0] || "haru"} — tenants stand down`, "hot"));
+  } else if (gs === "idle") {
+    out.push(panel("gate", "open", "", "no call live — batch may run", "good"));
+  } else {
+    out.push(panel("gate", "?", "", "no state file — is stack-gate running?", "alert"));
+  }
+  out.push(panel("services up", String(upList.length), `of ${svcs.length}`,
+    upList.length ? esc(upList.map(s => s.name).join(" · ")) : "everyone is in the wings"));
+  out.push(panel("jobs in flight", String(running || queued), running ? "running" : queued ? "queued" : "",
+    running ? `plus ${queued} waiting` : queued ? "waiting for a quiet gate" : "queue empty",
+    (running || queued) ? "hot" : ""));
+  out.push(panel("gateway", done ? done.toLocaleString("en-US") : "0", "done",
+    failed ? `failed ${failed} — check /v1/jobs` : "no failures recorded", failed ? "alert" : done ? "good" : ""));
   for (const g2 of data.gpu || []) {
     const pct = g2.total_mib ? (g2.used_mib / g2.total_mib) * 100 : 0;
-    const cls = pct > 95 ? "danger" : pct > 80 ? "warn" : "";
-    const bcls = pct > 95 ? "warn" : pct > 80 ? "hot" : "";
-    out.push(`<div class="vital"><span>gpu ${g2.index} vram · util ${g2.util_pct}%</span><b class="${bcls}">${GiB(g2.used_mib)}/${GiB(g2.total_mib)} GiB</b>${bar(pct, cls)}</div>`);
+    const cls = pct > 95 ? "alert" : pct > 80 ? "hot" : "";
+    out.push(panel(`gpu ${g2.index} · vram`, GiB(g2.used_mib), `of ${GiB(g2.total_mib)} GiB`,
+      `utilization ${g2.util_pct}%`, cls, bar(pct, pct > 95 ? "danger" : pct > 80 ? "warn" : "")));
   }
   const m = data.memory || {};
   if (m.mem_total_bytes) {
     const used = m.mem_total_bytes - (m.mem_available_bytes || 0);
     const pct = (used / m.mem_total_bytes) * 100;
-    out.push(`<div class="vital"><span>memory</span><b>${gib(used)}/${gib(m.mem_total_bytes)} GiB</b>${bar(pct, pct > 90 ? "warn" : "")}</div>`);
+    const sw = m.swap_total_bytes ? ` · swap ${gib(m.swap_total_bytes - m.swap_free_bytes)}` : "";
+    out.push(panel("memory", gib(used), `of ${gib(m.mem_total_bytes)} GiB`,
+      `model cache lives here${sw}`, pct > 90 ? "hot" : "", bar(pct, pct > 90 ? "warn" : "")));
   }
   const sched = data.scheduler || {};
   const led = [];
   if ((sched.evicted || []).length) led.push("out: " + sched.evicted.join(", "));
   if (sched.waking && Object.keys(sched.waking).length) led.push("returning: " + Object.keys(sched.waking).join(", "));
   if ((sched.self_unloaded || []).length) led.push("unloaded: " + sched.self_unloaded.join(", "));
-  if (led.length) out.push(chip("ledger", esc(led.join(" · ")), "hot"));
+  if ((sched.evicted || []).length || led.length) out.push(`<div class="m-ledger">ledger · ${esc(led.join(" · ")) || "settled"}</div>`);
   elm.innerHTML = `<div class="wrap">${out.join("")}</div>`;
 }
 

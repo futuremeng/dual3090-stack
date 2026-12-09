@@ -322,7 +322,33 @@ class Gateway:
                         pass
                     self._succeed(job, body)
                 elif spec.fail_match and spec.fail_match in body:
-                    self._fail(job, body[:500])
+                    self._fail(job, self._extract_error(body, job.remote_id))
+
+    @staticmethod
+    def _extract_error(body: str, remote_id: str | None) -> str:
+        """ComfyUI failures carry the real cause deep in status.messages;
+        dumping body[:500] hands the caller back the prompt graph instead."""
+        try:
+            data = json.loads(body)
+            if isinstance(data, dict) and remote_id in data:
+                data = data[remote_id]
+            if isinstance(data, dict):
+                msgs = (data.get("status") or {}).get("messages") or []
+                parts = []
+                for m in msgs:
+                    if isinstance(m, list) and len(m) > 1 and m[0] == "execution_error":
+                        payload = m[1] if isinstance(m[1], dict) else {}
+                        parts.append(
+                            "{}: {}".format(
+                                payload.get("exception_type", "error"),
+                                str(payload.get("exception_message", ""))[:200],
+                            )
+                        )
+                if parts:
+                    return "; ".join(parts)
+        except (json.JSONDecodeError, AttributeError, TypeError):
+            pass
+        return body[:500]
 
     def _succeed(self, job: Job, body: str) -> None:
         with self._lock:

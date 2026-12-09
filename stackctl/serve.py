@@ -64,6 +64,7 @@ class ServeServer:
         self._run = run or self._shell
         self._evicted: set[str] = set()
         self._evict_last: dict[str, float] = {}
+        self._evict_tries: dict[str, int] = {}
         self._unloaded: dict[str, float] = {}   # service → last job stamp we self-unloaded for
         self._monotonic = time.monotonic
         self._restore_after = 0.0
@@ -120,6 +121,7 @@ class ServeServer:
             return True
         need_mib = int(need * 1024)
         if free >= need_mib:
+            self._evict_tries.clear()  # admission succeeded: forget the tries
             return True
         with self._lock:
             others = [dict(e) for e in self._snapshot.get("services", [])]
@@ -131,12 +133,6 @@ class ServeServer:
             if not set(ogpus) & set(service.gpus):
                 continue
             s = self._service(name)
-            cmd = (s.on_busy or s.stop_cmd) if s else None
-            if cmd is None:
-                unit = self._unit_of(s)
-                cmd = f"systemctl --user stop {unit}" if unit else None
-            if not cmd:
-                continue
             evicted = name in self._evicted
             if not evicted:
                 if other.get("busy"):
@@ -146,9 +142,24 @@ class ServeServer:
             now = self._monotonic()
             if now - self._evict_last.get(name, 0.0) < 10:
                 continue  # evicted seconds ago; VRAM frees asynchronously
+            tries = self._evict_tries.get(name, 0) + 1
             self._evict_last[name] = now
+            self._evict_tries[name] = tries
             self._evicted.add(name)
-            log.info("vram admission: %s %s for %s", "retry-evicting" if evicted else "evicting", name, service.name)
+            evicted = tries > 1
+            # A soft hook is a request; a hard stop is a fact. ComfyUI's
+            # /free moved 19 GB once and 3.5 GB another time — after three
+            # requests that moved nothing, stop the unit instead.
+            unit = self._unit_of(s)
+            if tries >= 4 and s is not None:
+                cmd = s.stop_cmd or (f"systemctl --user stop {unit}" if unit else None)
+            else:
+                cmd = (s.on_busy or s.stop_cmd) if s else None
+                if cmd is None and unit:
+                    cmd = f"systemctl --user stop {unit}"
+            if not cmd:
+                continue
+            log.info("vram admission: %s %s for %s", "hard-stopping" if cmd and "stop" in cmd and tries >= 4 else ("retry-evicting" if evicted else "evicting"), name, service.name)
             try:
                 self._run(cmd)
             except Exception:  # noqa: BLE001
@@ -208,6 +219,8 @@ class ServeServer:
                 except Exception:  # noqa: BLE001
                     log.exception("restore %s failed", name)
             self._evicted.discard(name)
+            self._evict_tries.pop(name, None)   # a fresh eviction starts soft
+            self._evict_last.pop(name, None)
         if deferred:
             self._restore_after = self._monotonic() + 10
 

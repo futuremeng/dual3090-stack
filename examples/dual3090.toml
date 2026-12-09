@@ -130,24 +130,33 @@ stop_cmd = "systemctl stop stack-jev-train"
 
 # --------------------------------------------------------------------------
 # On-demand: stackctl never touches these; they just get CPU pinning if they
-# already run as units. Strata's 121 GB Qwen3.8 pack cannot coexist with
-# Haru on 2x24 GB — stop Haru (systemctl stop stack-haru) to run it.
+# already run as units. Strata is the LLM backup: normally dormant, it takes
+# over when Haru is unavailable. Its 121 GB Qwen pack is mmap-resident (≈26 GB
+# RAM), but it must push Haru's host-resident experts out while it runs.
 # --------------------------------------------------------------------------
 [[service]]
 name = "strata"
 policy = "on-demand"
 cpu = "batch"
 unit = "strata-server.service"
+gpus = "0,1"    # engine works mainly on 0; card 1's 0.3 GB context buffer
+                # vacates together with card 0 when admission evicts Haru
+vram_gib = 5    # measured 4.9 GiB — weights stream from RAM, activations live on the card
 
 [service.relations]
 blocks = ["haru"]
-note = "121 GB model pack must evict Haru's resident experts — stop stack-haru first"
+note = "121 GB model pack must evict Haru's resident experts — a job self-bootstraps (gateway evicts Haru, restores it after drain)"
 
 # served through the gateway: a chat job cold-starts Strata by itself —
 # stop Haru, launch strata-server, poll /health until the model is loaded.
 [service.serve]
 when = "any"
 avg_job_seconds = 60
+min_free_gib = 5           # admission: 5 GiB free on its cards before a job
+                           # may dispatch; short? evict idle co-tenants first
+idle_unload_seconds = 60   # backup duty: queue quiet for 60 s → stop itself,
+                           # handing cards and RAM back to Haru; rearms for
+                           # the next job
 
 [service.dispatch]
 kind = "command"  # payload JSON {"messages": [...]} goes in on stdin

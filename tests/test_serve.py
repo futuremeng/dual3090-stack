@@ -226,6 +226,41 @@ class TestServeHTTP(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+    def test_escalates_to_hard_stop_after_three_soft_tries(self):
+        # ComfyUI's /free moved 19 GB once and 3.5 GB another time. After
+        # three requests that freed nothing, admission stops the unit.
+        server, cmds, comfy = self._server()
+        clock = [1000.0]
+        server._monotonic = lambda: clock[0]
+        server._admit(comfy)                    # first pass: unit-stop haru, "free" extra
+        self.assertEqual(cmds, ["systemctl --user stop stack-haru.service", "free"])
+        frees = 0
+        for _ in range(3):
+            clock[0] += 11
+            cmds.clear()
+            server._admit(comfy)
+            frees += sum(1 for c in cmds if c == "free")
+        self.assertEqual(frees, 3)              # tries 2-4: soft hook, three times
+        cmds.clear()
+        clock[0] += 11
+        server._admit(comfy)                    # try 5: escalate
+        self.assertIn("systemctl --user stop stack-extra.service", cmds)
+        self.assertNotIn("free", cmds)
+
+    def test_successful_admission_forgets_the_tries(self):
+        server, cmds, comfy = self._server()
+        server._evict_tries["extra"] = 3
+
+        class FreeingCol:
+            def gpu(self):
+                return [
+                    {"index": 0, "used_mib": 1200, "total_mib": 24576, "util_pct": 0, "name": "3090"},
+                    {"index": 1, "used_mib": 500, "total_mib": 24576, "util_pct": 0, "name": "3090"},
+                ]
+        server.collector = FreeingCol()
+        self.assertTrue(server._admit(comfy))   # 23 GiB free ≥ 16
+        self.assertEqual(server._evict_tries, {})
+
 
 class TestIdleUnload(unittest.TestCase):
     """Backup duty: a served service with idle_unload_seconds takes itself
@@ -290,3 +325,4 @@ class TestIdleUnload(unittest.TestCase):
         clock[0] += 56
         server._self_unload()
         self.assertEqual(len(cmds), 2)        # rearmed: stops a second time
+

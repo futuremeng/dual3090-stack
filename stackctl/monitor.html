@@ -16,7 +16,7 @@
   * { box-sizing: border-box; }
   html { color-scheme: dark; }
   body { margin: 0; background: var(--ink); color: var(--ivory); font: 14px/1.5 var(--sans); }
-  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+  .wrap { max-width: 1920px; margin: 0 auto; padding: 0 32px; }
   a { color: inherit; }
 
   /* ---------- tally: the one loud thing ---------- */
@@ -67,12 +67,6 @@
   .metric.alert .m-num b { color: var(--alert); }
   .metric .spark { display: block; margin-top: 12px; block-size: 24px; inline-size: 100%; }
   .metric .m-sub { display: block; margin-top: 8px; font-size: 10.5px; color: var(--steel); }
-  #vitals .ribbon { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 14px; }
-  .rib { font-size: 11.5px; color: var(--steel); display: inline-flex; align-items: center; gap: 7px; }
-  .rib b { color: var(--ivory); font-weight: 600; font-variant-numeric: tabular-nums; }
-  .rdot { width: 7px; height: 7px; border-radius: 50%; background: var(--safe); flex: none; }
-  .rdot.warn { background: var(--phos); }
-  .rdot.off { background: var(--steel); }
   @media (max-width: 1180px) { #vitals .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
   /* ---------- reservations: a 24 h rail, config as truth ---------- */
@@ -189,8 +183,6 @@
     .metric .spark { margin-top: 5px; block-size: 14px; }
     .metric .m-sub { margin-top: 4px; font-size: 9.5px; }
     .metric .m-sub + .m-sub { display: none; }
-    #vitals .ribbon { margin-top: 7px; gap: 4px 20px; }
-    .rib { font-size: 10px; }
     #windows .wrap { padding: 6px 32px 2px; }
     #windows h2 { display: none; }
     .railrow { padding: 1px 0; }
@@ -318,6 +310,22 @@ function renderVitals(data) {
   </div>`;
   const sub = (t) => `<span class="m-sub">${t}</span>`;
   const out = [];
+  const g = data.gate;
+  const gs = g ? g.gate : "unknown";
+  if (gs === "busy") {
+    out.push(card("gate", "busy", "", "",
+      sub(`protecting ${(g.busy || [])[0] || "haru"} — tenants stand down`) + sub("a live call owns the window"),
+      "hot"));
+  } else if (gs === "idle") {
+    out.push(card("gate", "open", "", "",
+      sub("no call live — batch may run") + sub("callers take the machine first")));
+  } else {
+    out.push(card("gate", "?", "", "",
+      sub("no state file") + sub("is stack-gate running?"), "alert"));
+  }
+  out.push(card("services up", String(upList.length), `of ${svcs.length}`, "",
+    sub(upList.length ? esc(upList.map(s => s.name).join(", ")) : "everyone is in the wings") +
+    sub(`${svcs.length - upList.length} on call, not resident`)));
   out.push(card("jobs in flight", running || queued ? String(running || queued) : "0",
     running ? "running" : queued ? "queued" : "",
     spark("jobs", "#78c98b", false),
@@ -332,25 +340,25 @@ function renderVitals(data) {
       sub(`utilization ${g2.util_pct}%`),
       pct > 95 ? "alert" : pct > 80 ? "hot" : ""));
   }
-  if (m0.mem_total_bytes) {
-    const used = m0.mem_total_bytes - (m0.mem_available_bytes || 0);
-    const pct = (used / m0.mem_total_bytes) * 100;
-    const sw = m0.swap_total_bytes ? ` · swap ${gib(m0.swap_total_bytes - m0.swap_free_bytes)}` : "";
-    out.push(card("memory", gib(used), `of ${gib(m0.mem_total_bytes)} GiB`,
+  const m0x = data.memory || {};
+  if (m0x.mem_total_bytes) {
+    const used = m0x.mem_total_bytes - (m0x.mem_available_bytes || 0);
+    const pct = (used / m0x.mem_total_bytes) * 100;
+    const sw = m0x.swap_total_bytes ? ` · swap ${gib(m0x.swap_total_bytes - m0x.swap_free_bytes)}` : "";
+    out.push(card("memory", gib(used), `of ${gib(m0x.mem_total_bytes)} GiB`,
       spark("mem", pct > 90 ? "#f2a33c" : "#78c98b", true),
       sub("model cache lives here") + sub(`haru + comfyui weights${sw}`),
       pct > 90 ? "hot" : ""));
   }
-  // discrete states: a dot and a few words, the reference's own shape
   const sched = data.scheduler || {};
   const led = [];
   if ((sched.evicted || []).length) led.push("out: " + sched.evicted.join(", "));
   if (sched.waking && Object.keys(sched.waking).length) led.push("returning: " + Object.keys(sched.waking).join(", "));
   if ((sched.self_unloaded || []).length) led.push("unloaded: " + sched.self_unloaded.join(", "));
-  const rib = [];
-  rib.push(`<span class="rib"><i class="rdot${upList.length ? "" : " off"}"></i>services up <b>${upList.length}/${svcs.length}</b>${upList.length ? " · " + esc(upList.map(s => s.name).join(", ")) : " · everyone in the wings"}</span>`);
-  rib.push(`<span class="rib"><i class="rdot${led.length ? " warn" : ""}"></i>scheduler <b>${led.length ? "active" : "settled"}</b>${led.length ? " · " + esc(led.join(" · ")) : " · nothing evicted, nothing returning"}</span>`);
-  elm.innerHTML = `<div class="wrap"><div class="metrics">${out.join("")}</div><div class="ribbon">${rib.join("")}</div></div>`;
+  out.push(card("scheduler", led.length ? "active" : "settled", "", "",
+    sub(led.length ? esc(led.join(" · ")) : "nothing evicted, nothing returning") +
+    sub(led.length ? "restore is waiting on free VRAM" : "gateway, eviction and restore all quiet")));
+  elm.innerHTML = `<div class="wrap"><div class="metrics">${out.join("")}</div></div>`;
 }
 
 /* ---------- reservations: the declared day ---------- */

@@ -221,12 +221,13 @@ function renderWiring(data) {
     }
     const vramLine = s.vram_gib ? `\nVRAM in use: ${s.vram_mib != null ? (s.vram_mib / 1024).toFixed(1) : "?"} of ${s.vram_gib} GiB declared footprint` : "";
     const memLine = s.rss_gib ? `\nRAM: ${s.rss_gib.toFixed(1)} GiB resident${s.cpu_pct != null ? ` · ${s.cpu_pct >= 10 ? Math.round(s.cpu_pct) : s.cpu_pct.toFixed(1)}% cpu now` : ""}` : "";
+    const upInline = g.w >= 280 ? up : "";
     return `<g role="img" aria-label="${esc(s.name)}, ${status}${up}">
       <title>${esc(s.name)} — ${status}${up}${vramLine}${memLine}${s.relations && s.relations.note ? "\n" + esc(s.relations.note) : ""}</title>
       <rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="10" fill="var(--surface)" stroke="var(--hair2)"/>
       <circle cx="${g.x + 20}" cy="${g.y + 24}" r="5" fill="${lamp}"/>
       <text x="${g.x + 34}" y="${g.y + 29}" font-size="15" font-weight="700">${esc(s.name)}</text>
-      <text x="${g.x + g.w - 14}" y="${g.y + 28}" text-anchor="end" font-size="11" fill="var(--steel)">${status}${up}</text>
+      <text x="${g.x + g.w - 14}" y="${g.y + 28}" text-anchor="end" font-size="11" fill="var(--steel)">${status}${upInline}</text>
       ${showSub ? `<text x="${g.x + 20}" y="${g.y + 50}" font-size="11.5" fill="var(--steel)">${esc(sub)}</text>` : ""}
       ${seg}
     </g>`;

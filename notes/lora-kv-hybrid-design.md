@@ -1,3 +1,5 @@
+> **正典已迁至 narrativeos/narrative-stack**（`notes/lora-kv-hybrid-design.md`，2026-12-14 迁入，正文未动，仅顶部多一行来源脚注）。本文件自此留档不再演进；后续修订以 narrative-stack 侧为准（那边已按 KnowledgeUnit 命名抽象化，见其 ADR 0002）。
+
 # LoRA + KV 混合的课程内容服务：设计、评估与两平台测试计划（2026-12-14）
 
 **要解决的问题**（主人 12-14 的目标陈述，本文的设计权重以此为准，高于任务书原文）：

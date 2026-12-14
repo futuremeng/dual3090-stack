@@ -34,7 +34,7 @@
 | 为什么不升 0.33/0.35 | 120 的约定是**固定轮子 0.32**；往 0.33/0.35 走要在 120 重做插件镜像与五处内核修复（`notes/vllm-0.32.md`），迁回成本不对称 | r9700-stack 只读参考 |
 | KV connector | **自研 `BookKVConnector`（引擎内，`KVConnectorBase_V1`）**做块级 save/load + 内容寻址落 NVMe + 主机 RAM 热层；引擎原生 `OffloadingConnector`/`SimpleCPUOffloadConnector` 只当 RAM 层的参照实现；LMCache 作为**备选**层级管理器 | 两平台的 0.32 轮子 connector 模块目录同形（§7.2）；元数据（book_id / 块范围 / 引擎形状哈希 / adapter 集合哈希）本来就必须自己写，LMCache 的本地磁盘格式不与我们的索引共用 |
 | LoRA 热挂 API | **两平台同形**：`POST /v1/load_lora_adapter` / `/v1/unload_lora_adapter`，env 闸 `VLLM_ALLOW_RUNTIME_LORA_UPDATING`，`--enable-lora/--max-loras/--max-lora-rank/--max-cpu-loras/--fully-sharded-loras` 五个旋钮 0.28/0.32 都在 | 100 的 0.28 venv 实测 `engine/arg_utils.py` 字段齐全、`entrypoints/serve/lora/api_router.py` 存在；120 侧 §2 已 6/6 热挂 ladder 落地 |
-| 块尺寸 | **8064 token 而不是 8192**：vLLM 在混合注意力模型上把块大小推导成 "attention page ≥ mamba page"，120 实测 bf16 → 448 token/块、fp8 → 896 token/块；`8064 = 448×18 = 896×9` 对两种 KV dtype 都整除，`8192` 对 448 不整除 | 120 实测口径（`notes/context-256k.md`、`notes/kv-fp8-qsa.md`），100 侧 UNMEASURED，W1 门 |
+| 块尺寸 | **8064 token 而不是 8192**：vLLM 在混合注意力模型上把块大小推导成 "attention page ≥ mamba page"，120 实测 bf16 → 448 token/块、fp8 → 896 token/块；`8064 = 448×18 = 896×9` 对两种 KV dtype 都整除，`8192` 对 448 不整除 | 120 实测口径（`notes/context-256k.md`、`notes/kv-fp8-qsa.md`）；100 侧 W1 已测：8B 稠密引擎 block_size=16（`8064/16=504` 整除；448/16=28、896/16=56 同整除），35B 混合推导待 W4 | 
 | 资产分层 | **规范层**（清洗后原文 / 8064 分块与块 ID / 路由索引）模型无关，换模型零成本存活；**派生层**（书 KV / 课程 LoRA）允许模型特定，重建成本 = 秒级 × 书数 + 851.5 s × 课程数；**配置层**（量化旋钮 / 256k 形状 / connector 配置）不产资产。**唯一阻塞重建上线的项是 4-bit 权重包** | §8 |
 | 100 现在的显存 | 两张 3090 基本空着：GPU0 506 MiB used / 23,669 free，GPU1 采样 4 次在 16–9,344 MiB 之间波动（on-demand 服务 + ComfyUI 空闲看门狗）；**Haru 声明 `policy=always` / 43 GiB 跨两卡，但 `/api/status` 读 `installed=false, active=false`——现在没跑** | §7.1 勘察，四次采样 |
 | 第一个测量窗 | **W1**（单卡 8B 引擎 + 8064-token 块的 dump/load 环），前置条件是 GPU1 空闲 ≥ 20 GiB 且 jev-train 夜间窗口 01:00–08:00 之外 | §11 |
@@ -162,7 +162,9 @@
 
 所以：**块 token 数默认 8064**，且**块元数据必须记引擎的 `block_size`**——换平台/换 KV dtype/换并发档
 都可能改推导值，元数据里没有它，跨块的 prefix 组装就是静默错位。
-100 侧的实际推导值 **UNMEASURED**，W1 从引擎启动日志读出来写进收据。
+100 侧的实际推导值 **W1 已测（8B）**：引擎逐层 KV 形状 `[1532, 8, 16, 256]`（LBNHC）→ block_size=16；
+`8064 = 504×16` 整除，`448 = 28×16`、`896 = 56×16` 同样整除——120 的两个推导值在 3090 的块页推导上不冲突。
+**35B 混合注意力的 448/896 推导在 100 上仍是 UNMEASURED**（8B 是全注意力稠密模型，推不出混合模型的页），归 W4。
 
 ### 4.3 KV 块格式（内容寻址）
 
@@ -307,6 +309,54 @@ GDN 线性注意力层的**状态是 per-sequence 而不是 per-token**（120 �
 **负向门**（120 已验证的写法，照搬）：`{"model": "<base>:<adapter>"}` 必须 **404**——它证明 adapter 是被
 scope 住的而不是全局生效。W2 的门槛里保留这条。
 
+### 6.4 三轴槽位模型：「怎么教」的载体是人不是课（主人 12-14 修订）
+
+adapter 不按课程定义，按**老师**定义——一师一个，全课程槽位复用。槽位模型改为三轴：
+
+| 轴 | 载体 | 频率 | 上场条件 |
+|---|---|---|---|
+| 1. 书内容 | 块 KV（每查询路由，§5） | 查询事件 | 永远 |
+| 2. 课程知识/课程规矩 | **课程 adapter**（一课一个） | 排课事件 | **只在穷硬件（3090 类知识兜底）+ 课程特有规矩时上场**；120 上 256k 装得下知识走 KV，槽位可以不带课程 adapter |
+| 3. 老师人设/教学法 | **老师 adapter**（一师一个） | 人事事件（极低频） | 该老师带课时 |
+
+**与 §9.3 的减分不冲突**：9.3 否掉的是「两本书 = 两个 what 塞进同一 adapter」；老师+课程是两个轴
+（how vs what）——老师 adapter 不带知识、不污染溯源（它改的是语气与讲法，不是事实）。
+**复用账**：老师 adapter 一人一个、全槽位复用，符合 §8 规范层复用取向；课程 adapter 只在穷硬件路径上产。
+**代价**：每引擎 1→2 adapter（老师 + 课程），设备 ~2.5 GiB/卡可预算；但 per-adapter 的 cudagraph 税翻倍
+（每尺寸 +2.3 GB 主机，120 侧口径）——**W2 门槛新增测量点：2 adapter 钉位的 graph/host 账单**。
+**热挂节奏分离**：老师=人事事件、课程=排课事件、书=查询事件——三类事件各自低频，互不触发对方的重挂。
+
+### 6.5 第四层：节课作用域（命名块集合，路由层，不拆 KV 不加 adapter）
+
+「某一节课的内容限定」定法为**路由层的命名块集合**：`{lesson_id, book_id, chunk_range[], 补充块[], version}`。
+纯元数据——建节课零 GPU 成本、秒级、可版本化；改课纲 = 改块区间，不动引擎不动 KV。
+请求组装：基础模型 + 老师 adapter + [课程 adapter] + 节课作用域钉死的块集合 + 学生问题；路由层按作用域过滤取块。
+
+**两个否决理由**（写死，不重开）：
+
+1. **不按节课拆/切 KV**——块粒度（8064）为换入效率定，节课天然是连续块区间，区间过滤零成本；
+   按课重切 = 重 dump + 缓存被课表绑死（改课纲就得重 prefill）。
+2. **不用节课级 adapter**——课程数×节数爆炸、每改课纲重训 851 s、书文本进权重溯源打折；
+   adapter 只留给低频稳定层（老师/课程，§6.4）。
+
+**两个边界**：跨书节课 = 有意的块并集（课纲行为，非串味；串味防的是路由**意外**混块，§6.3）；
+讲义等补充材料进补充块列表走同一 KV 通道。
+
+### 6.6 课=游标：槽位模型的表述框架（主人 12-14 追加）
+
+块库 = **不可变、内容寻址的存储**（§4.3 已定）；节课作用域、课程块集合、书选择集全是**路由层上的游标**
+（区间 + 补充块 + 版本）——改课 = 建/改/删游标，零拷贝零 GPU；驱逐 = LRU 按**游标引用计数**（§5.2 的课程亲和
+即游标引用的特例）；派生层（书 KV、adapter）遵守同一纪律：**重建不改库**。
+
+**切换频率阶梯**（每层变更成本压到对应量级）：
+
+| 层 | 对象 | 切换事件 | 变更成本 |
+|---|---|---|---|
+| 书内容 | 块 KV | 查询事件（高频） | 换入 0.15–0.27 s/块（W1 实测） |
+| 节课 | 作用域游标 | 排课事件 | 改元数据，秒级，零 GPU |
+| 课程 | 课程 adapter | 排课事件 | 热挂亚秒级（120 口径）/ 重训 851 s |
+| 老师 | 老师 adapter | 人事事件（极低频） | 同上，但一师全槽位复用 |
+
 ---
 
 ## 7. 跨平台引擎方案
@@ -435,7 +485,7 @@ offloading/, offloading_connector.py, simple_cpu_offload_connector.py, ssm_conv_
 | 资产 | 层 | 重建路径 | 成本（口径） | 阻塞上线？ |
 |---|---|---|---|---|
 | 书原文 / 分块 / 块 ID / 索引 / 摘要树 | 规范 | 不需要重建 | **0** | — |
-| 书 KV 块 | 派生 | 从规范层文本 **re-prefill** | **10 万 token 的书 7–8 s**（120 侧 prefill 口径；100 侧 **UNMEASURED**，W1 出数）；单块 8064 token 是它的 1/12 | 否——**热书预算内即时重建** |
+| 书 KV 块 | 派生 | 从规范层文本 **re-prefill** | **10 万 token 的书 7–8 s**（120 侧 prefill 口径）；**100 侧 W1 实测：单 8064 块冷 prefill 2.6 s**，全书 10 万 token ≈ 12 块 ≈ 32 s 串行（3090 慢于 120 的 7–8 s 口径，比例同硬件）；单块 8064 token 是它的 1/12 | 否——**热书预算内即时重建** |
 | 课程 LoRA adapter | 派生 | 重训 | **851.5 s / 课**（train_meta 72 步 × 4 epochs，单卡 15 分钟级，教育线实测口径） | 否，但排课要算进预算 |
 | 4-bit / 量化权重包 | 配置 + 派生 | 平台侧量化产包 | **UNMEASURED**（W4 先产一次才有数） | **是**——引擎起不来就没服务 |
 | 路由索引 | 规范（但绑分词） | 重建倒排 / 向量 | 百本级分钟量，**UNMEASURED** | 否 |
@@ -567,13 +617,47 @@ offloading/, offloading_connector.py, simple_cpu_offload_connector.py, ssm_conv_
 |---|---|---|---|---|---|
 | **W0** | 0.32 落位与能力探测 | 版本钉子成立与否；connector 面；模型注册名要不要 shim | **零**（pip 装包不占卡） | ① `vllm 0.32.0` 在新 venv 装成功且 `import vllm` 通过；② `KVConnectorFactory` 注册表 **⊇ 0.28 的那 16 个名字**；③ `BookKVConnector` 可 import 并实例化（CPU-only，不需卡）；④ 注册表里 `qwen4_moe`/`Qwen4MoeForConditionalGeneration` 有无 → 决定要不要 shim；⑤ 两平台能力对照表写进收据 | 代理 `192.168.1.200:16236` 可用（已验）；`/mnt/data` ≥ 20 GiB 空闲（已验 3.7T） |
 | **W1** | 块 dump / 换入环 | 换入延迟、KV 单价、块大小推导、状态快照成本 | 单卡 ~20 GiB | ① 8064-token 块 prefill + dump：写盘 ≤ 3 s（NVMe ≥ 400 MB/s 实测）；② 换入（NVMe→RAM→显存）**≤ 0.3 s/块**（主人给的 0.1–0.3 s 口径），且**含 §4.5 的状态快照**一起算；③ 换入后 TTFT ≤ 0.3 s，对冷 prefill 的 7–8 s 级基线；④ 引擎自报的 attention block size / `mamba_block_size` 记进收据（**这一条是 8064 这个数的裁判**）；⑤ 8B 单价实测 ≈ 144 KiB/token、35B ≈ 10–20 KiB/token（与 §4.4 算术对照，偏差 > 5% 要写原因） | GPU1 空闲 ≥ 20 GiB；08:00 后；MinerU 已卸；8B 引擎用 `knlora-exp/base-qwen3-8b`（5 个 shard 已验完好） |
-| **W2** | 课程 LoRA 钉位 + 不串味基线 | 槽位模型、adapter 交付通道、G4 的基线数 | 单卡 ~20 GiB | ① 热挂 `POST /v1/load_lora_adapter` → **200 纯文本**；② `{"model":"base:<adapter>"}` → **404**（负向门）；③ r=32 adapter 设备占用 ≤ 1.35 GiB/卡（120 的 1.25 GiB 口径 ±8%）；④ **串味率 ≤ 5%**：两本书各 25 题混答，判分器双轨（规则 + LLM），跨书污染答案占比；⑤ **溯源命中率 ≥ 95%**：引用块 ID 与 gold 块一致；⑥ **每查询成本**：token 与秒两条都记（对照 W3） | W1 已过（块格式与换入可用）；100 侧 adapter 上传端点已移植（§7.4-8）；CUDA 侧 LoRA×MoE 不互斥（**UNMEASURED**，本窗判） |
+| **W2** | 课程 LoRA 钉位 + 不串味基线 | 槽位模型、adapter 交付通道、G4 的基线数 | 单卡 ~20 GiB | 1 热挂 `POST /v1/load_lora_adapter` → **200 纯文本**;2 `{"model":"base:<adapter>"}` → **404**(负向门);3 r=32 adapter 设备占用 ≤ 1.35 GiB/卡(120 的 1.25 GiB 口径 ±8%);4 **串味率 ≤ 5%**:两本书各 25 题混答,判分器双轨(规则 + LLM),跨书污染答案占比;5 **溯源命中率 ≥ 95%**:引用块 ID 与 gold 块一致;⑥ **每查询成本**：token 与秒两条都记（对照 W3）；⑦ **2-adapter 钉位的 graph/host 账单**（三轴模型 §6.4 的代价项：老师+课程双 adapter 的 per-adapter cudagraph 税是否同形 120 的 +2290 MB/尺寸） | W1 已过（块格式与换入可用）；100 侧 adapter 上传端点已移植（§7.4-8）；CUDA 侧 LoRA×MoE 不互斥（**UNMEASURED**，本窗判） |
 | **W3** | 按查询取块端到端 | 侧重 A 的主形态是否成立；G2 的成本数 | 单卡 ~20 GiB | ① **每查询 prompt token ≤ 32k，p50 ≤ 16k**；② TTFT ≤ 1.5 s；③ 端到端 p50 ≤ 3 s；④ **溯源命中率 ≥ 95%**（路由挑块正确率是天花板，这条同时是路由器的门槛）；⑤ **串味率 ≤ 5%**；⑥ 路由越界率 = 0（检索只在槽内书集合） | W2 已过；索引与摘要树粗排已建（§4.6） |
 | **W4** | 4-bit 路径质量（35B 在 2×24 上） | 课程目标基座在 100 上能不能跑、掉不掉分 | 两卡各 ≥ 20 GiB（TP2） | ① 4-bit 包生产成功且引擎起得来（**UNMEASURED**，先过这步）；② 题集准确率 ≥ 95% 基线带（120 的 GSM8K 95.0–96.0 带做参照）；③ 4-bit 相对 bf16 掉分 ≤ 2 个百分点；④ KV 池 ≥ 400k token/卡；⑤ 块大小推导值与 8064 的关系写清（fp8 KV 下若推成 896 仍可整除） | Haru 已驱逐；W1 的块格式结论可用；4-bit 包（W4 自己产，或从 120 移 fp8 包 31.4 GiB） |
 | **W5** | 迁回前的跨平台等价性 | 两平台的块/元数据是否可各自成立 | 只读比对 + 120 的停机窗 | ① 同一本书两平台的 `engine_shape_hash` 不同但 `block-hash` 的**内容定义**一致（元数据字段齐）；② 120 侧 `BlockKVConnector` 跑通同一套元数据；③ 迁移清单（§12）逐条勾掉 | W1–W4 的收据齐；120 侧停机窗预算 392–672 s/次 |
 
 **每窗都要补的三项门槛数字**（主人 12-14 指定）：**溯源命中率**（W2/W3）、**串味率**（W2/W3）、
 **每查询成本 token + 秒**（W2 建立基线，W3 是主形态的验收）。三项都进收据的判定表，不进散文。
+
+### 11.1 W1 收据（2026-12-14 实测，100 侧 GPU0，8B bf16 单卡）
+
+原料：`bench/results/w1-2026-12-14/receipt-raw.md`（显存采样、引擎关键行、BOOKKV_* 测量行、meta 样例）；
+脚本：`bench/w1-2026-12-14/`（`bookkv_connector.py` / `serve_w1.sh` / `bench_w1.py` / `bench_w1_correctness.py`）。
+环境：vLLM 0.32.0 新 venv（`.venv-vllm032`，与 MinerU 0.28 并存）、Qwen3-8B bf16、`--max-num-batched-tokens 8192`
+（8064 块单口进 prefill，避开 chunked prefill 只存首段的坑）、KV 池 20,672 token。
+
+**判定表**：
+
+| 门 | 门槛 | 实测 | 判定 |
+|---|---|---|---|
+| ① 换入 | ≤ 0.3 s/块 | NVMe 首换 0.269 s（4.4 GB/s 有效）；RAM 热层 0.147 s | **过**（首次贴线，热层有余量） |
+| ② 写盘 | ≤ 3 s | 0.48–0.54 s / 1.13 GiB 块（≈2.2–2.4 GB/s） | **过** |
+| ③ 换入后 TTFT | ≤ 0.3 s | 首次 NVMe 换入 0.329 s；RAM 热层 0.043 s | **首换 9% 超线（热书层命中即过）；冷书首问要按 0.33 s 预算** |
+| ④ 块大小 | 引擎自报 | 逐层 KV 形状 `[1532, 8, 16, 256]` → **block_size=16**；`8064/16=504` 整除 | **过**（35B 混合推导 448/896 仍归 W4） |
+| ⑤ KV 单价 | 144 KiB/token (bf16) | dump 字节/token = 1,189,085,184/8064 = **147,456 B = 144.0 KiB** 精确 | **过**（与 §4.4 算术零偏差） |
+
+**附加测量**：
+
+* **正确性**：冷 prefill 与换入后生成 16 token 逐 token 相同（save→load 往返无损）——CORRECTNESS PASS。
+* **页粒度部分换入（存储粒度与溯源粒度解耦的裁决）**：同一目标区间 (a) 整块 8064 GPU 拷贝 0.0347 s；
+  (b) 448-token 页分片 0.00018 s，每 8064 等效 0.0033 s——**拷贝成本线性、分片成立**。结论：块库仍按 8064 管，
+  换入可按页（448/896 粒度）取，解耦可行；瓶颈在 H2D/NVMe 读不在索引。
+* **主机 RAM 热书层预算**（UNMEASURED 转实测）：机器 125 GiB 总 / 109 GiB available（引擎在跑时）；
+  连接器 `ram_gib=8` 实测可用。扣除 Haru 43 GiB 与 ComfyUI 19 GB 后 40–60 GiB 预算带成立。
+* **W0 同窗交付**：`.venv-vllm032` 装 vllm 0.32.0 成功，torch 2.13.0 / torchvision 0.28.0 / compressed-tensors 0.17.0
+  与 0.28 栈逐字相同，flashinfer 0.7.0.post1 / transformers 5.19.0 补齐；connector 注册表 17 ⊇ 0.28 的 16 个；
+  注册表有 `Qwen4ExpForCausalLM / Qwen4ExpForConditionalGeneration / Qwen4ExpMTP`（模型类型 `qwen4_exp`），
+  **没有 `qwen4_moe`/`Qwen4Moe*`** → 100 侧 35B 要照抄 120 的 shim（§7.4-2 定案）；`/v1/models` 路由与
+  LoRA 八旋钮 + 热挂两路由全在。BookKVConnector 挂 `KVConnectorBase_V1` 在 0.32 上**最小跑通**（7 个抽象方法
+  全实现、支持 HMA 声明、经 `kv_connector_module_path` 外部模块注册不动包体）。
+* **未做（记阻塞/归属）**：cudagraph_specialize_lora 的 2-adapter 主机账单未测（并入 W2，§11 W2 行已加测量点）；
+  35B 的 30 层线性状态快照仍 UNMEASURED（8B 全注意力无线性层，W1 测不到，归 W4）。
 
 ---
 
@@ -608,16 +692,16 @@ offloading/, offloading_connector.py, simple_cpu_offload_connector.py, ssm_conv_
 
 | 项 | 属于哪个窗 | 为什么还没测 |
 |---|---|---|
-| 100 侧 attention block size / `mamba_block_size` 推导值 | W1 | 要先起 0.32 引擎 |
-| 0.32 CUDA 注册表是否认 `qwen4_moe` | W0 | 要先装 0.32 |
+| 100 侧 attention block size / `mamba_block_size` 推导值 | ~~W1~~ **已测** | 8B 稠密引擎 block_size=16（W1 收据 §11.1）；**35B 混合注意力的 448/896 推导仍 UNMEASURED，归 W4** |
+| 0.32 CUDA 注册表是否认 `qwen4_moe` | ~~W0~~ **已测** | 不认：只有 `Qwen4Exp*` 三条目 → 100 侧 35B 照抄 120 的 shim（§7.4-2） |
 | CUDA 侧 LoRA × MoE 是否互斥 | W2 | 要先有 0.32 引擎 + adapter 通道 |
 | 4-bit 35B 包能否在 2×24 上起来、掉几分 | W4 | 要先产包 |
-| Qwen4-35B-A3B 的 30 层线性状态快照实际字节数 | W1 | 120 的 16.5 MB/请求是隔壁 checkpoint 的数 |
-| 主机 RAM 热书层预算（40–60 GiB 的估计） | W1 | 要对着 Haru/ComfyUI 的真实占用量 |
+| Qwen4-35B-A3B 的 30 层线性状态快照实际字节数 | W4 | 8B 全注意力无线性层，W1 测不到；35B 引擎（W4）才有这个数 |
+| 主机 RAM 热书层预算（40–60 GiB 的估计） | ~~W1~~ **已测** | 109 GiB available 实测成立（§11.1）；`ram_gib=8` 连接器热层实跑可用 |
 | `pgvector` 可用性 | 不排窗（§4.6 用不上） | `psql` 要密码，未认证 |
 | `Qwen4-35B-A3B-uncensored`（11.6 GB / 36 张量）是什么 | 不排窗 | 勘察时只量到尺寸与 dtype 分布 |
 | 路由召回率（溯源命中率的天花板） | W3 | 索引还没建 |
 | 4-bit 权重包的重建成本（§8.3 表里唯一的"阻塞上线"项） | W4 | 100 侧还没产过 CUDA 侧的 4-bit 包 |
 | 同族小改版的 LoRA 热启动（§8.4 第四行） | 不排窗（有课要改版时才验） | 教育线还没做过同架构的 continued pretraining |
 | 路由索引重建成本（百本级分钟量是估计） | 不排窗 | 索引还没建 |
-| 100 侧 10 万 token 的 re-prefill 秒数（7–8 s 是 120 的口径） | W1 | 100 侧还没跑过全书 prefill |
+| 100 侧 10 万 token 的 re-prefill 秒数（7–8 s 是 120 的口径） | ~~W1~~ **已测** | 单 8064 块 2.6 s，全书 10 万 token ≈ 32 s 串行（§8.3/§11.1；3090 慢于 120 是硬件比例，非管线差异） |

@@ -41,7 +41,10 @@ port = 8080
 
 [[service]]
 name = "haru"
-policy = "always"
+# 92 结案：Haru 历史位退出 100，voice.stream.internal 接管全双工。
+# 降为 idle：保留 unit 作 strata 兜底，但退出主动恢复轮转——
+# 43 GiB 双卡在 8100+voice+prep 现实下永不归位，always/on-demand 都驱动驱逐-恢复震荡。
+policy = "idle"
 cpu = "latency"
 gpus = "0,1"   # spans both cards: 18 expert layers split across them
 start_cmd = """
@@ -175,3 +178,36 @@ ready_timeout = 900
 name = "openmaic"
 policy = "on-demand"
 unit = "openmaic.service"
+
+# ---- 8100：narrative-stack 35B 引擎＝100 的常驻主服务（gate 的 primary）-----
+# 角色 A 底座：Qwen4-35B-A3B-NVFP4。always＝never-evict、受自愈保护；
+# busy_probe 走 /v1/models。q4m32 固化随 106 结案进 start_cmd。
+[[service]]
+name = "narrative-engine"
+policy = "always"
+cpu = "batch"
+gpus = "0"
+vram_gib = 20   # 实测 19.9 GiB（NVFP4 底座 12.1 + KV/LoRA/图）
+start_cmd = """
+cd /mnt/data/services/narrative-stack \
+  && CUDA_VISIBLE_DEVICES=0 \
+  VLLM_ALLOW_RUNTIME_LORA_UPDATING=1 \
+  .venv/bin/python scripts/engine_main.py \
+    --model /mnt/data/models/Qwen4-35B-A3B-NVFP4 \
+    --served-model-name qwen4-35b-a3b \
+    --host 0.0.0.0 --port 8100 \
+    --max-model-len 8064 --gpu-memory-utilization 0.95 \
+    --enable-prefix-caching --cpu-offload-gb 4 \
+    --enable-lora --max-loras 2 --max-lora-rank 32 --max-cpu-loras 8 \
+    --lora-modules q4m32=/mnt/data/github/knlora-exp/adapters/q4m32 \
+    --lora-target-modules in_proj_qkv in_proj_z out_proj q_proj k_proj v_proj o_proj gate_proj up_proj down_proj \
+    --enforce-eager --kv-cache-memory 469762048 \
+    --limit-mm-per-prompt '{"image":0,"video":0}' \
+    --attention-config.indexer_kv_dtype bf16 \
+    --max-num-seqs 4 --max-num-batched-tokens 512
+"""
+
+[service.busy_probe]
+kind = "command"
+cmd = "curl -sf -o /dev/null --max-time 3 http://127.0.0.1:8100/v1/models"
+busy_when = "exit0"

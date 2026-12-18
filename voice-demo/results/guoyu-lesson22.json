@@ -8,35 +8,43 @@
   "chunk_s": 4.0,
   "lang": "zh-CN"
  },
- "generated_at": "2026-12-18 12:16:35",
+ "generated_at": "2026-12-18 15:48:59",
  "wav_bytes": 10805344,
  "timings": {
-  "asr_batch_ms": 5106.9,
-  "asr_stream_ms": 180987.9,
-  "asr_partial_count": 52,
-  "postedit_ms": 50926.3,
-  "verify_ms": 77.9,
+  "asr_batch_ms": 29479.1,
+  "asr_stream_ms": 209718.3,
+  "asr_partial_count": 49,
+  "postedit_ms": 23060.2,
+  "translate_ms": 37400.3,
+  "verify_ms": 79.0,
   "select_gate_ms": null,
-  "total_ms": 262466.2
+  "total_ms": 324096.3
  },
- "asr_text": "第二十二十二课 念书 两位先生吃什么茶 农金 有菊花没有 菊花 菊花茶有 明儿几点钟可以到 门天一亮就到 一颗农金 一颗菊花 我本来是长州人可是我一小生长在北边不但不会说南美话连听都听不到上州华不是强南京阳州那一路的南方关怀不是,是像苏州上海那一类的声音 就起头儿认方块字,五岁起头儿就念三字经,百家姓,千字文,后来接着念大学,中永,论语,孟子,四书读完了嘛,就是五经,那么五经里头我就念了诗经,上书,左传跟李济,就剩了一经没念。 , 我學的就是家鄉調,差不多是這麼樣的。 是地藏霜霜, 巨大方明月, 地的是故乡。 嗯, 想说一点, 嗯, 想说一点, 嗯, 想说一点, 有吧。 哎, 我听到都想家了, 可不。 那个后来你到底经历什么地方的学校啊? , 。",
- "postedit_text": "第二十二十二课 念书 两位先生吃什么茶 龙井 有菊花没有 菊花 菊花茶有 明儿几点钟可以到 门天一亮就到 一颗龙井 一颗菊花 我本来是常州人可是我一小生长在北边不但不会说南边话连听都听不惯常州话不是像南京扬州那一路的南方话不是,是像苏州上海那一类的声音 就起头儿认方块字,五岁起头儿就念三字经,百家姓,千字文,后来接着念大学,中庸,论语,孟子,四书读完了嘛,就是五经,那么五经里头我就念了诗经,书经,左传跟易经,就剩了一经没念。 , 我学的就是家乡调,差不多是这么样的。 是地藏霜霜, 巨大方明月, 地的是故乡。 嗯, 想说一点, 嗯, 想说一点, 嗯, 想说一点, 有吧。 哎, 我听到都想家了, 可不。 那个后来你到底经历什么地方的学校啊? , 。",
- "translation": "Lesson Twenty-Two: Reading; What tea do the two gentlemen drink? Longjing. Do you have chrysanthemum? Chrysanthemum. Yes, there's chrysanthemum tea. What time tomorrow can you arrive? I'll be there as soon as day breaks. One cup of Longjing, one cup of chrysanthemum. I am originally from Changzhou, but I grew up in the north since I was little. Not only could I not speak the southern dialect, I wasn't even accustomed to hearing it. Changzhou speech is not like the southern speech of the Nanjing-Yangzhou area; it is more like the kind of speech of Suzhou and Shanghai. I started learning Chinese characters at the beginning, and at age five I began reading the Three Character Classic, the Hundred Family Surnames, and the Thousand Character Classic. Later I went on to read the Great Learning, the Doctrine of the Mean, the Analects, and the Mencius. After finishing the Four Books, then came the Five Classics. Among the Five Classics, I read the Book of Songs, the Book of History, the Zuo Zhuan, and the Book of Changes; only one classic was left unread. , What I learned was the hometown tone, more or less like this. , It is hidden in the frost, , the vast place, bright moon, , the place is the hometown. , Mm, , want to say a little, , mm, want to say a little, , mm, want to say a little, , there is some. , Oh, hearing this makes me homesick, indeed. , So later on, what places' schools did you actually attend? , .",
+ "asr_text": "第二十二十二课 念书 两位先生吃什么茶 农金 有菊花没有 菊花 菊花茶有 明儿几点钟可以到 门天一亮就到 一颗农金 一颗菊花 我本来是长州人可是我一小生长在北边不但不会说南美话连听都听不到上州华不是强南京阳州那一路的南方关怀不是,是像苏州上海那一类的声音 就起头儿认方块字,五岁起头儿就念三字经,百家姓,千字文,后来接着念大学,中永,论语,孟子,四书读完了嘛,就是五经,那么五经里头我就念了诗经,上书,左传跟李济,就剩了一经没念。 我學的就是家鄉調,差不多是這麼樣的。 是地藏霜霜, 巨大方明月, 地的是故乡。 嗯, 想说一点, 嗯, 想说一点, 嗯, 想说一点, 有吧。 哎, 我听到都想家了, 可不。 那个后来你到底经历什么地方的学校啊? , 。  потом,仇 complac pilon! 音器就感情急不了! 不是这个缘工 或者可以说是因为一个... 刹房,刹房,火箭!  bonuses 嗯!就来,帅! 这跟我们七点开水 我嗓子都说啞了!",
+ "postedit_text": "第十二课 念书 两位先生吃什么茶 农金 有菊花没有 菊花 菊花茶有 明儿几点钟可以到 门天一亮就到 一壶农金 一壶菊花 我本来是常州人可是我一生长在北边不但不会说常州话连听都听不懂常州话不是像南京扬州那一路的南方话，是像苏州上海那一类的声音 就起头儿认方块字，五岁起头儿就念三字经、百家姓、千字文，后来接着念大学、中庸、论语、孟子，四书读完了嘛，就是五经，那么五经里头我就念了诗经、书经、左传跟易经，就剩了一经没念。 我念的就是家乡调，差不多是这么样的。 是地藏霜霜， 巨大方明月， 地的是故乡。 嗯， 想说一点， 嗯， 想说一点， 嗯， 想说一点， 有吧。 哎，我听到都想家了，可不。 那个后来你到底又进过什么地方的学校啊？ 不是这个缘故 或者可以说是因为一个…… 刹车，刹车，火箭！ 嗯！就来，帅！ 这跟我们七点开水 我嗓子都说哑了！",
+ "translation": "Lesson 12 Reading Aloud\n\nWhat tea do the two gentlemen drink?\n\nNongjin. Is there any chrysanthemum?\n\nChrysanthemum. They have chrysanthemum tea.\n\nWhat time tomorrow can you come?\n\nI'll be there as soon as the gate opens in the morning.\n\nOne pot of Nongjin, one pot of chrysanthemum.\n\nI was originally from Changzhou, but I grew up in the north all my life, so not only can I not speak the Changzhou dialect, I can't even understand it. The Changzhou dialect is not like the southern speech of the Nanjing–Yangzhou line; it is of the type of sound of Suzhou and Shanghai.\n\nI began learning characters; at five I began reading the Three Character Classic, the Hundred Family Surnames, and the Thousand Character Classic. After that I went on to read the Great Learning, The Doctrine of the Mean, the Analects, and the Mencius. Once I had finished the Four Books, then came the Five Classics. Of the Five Classics I read the Book of Songs, the Book of Documents, the Zuo Zhuan, and the Book of Changes; only one classic was left unread.\n\nWhat I read was in the hometown tune, more or less like this.\n\nIt is Dizang shuangshuang,\n\nThe vast square, the bright moon,\n\nThe \"earth\" here is the native place.\n\nMm.\n\nI want to say a little,\n\nMm.\n\nI want to say a little,\n\nMm.\n\nI want to say a little,\n\nThere is some.\n\nOh, hearing this makes me homesick, sure enough.\n\nSo later on, what other places' schools did you actually attend?\n\nIt wasn't for that reason.\n\nOr you could say it was because of a...\n\nBrakes, brakes, rocket!\n\nMm! Here it comes, handsome!\n\nThis is like our seven o'clock hot water.\n\nMy throat has gone hoarse from talking!",
  "verify": {
   "changes": [
    {
-    "tag": "replace",
-    "asr_span": "农金",
-    "postedit_span": "龙井",
-    "sim": 0.75,
-    "status": "verified"
+    "tag": "delete",
+    "asr_span": "二十二",
+    "postedit_span": "",
+    "sim": 0.0,
+    "status": "edit.unverified"
    },
    {
     "tag": "replace",
-    "asr_span": "农金",
-    "postedit_span": "龙井",
-    "sim": 0.75,
-    "status": "verified"
+    "asr_span": "颗",
+    "postedit_span": "壶",
+    "sim": 0.0,
+    "status": "edit.unverified"
+   },
+   {
+    "tag": "replace",
+    "asr_span": "颗",
+    "postedit_span": "壶",
+    "sim": 0.0,
+    "status": "edit.unverified"
    },
    {
     "tag": "replace",
@@ -46,16 +54,23 @@
     "status": "verified"
    },
    {
-    "tag": "replace",
-    "asr_span": "美",
-    "postedit_span": "边",
+    "tag": "delete",
+    "asr_span": "小",
+    "postedit_span": "",
     "sim": 0.0,
     "status": "edit.unverified"
    },
    {
     "tag": "replace",
+    "asr_span": "南美",
+    "postedit_span": "常州",
+    "sim": 0.222,
+    "status": "edit.unverified"
+   },
+   {
+    "tag": "replace",
     "asr_span": "到上",
-    "postedit_span": "惯常",
+    "postedit_span": "懂常",
     "sim": 0.556,
     "status": "edit.unverified"
    },
@@ -82,9 +97,9 @@
    },
    {
     "tag": "replace",
-    "asr_span": "关怀",
+    "asr_span": "关怀不是",
     "postedit_span": "话",
-    "sim": 0.375,
+    "sim": 0.231,
     "status": "edit.unverified"
    },
    {
@@ -118,9 +133,9 @@
    {
     "tag": "replace",
     "asr_span": "學",
-    "postedit_span": "学",
-    "sim": 1.0,
-    "status": "verified"
+    "postedit_span": "念",
+    "sim": 0.0,
+    "status": "edit.unverified"
    },
    {
     "tag": "replace",
@@ -135,20 +150,69 @@
     "postedit_span": "这么样",
     "sim": 1.0,
     "status": "verified"
+   },
+   {
+    "tag": "replace",
+    "asr_span": "经历",
+    "postedit_span": "又进过",
+    "sim": 0.444,
+    "status": "edit.unverified"
+   },
+   {
+    "tag": "delete",
+    "asr_span": "потом仇complacpilon音器就感情急不了",
+    "postedit_span": "",
+    "sim": 0.0,
+    "status": "edit.unverified"
+   },
+   {
+    "tag": "replace",
+    "asr_span": "工",
+    "postedit_span": "故",
+    "sim": 0.25,
+    "status": "edit.unverified"
+   },
+   {
+    "tag": "replace",
+    "asr_span": "房",
+    "postedit_span": "车",
+    "sim": 0.0,
+    "status": "edit.unverified"
+   },
+   {
+    "tag": "replace",
+    "asr_span": "房",
+    "postedit_span": "车",
+    "sim": 0.0,
+    "status": "edit.unverified"
+   },
+   {
+    "tag": "delete",
+    "asr_span": "bonuses",
+    "postedit_span": "",
+    "sim": 1.0,
+    "status": "verified"
+   },
+   {
+    "tag": "replace",
+    "asr_span": "啞",
+    "postedit_span": "哑",
+    "sim": 1.0,
+    "status": "verified"
    }
   ],
   "segments": [
    {
     "idx": 0,
     "asr": "第二十二十二课",
-    "postedit": "第二十二十二课",
-    "status": "passthrough"
+    "postedit": "第十二课",
+    "status": "edit.unverified"
    },
    {
     "idx": 1,
     "asr": "念书",
     "postedit": "念书",
-    "status": "passthrough"
+    "status": "edit.unverified"
    },
    {
     "idx": 2,
@@ -159,8 +223,8 @@
    {
     "idx": 3,
     "asr": "农金",
-    "postedit": "龙井",
-    "status": "verified"
+    "postedit": "农金",
+    "status": "passthrough"
    },
    {
     "idx": 4,
@@ -195,19 +259,19 @@
    {
     "idx": 9,
     "asr": "一颗农金",
-    "postedit": "一颗龙井",
-    "status": "verified"
+    "postedit": "一壶农金",
+    "status": "edit.unverified"
    },
    {
     "idx": 10,
     "asr": "一颗菊花",
-    "postedit": "一颗菊花",
-    "status": "passthrough"
+    "postedit": "一壶菊花",
+    "status": "edit.unverified"
    },
    {
     "idx": 11,
     "asr": "我本来是长州人可是我一小生长在北边不但不会说南美话连听都听不到上州华不是强南京阳州那一路的南方关怀不是,",
-    "postedit": "我本来是常州人可是我一小生长在北边不但不会说南边话连听都听不惯常州话不是像南京扬州那一路的南方话不是,",
+    "postedit": "我本来是常州人可是我一生长在北边不但不会说常州话连听都听不懂常州话不是像南京扬州那一路的南方话，",
     "status": "verified"
    },
    {
@@ -219,92 +283,92 @@
    {
     "idx": 13,
     "asr": "就起头儿认方块字,",
-    "postedit": "就起头儿认方块字,",
+    "postedit": "就起头儿认方块字，",
     "status": "passthrough"
    },
    {
     "idx": 14,
     "asr": "五岁起头儿就念三字经,",
-    "postedit": "五岁起头儿就念三字经,",
+    "postedit": "五岁起头儿就念三字经、",
     "status": "edit.unverified"
    },
    {
     "idx": 15,
     "asr": "百家姓,",
-    "postedit": "百家姓,",
+    "postedit": "百家姓、",
     "status": "passthrough"
    },
    {
     "idx": 16,
     "asr": "千字文,",
-    "postedit": "千字文,",
+    "postedit": "千字文，",
     "status": "passthrough"
    },
    {
     "idx": 17,
     "asr": "后来接着念大学,",
-    "postedit": "后来接着念大学,",
-    "status": "verified"
+    "postedit": "后来接着念大学、",
+    "status": "edit.unverified"
    },
    {
     "idx": 18,
     "asr": "中永,",
-    "postedit": "中庸,",
+    "postedit": "中庸、",
     "status": "verified"
    },
    {
     "idx": 19,
     "asr": "论语,",
-    "postedit": "论语,",
+    "postedit": "论语、",
     "status": "passthrough"
    },
    {
     "idx": 20,
     "asr": "孟子,",
-    "postedit": "孟子,",
+    "postedit": "孟子，",
     "status": "passthrough"
    },
    {
     "idx": 21,
     "asr": "四书读完了嘛,",
-    "postedit": "四书读完了嘛,",
+    "postedit": "四书读完了嘛，",
     "status": "passthrough"
    },
    {
     "idx": 22,
     "asr": "就是五经,",
-    "postedit": "就是五经,",
+    "postedit": "就是五经，",
     "status": "edit.unverified"
    },
    {
     "idx": 23,
     "asr": "那么五经里头我就念了诗经,",
-    "postedit": "那么五经里头我就念了诗经,",
+    "postedit": "那么五经里头我就念了诗经、",
     "status": "edit.unverified"
    },
    {
     "idx": 24,
     "asr": "上书,",
-    "postedit": "书经,",
+    "postedit": "书经、",
     "status": "edit.unverified"
    },
    {
     "idx": 25,
     "asr": "左传跟李济,",
-    "postedit": "左传跟易经,",
+    "postedit": "左传跟易经，",
     "status": "edit.unverified"
    },
    {
     "idx": 26,
-    "asr": "就剩了一经没念。 ,",
-    "postedit": "就剩了一经没念。 ,",
+    "asr": "就剩了一经没念。",
+    "postedit": "就剩了一经没念。",
     "status": "edit.unverified"
    },
    {
     "idx": 27,
     "asr": "我學的就是家鄉調,",
-    "postedit": "我学的就是家乡调,",
-    "status": "verified"
+    "postedit": "我念的就是家乡调，",
+    "status": "edit.unverified"
    },
    {
     "idx": 28,
@@ -315,55 +379,55 @@
    {
     "idx": 29,
     "asr": "是地藏霜霜,",
-    "postedit": "是地藏霜霜,",
+    "postedit": "是地藏霜霜，",
     "status": "passthrough"
    },
    {
     "idx": 30,
     "asr": "巨大方明月,",
-    "postedit": "巨大方明月,",
+    "postedit": "巨大方明月，",
     "status": "passthrough"
    },
    {
     "idx": 31,
     "asr": "地的是故乡。",
     "postedit": "地的是故乡。",
-    "status": "passthrough"
+    "status": "edit.unverified"
    },
    {
     "idx": 32,
     "asr": "嗯,",
-    "postedit": "嗯,",
+    "postedit": "嗯，",
     "status": "passthrough"
    },
    {
     "idx": 33,
     "asr": "想说一点,",
-    "postedit": "想说一点,",
+    "postedit": "想说一点，",
     "status": "passthrough"
    },
    {
     "idx": 34,
     "asr": "嗯,",
-    "postedit": "嗯,",
+    "postedit": "嗯，",
     "status": "passthrough"
    },
    {
     "idx": 35,
     "asr": "想说一点,",
-    "postedit": "想说一点,",
+    "postedit": "想说一点，",
     "status": "passthrough"
    },
    {
     "idx": 36,
     "asr": "嗯,",
-    "postedit": "嗯,",
+    "postedit": "嗯，",
     "status": "passthrough"
    },
    {
     "idx": 37,
     "asr": "想说一点,",
-    "postedit": "想说一点,",
+    "postedit": "想说一点，",
     "status": "passthrough"
    },
    {
@@ -375,13 +439,13 @@
    {
     "idx": 39,
     "asr": "哎,",
-    "postedit": "哎,",
+    "postedit": "哎，",
     "status": "passthrough"
    },
    {
     "idx": 40,
     "asr": "我听到都想家了,",
-    "postedit": "我听到都想家了,",
+    "postedit": "我听到都想家了，",
     "status": "passthrough"
    },
    {
@@ -393,42 +457,545 @@
    {
     "idx": 42,
     "asr": "那个后来你到底经历什么地方的学校啊? , 。",
-    "postedit": "那个后来你到底经历什么地方的学校啊? , 。",
+    "postedit": "那个后来你到底又进过什么地方的学校啊？",
     "status": "edit.unverified"
+   },
+   {
+    "idx": 43,
+    "asr": "потом,",
+    "postedit": "不是这个缘故",
+    "status": "edit.unverified"
+   },
+   {
+    "idx": 44,
+    "asr": "仇",
+    "postedit": "或者可以说是因为一个……",
+    "status": "passthrough"
+   },
+   {
+    "idx": 45,
+    "asr": "complac",
+    "postedit": "刹车，",
+    "status": "edit.unverified"
+   },
+   {
+    "idx": 46,
+    "asr": "pilon!",
+    "postedit": "刹车，",
+    "status": "edit.unverified"
+   },
+   {
+    "idx": 47,
+    "asr": "音器就感情急不了!",
+    "postedit": "火箭！",
+    "status": "edit.unverified"
+   },
+   {
+    "idx": 48,
+    "asr": "不是这个缘工",
+    "postedit": "嗯！",
+    "status": "edit.unverified"
+   },
+   {
+    "idx": 49,
+    "asr": "或者可以说是因为一个...",
+    "postedit": "就来，",
+    "status": "passthrough"
+   },
+   {
+    "idx": 50,
+    "asr": "刹房,",
+    "postedit": "帅！",
+    "status": "edit.unverified"
+   },
+   {
+    "idx": 51,
+    "asr": "刹房,",
+    "postedit": "这跟我们七点开水",
+    "status": "edit.unverified"
+   },
+   {
+    "idx": 52,
+    "asr": "火箭!",
+    "postedit": "我嗓子都说哑了！",
+    "status": "passthrough"
+   },
+   {
+    "idx": 53,
+    "asr": "bonuses",
+    "postedit": null,
+    "status": "edit.unverified"
+   },
+   {
+    "idx": 54,
+    "asr": "嗯!",
+    "postedit": null,
+    "status": "passthrough"
+   },
+   {
+    "idx": 55,
+    "asr": "就来,",
+    "postedit": null,
+    "status": "passthrough"
+   },
+   {
+    "idx": 56,
+    "asr": "帅!",
+    "postedit": null,
+    "status": "passthrough"
+   },
+   {
+    "idx": 57,
+    "asr": "这跟我们七点开水",
+    "postedit": null,
+    "status": "passthrough"
+   },
+   {
+    "idx": 58,
+    "asr": "我嗓子都说啞了!",
+    "postedit": null,
+    "status": "verified"
    }
   ],
   "summary": {
-   "n_changes": 16,
-   "n_unverified": 6,
+   "n_changes": 25,
+   "n_unverified": 16,
    "threshold": 0.7
   }
  },
+ "timeline": [
+  {
+   "asr_raw": "第二十二十二课",
+   "raw": "第十二课",
+   "start": 2.095,
+   "end": 2.923
+  },
+  {
+   "asr_raw": "念书",
+   "raw": "念书",
+   "start": 2.923,
+   "end": 3.751
+  },
+  {
+   "asr_raw": "两位先生吃什么茶",
+   "raw": "两位先生吃什么茶",
+   "start": 3.751,
+   "end": 4.579
+  },
+  {
+   "asr_raw": "农金",
+   "raw": "农金",
+   "start": 4.579,
+   "end": 5.407
+  },
+  {
+   "asr_raw": "有菊花没有",
+   "raw": "有菊花没有",
+   "start": 5.407,
+   "end": 6.235
+  },
+  {
+   "asr_raw": "菊花",
+   "raw": "菊花",
+   "start": 6.235,
+   "end": 7.063
+  },
+  {
+   "asr_raw": "菊花茶有",
+   "raw": "菊花茶有",
+   "start": 7.063,
+   "end": 7.891
+  },
+  {
+   "asr_raw": "明儿几点钟可以到",
+   "raw": "明儿几点钟可以到",
+   "start": 7.891,
+   "end": 8.719
+  },
+  {
+   "asr_raw": "门天一亮就到",
+   "raw": "门天一亮就到",
+   "start": 8.719,
+   "end": 9.547
+  },
+  {
+   "asr_raw": "一颗农金",
+   "raw": "一壶农金",
+   "start": 9.547,
+   "end": 10.375
+  },
+  {
+   "asr_raw": "一颗菊花",
+   "raw": "一壶菊花",
+   "start": 10.375,
+   "end": 21.195
+  },
+  {
+   "asr_raw": "我本来是长州人可是我一小生长在北边不但不会说南美话连听都听不到上州华不是强南京阳州那一路的南方关怀不是,",
+   "raw": "我本来是常州人可是我一生长在北边不但不会说常州话连听都听不懂常州话不是像南京扬州那一路的南方话，",
+   "start": 21.195,
+   "end": 28.912
+  },
+  {
+   "asr_raw": "是像苏州上海那一类的声音",
+   "raw": "是像苏州上海那一类的声音",
+   "start": 28.912,
+   "end": 307.031
+  },
+  {
+   "asr_raw": "就起头儿认方块字,",
+   "raw": "就起头儿认方块字，",
+   "start": 307.031,
+   "end": 307.859
+  },
+  {
+   "asr_raw": "五岁起头儿就念三字经,",
+   "raw": "五岁起头儿就念三字经、",
+   "start": 307.859,
+   "end": 308.687
+  },
+  {
+   "asr_raw": "百家姓,",
+   "raw": "百家姓、",
+   "start": 308.687,
+   "end": 309.515
+  },
+  {
+   "asr_raw": "千字文,",
+   "raw": "千字文，",
+   "start": 309.515,
+   "end": 310.343
+  },
+  {
+   "asr_raw": "后来接着念大学,",
+   "raw": "后来接着念大学、",
+   "start": 310.343,
+   "end": 311.171
+  },
+  {
+   "asr_raw": "中永,",
+   "raw": "中庸、",
+   "start": 311.171,
+   "end": 311.998
+  },
+  {
+   "asr_raw": "论语,",
+   "raw": "论语、",
+   "start": 311.998,
+   "end": 312.826
+  },
+  {
+   "asr_raw": "孟子,",
+   "raw": "孟子，",
+   "start": 312.826,
+   "end": 313.654
+  },
+  {
+   "asr_raw": "四书读完了嘛,",
+   "raw": "四书读完了嘛，",
+   "start": 313.654,
+   "end": 314.482
+  },
+  {
+   "asr_raw": "就是五经,",
+   "raw": "就是五经，",
+   "start": 314.482,
+   "end": 315.31
+  },
+  {
+   "asr_raw": "那么五经里头我就念了诗经,",
+   "raw": "那么五经里头我就念了诗经、",
+   "start": 315.31,
+   "end": 316.138
+  },
+  {
+   "asr_raw": "上书,",
+   "raw": "书经、",
+   "start": 316.138,
+   "end": 316.966
+  },
+  {
+   "asr_raw": "左传跟李济,",
+   "raw": "左传跟易经，",
+   "start": 316.966,
+   "end": 317.794
+  },
+  {
+   "asr_raw": "就剩了一经没念。",
+   "raw": "就剩了一经没念。",
+   "start": 317.794,
+   "end": 318.622
+  },
+  {
+   "asr_raw": "我學的就是家鄉調,",
+   "raw": "我念的就是家乡调，",
+   "start": 318.622,
+   "end": 319.45
+  },
+  {
+   "asr_raw": "差不多是這麼樣的。",
+   "raw": "差不多是这么样的。",
+   "start": 319.45,
+   "end": 320.278
+  },
+  {
+   "asr_raw": "是地藏霜霜,",
+   "raw": "是地藏霜霜，",
+   "start": 320.278,
+   "end": 321.106
+  },
+  {
+   "asr_raw": "巨大方明月,",
+   "raw": "巨大方明月，",
+   "start": 321.106,
+   "end": 321.934
+  },
+  {
+   "asr_raw": "地的是故乡。",
+   "raw": "地的是故乡。",
+   "start": 321.934,
+   "end": 322.762
+  },
+  {
+   "asr_raw": "嗯,",
+   "raw": "嗯，",
+   "start": null,
+   "end": null
+  },
+  {
+   "asr_raw": "想说一点,",
+   "raw": "想说一点，",
+   "start": 322.762,
+   "end": 323.59
+  },
+  {
+   "asr_raw": "嗯,",
+   "raw": "嗯，",
+   "start": null,
+   "end": null
+  },
+  {
+   "asr_raw": "想说一点,",
+   "raw": "想说一点，",
+   "start": 323.59,
+   "end": 324.418
+  },
+  {
+   "asr_raw": "嗯,",
+   "raw": "嗯，",
+   "start": null,
+   "end": null
+  },
+  {
+   "asr_raw": "想说一点,",
+   "raw": "想说一点，",
+   "start": 324.418,
+   "end": 325.246
+  },
+  {
+   "asr_raw": "有吧。",
+   "raw": "有吧。",
+   "start": 325.246,
+   "end": 326.074
+  },
+  {
+   "asr_raw": "哎,",
+   "raw": "哎，",
+   "start": null,
+   "end": null
+  },
+  {
+   "asr_raw": "我听到都想家了,",
+   "raw": "我听到都想家了，",
+   "start": 326.074,
+   "end": 326.902
+  },
+  {
+   "asr_raw": "可不。",
+   "raw": "可不。",
+   "start": 326.902,
+   "end": 327.73
+  },
+  {
+   "asr_raw": "那个后来你到底经历什么地方的学校啊? , 。",
+   "raw": "那个后来你到底又进过什么地方的学校啊？",
+   "start": 327.73,
+   "end": 328.558
+  },
+  {
+   "asr_raw": "потом,",
+   "raw": "不是这个缘故",
+   "start": null,
+   "end": null
+  },
+  {
+   "asr_raw": "仇",
+   "raw": "或者可以说是因为一个……",
+   "start": null,
+   "end": null
+  },
+  {
+   "asr_raw": "complac",
+   "raw": "刹车，",
+   "start": null,
+   "end": null
+  },
+  {
+   "asr_raw": "pilon!",
+   "raw": "刹车，",
+   "start": null,
+   "end": null
+  },
+  {
+   "asr_raw": "音器就感情急不了!",
+   "raw": "火箭！",
+   "start": null,
+   "end": null
+  },
+  {
+   "asr_raw": "不是这个缘工",
+   "raw": "嗯！",
+   "start": 328.558,
+   "end": 329.386
+  },
+  {
+   "asr_raw": "或者可以说是因为一个...",
+   "raw": "就来，",
+   "start": 329.386,
+   "end": 330.214
+  },
+  {
+   "asr_raw": "刹房,",
+   "raw": "帅！",
+   "start": null,
+   "end": null
+  },
+  {
+   "asr_raw": "刹房,",
+   "raw": "这跟我们七点开水",
+   "start": null,
+   "end": null
+  },
+  {
+   "asr_raw": "火箭!",
+   "raw": "我嗓子都说哑了！",
+   "start": null,
+   "end": null
+  },
+  {
+   "asr_raw": "bonuses",
+   "raw": "bonuses",
+   "start": null,
+   "end": null
+  },
+  {
+   "asr_raw": "嗯!",
+   "raw": "嗯!",
+   "start": null,
+   "end": null
+  },
+  {
+   "asr_raw": "就来,",
+   "raw": "就来,",
+   "start": 330.214,
+   "end": 331.042
+  },
+  {
+   "asr_raw": "帅!",
+   "raw": "帅!",
+   "start": null,
+   "end": null
+  },
+  {
+   "asr_raw": "这跟我们七点开水",
+   "raw": "这跟我们七点开水",
+   "start": null,
+   "end": null
+  },
+  {
+   "asr_raw": "我嗓子都说啞了!",
+   "raw": "我嗓子都说啞了!",
+   "start": 331.042,
+   "end": 337.666
+  }
+ ],
+ "partial_arrivals": [
+  0.24,
+  0.55,
+  0.94,
+  1.27,
+  1.63,
+  2.03,
+  2.54,
+  3.27,
+  11.18,
+  12.8,
+  13.97,
+  14.8,
+  15.59,
+  16.42,
+  17.46,
+  32.74,
+  37.34,
+  41.84,
+  46.4,
+  51.22,
+  56.19,
+  60.15,
+  66.93,
+  97.12,
+  99.8,
+  101.51,
+  103.19,
+  106.12,
+  107.95,
+  128.8,
+  130.79,
+  132.98,
+  135.24,
+  138.5,
+  141.15,
+  144.32,
+  147.13,
+  150.06,
+  162.82,
+  166.55,
+  169.84,
+  173.09,
+  177.07,
+  180.68,
+  185.41,
+  189.27,
+  194.5,
+  199.53,
+  204.53
+ ],
  "frames": {
   "src_text": [
    {
     "seq": 1,
-    "t_start": 1.033,
-    "t_end": 1.533,
-    "text": "第二十二十二课",
+    "t_start": 2.095,
+    "t_end": 2.923,
+    "text": "第十二课",
     "lang": "zh-CN",
-    "verified": true,
-    "confidence": 0.97,
+    "verified": false,
+    "confidence": 0.35,
     "track": "src_text"
    },
    {
     "seq": 2,
-    "t_start": 1.533,
-    "t_end": 2.033,
+    "t_start": 2.923,
+    "t_end": 3.751,
     "text": "念书",
     "lang": "zh-CN",
-    "verified": true,
-    "confidence": 0.97,
+    "verified": false,
+    "confidence": 0.35,
     "track": "src_text"
    },
    {
     "seq": 3,
-    "t_start": 2.033,
-    "t_end": 2.533,
+    "t_start": 3.751,
+    "t_end": 4.579,
     "text": "两位先生吃什么茶",
     "lang": "zh-CN",
     "verified": true,
@@ -437,8 +1004,18 @@
    },
    {
     "seq": 4,
-    "t_start": 2.533,
-    "t_end": 3.033,
+    "t_start": 4.579,
+    "t_end": 5.407,
+    "text": "农金",
+    "lang": "zh-CN",
+    "verified": false,
+    "confidence": 0.35,
+    "track": "src_text"
+   },
+   {
+    "seq": 5,
+    "t_start": 5.407,
+    "t_end": 6.235,
     "text": "有菊花没有",
     "lang": "zh-CN",
     "verified": true,
@@ -446,9 +1023,9 @@
     "track": "src_text"
    },
    {
-    "seq": 5,
-    "t_start": 3.033,
-    "t_end": 3.533,
+    "seq": 6,
+    "t_start": 6.235,
+    "t_end": 7.063,
     "text": "菊花",
     "lang": "zh-CN",
     "verified": true,
@@ -456,9 +1033,9 @@
     "track": "src_text"
    },
    {
-    "seq": 6,
-    "t_start": 3.533,
-    "t_end": 4.033,
+    "seq": 7,
+    "t_start": 7.063,
+    "t_end": 7.891,
     "text": "菊花茶有",
     "lang": "zh-CN",
     "verified": true,
@@ -466,9 +1043,9 @@
     "track": "src_text"
    },
    {
-    "seq": 7,
-    "t_start": 4.033,
-    "t_end": 4.533,
+    "seq": 8,
+    "t_start": 7.891,
+    "t_end": 8.719,
     "text": "明儿几点钟可以到",
     "lang": "zh-CN",
     "verified": true,
@@ -476,9 +1053,9 @@
     "track": "src_text"
    },
    {
-    "seq": 8,
-    "t_start": 4.533,
-    "t_end": 5.033,
+    "seq": 9,
+    "t_start": 8.719,
+    "t_end": 9.547,
     "text": "门天一亮就到",
     "lang": "zh-CN",
     "verified": true,
@@ -486,20 +1063,10 @@
     "track": "src_text"
    },
    {
-    "seq": 9,
-    "t_start": 5.033,
-    "t_end": 8.772,
-    "text": "一颗菊花",
-    "lang": "zh-CN",
-    "verified": true,
-    "confidence": 0.97,
-    "track": "src_text"
-   },
-   {
     "seq": 10,
-    "t_start": 8.772,
-    "t_end": 12.811,
-    "text": "我本来是常州人可是我一小生长在北边不但不会说南边话连听都听不惯常州话不是像南京扬州那一路的南方话不是,",
+    "t_start": 9.547,
+    "t_end": 10.375,
+    "text": "一壶农金",
     "lang": "zh-CN",
     "verified": false,
     "confidence": 0.35,
@@ -507,9 +1074,9 @@
    },
    {
     "seq": 11,
-    "t_start": 12.811,
-    "t_end": 156.388,
-    "text": "是像苏州上海那一类的声音",
+    "t_start": 10.375,
+    "t_end": 21.195,
+    "text": "一壶菊花",
     "lang": "zh-CN",
     "verified": false,
     "confidence": 0.35,
@@ -517,19 +1084,19 @@
    },
    {
     "seq": 12,
-    "t_start": 156.388,
-    "t_end": 156.888,
-    "text": "就起头儿认方块字,",
+    "t_start": 21.195,
+    "t_end": 28.912,
+    "text": "我本来是常州人可是我一生长在北边不但不会说常州话连听都听不懂常州话不是像南京扬州那一路的南方话，",
     "lang": "zh-CN",
-    "verified": true,
-    "confidence": 0.97,
+    "verified": false,
+    "confidence": 0.35,
     "track": "src_text"
    },
    {
     "seq": 13,
-    "t_start": 156.888,
-    "t_end": 157.388,
-    "text": "五岁起头儿就念三字经,",
+    "t_start": 28.912,
+    "t_end": 307.031,
+    "text": "是像苏州上海那一类的声音",
     "lang": "zh-CN",
     "verified": false,
     "confidence": 0.35,
@@ -537,9 +1104,9 @@
    },
    {
     "seq": 14,
-    "t_start": 157.388,
-    "t_end": 157.888,
-    "text": "百家姓,",
+    "t_start": 307.031,
+    "t_end": 307.859,
+    "text": "就起头儿认方块字，",
     "lang": "zh-CN",
     "verified": true,
     "confidence": 0.97,
@@ -547,19 +1114,19 @@
    },
    {
     "seq": 15,
-    "t_start": 157.888,
-    "t_end": 158.388,
-    "text": "千字文,",
+    "t_start": 307.859,
+    "t_end": 308.687,
+    "text": "五岁起头儿就念三字经、",
     "lang": "zh-CN",
-    "verified": true,
-    "confidence": 0.97,
+    "verified": false,
+    "confidence": 0.35,
     "track": "src_text"
    },
    {
     "seq": 16,
-    "t_start": 158.388,
-    "t_end": 158.888,
-    "text": "后来接着念大学,",
+    "t_start": 308.687,
+    "t_end": 309.515,
+    "text": "百家姓、",
     "lang": "zh-CN",
     "verified": true,
     "confidence": 0.97,
@@ -567,9 +1134,9 @@
    },
    {
     "seq": 17,
-    "t_start": 158.888,
-    "t_end": 159.388,
-    "text": "论语,",
+    "t_start": 309.515,
+    "t_end": 310.343,
+    "text": "千字文，",
     "lang": "zh-CN",
     "verified": true,
     "confidence": 0.97,
@@ -577,19 +1144,19 @@
    },
    {
     "seq": 18,
-    "t_start": 159.388,
-    "t_end": 159.888,
-    "text": "孟子,",
+    "t_start": 310.343,
+    "t_end": 311.171,
+    "text": "后来接着念大学、",
     "lang": "zh-CN",
-    "verified": true,
-    "confidence": 0.97,
+    "verified": false,
+    "confidence": 0.35,
     "track": "src_text"
    },
    {
     "seq": 19,
-    "t_start": 159.888,
-    "t_end": 160.388,
-    "text": "四书读完了嘛,",
+    "t_start": 311.171,
+    "t_end": 311.998,
+    "text": "中庸、",
     "lang": "zh-CN",
     "verified": true,
     "confidence": 0.97,
@@ -597,69 +1164,69 @@
    },
    {
     "seq": 20,
-    "t_start": 160.388,
-    "t_end": 160.888,
-    "text": "就是五经,",
+    "t_start": 311.998,
+    "t_end": 312.826,
+    "text": "论语、",
     "lang": "zh-CN",
-    "verified": false,
-    "confidence": 0.35,
+    "verified": true,
+    "confidence": 0.97,
     "track": "src_text"
    },
    {
     "seq": 21,
-    "t_start": 160.888,
-    "t_end": 161.388,
-    "text": "那么五经里头我就念了诗经,",
+    "t_start": 312.826,
+    "t_end": 313.654,
+    "text": "孟子，",
     "lang": "zh-CN",
-    "verified": false,
-    "confidence": 0.35,
+    "verified": true,
+    "confidence": 0.97,
     "track": "src_text"
    },
    {
     "seq": 22,
-    "t_start": 161.388,
-    "t_end": 161.888,
-    "text": "就剩了一经没念。 ,",
+    "t_start": 313.654,
+    "t_end": 314.482,
+    "text": "四书读完了嘛，",
+    "lang": "zh-CN",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 23,
+    "t_start": 314.482,
+    "t_end": 315.31,
+    "text": "就是五经，",
     "lang": "zh-CN",
     "verified": false,
     "confidence": 0.35,
     "track": "src_text"
    },
    {
-    "seq": 23,
-    "t_start": 161.888,
-    "t_end": 162.388,
-    "text": "我学的就是家乡调,",
-    "lang": "zh-CN",
-    "verified": true,
-    "confidence": 0.97,
-    "track": "src_text"
-   },
-   {
     "seq": 24,
-    "t_start": 162.388,
-    "t_end": 162.888,
-    "text": "差不多是这么样的。",
+    "t_start": 315.31,
+    "t_end": 316.138,
+    "text": "那么五经里头我就念了诗经、",
     "lang": "zh-CN",
-    "verified": true,
-    "confidence": 0.97,
+    "verified": false,
+    "confidence": 0.35,
     "track": "src_text"
    },
    {
     "seq": 25,
-    "t_start": 162.888,
-    "t_end": 163.388,
-    "text": "是地藏霜霜,",
+    "t_start": 316.138,
+    "t_end": 316.966,
+    "text": "书经、",
     "lang": "zh-CN",
-    "verified": true,
-    "confidence": 0.97,
+    "verified": false,
+    "confidence": 0.35,
     "track": "src_text"
    },
    {
     "seq": 26,
-    "t_start": 163.388,
-    "t_end": 163.888,
-    "text": "巨大方明月,",
+    "t_start": 316.966,
+    "t_end": 317.794,
+    "text": "左传跟易经，",
     "lang": "zh-CN",
     "verified": false,
     "confidence": 0.35,
@@ -667,29 +1234,29 @@
    },
    {
     "seq": 27,
-    "t_start": 163.888,
-    "t_end": 164.388,
-    "text": "地的是故乡。",
+    "t_start": 317.794,
+    "t_end": 318.622,
+    "text": "就剩了一经没念。",
     "lang": "zh-CN",
-    "verified": true,
-    "confidence": 0.97,
+    "verified": false,
+    "confidence": 0.35,
     "track": "src_text"
    },
    {
     "seq": 28,
-    "t_start": 164.388,
-    "t_end": 164.888,
-    "text": "想说一点,",
+    "t_start": 318.622,
+    "t_end": 319.45,
+    "text": "我念的就是家乡调，",
     "lang": "zh-CN",
-    "verified": true,
-    "confidence": 0.97,
+    "verified": false,
+    "confidence": 0.35,
     "track": "src_text"
    },
    {
     "seq": 29,
-    "t_start": 164.888,
-    "t_end": 165.388,
-    "text": "想说一点,",
+    "t_start": 319.45,
+    "t_end": 320.278,
+    "text": "差不多是这么样的。",
     "lang": "zh-CN",
     "verified": true,
     "confidence": 0.97,
@@ -697,9 +1264,9 @@
    },
    {
     "seq": 30,
-    "t_start": 165.388,
-    "t_end": 165.888,
-    "text": "想说一点,",
+    "t_start": 320.278,
+    "t_end": 321.106,
+    "text": "是地藏霜霜，",
     "lang": "zh-CN",
     "verified": true,
     "confidence": 0.97,
@@ -707,29 +1274,29 @@
    },
    {
     "seq": 31,
-    "t_start": 165.888,
-    "t_end": 166.388,
-    "text": "有吧。",
+    "t_start": 321.106,
+    "t_end": 321.934,
+    "text": "巨大方明月，",
     "lang": "zh-CN",
-    "verified": true,
-    "confidence": 0.97,
+    "verified": false,
+    "confidence": 0.35,
     "track": "src_text"
    },
    {
     "seq": 32,
-    "t_start": 166.388,
-    "t_end": 166.888,
-    "text": "我听到都想家了,",
+    "t_start": 321.934,
+    "t_end": 322.762,
+    "text": "地的是故乡。",
     "lang": "zh-CN",
-    "verified": true,
-    "confidence": 0.97,
+    "verified": false,
+    "confidence": 0.35,
     "track": "src_text"
    },
    {
     "seq": 33,
-    "t_start": 166.888,
-    "t_end": 167.388,
-    "text": "可不。",
+    "t_start": 322.762,
+    "t_end": 323.59,
+    "text": "想说一点，",
     "lang": "zh-CN",
     "verified": true,
     "confidence": 0.97,
@@ -737,44 +1304,134 @@
    },
    {
     "seq": 34,
-    "t_start": 167.388,
-    "t_end": 171.388,
-    "text": "那个后来你到底经历什么地方的学校啊? , 。",
+    "t_start": 323.59,
+    "t_end": 324.418,
+    "text": "想说一点，",
+    "lang": "zh-CN",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 35,
+    "t_start": 324.418,
+    "t_end": 325.246,
+    "text": "想说一点，",
+    "lang": "zh-CN",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 36,
+    "t_start": 325.246,
+    "t_end": 326.074,
+    "text": "有吧。",
+    "lang": "zh-CN",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 37,
+    "t_start": 326.074,
+    "t_end": 326.902,
+    "text": "我听到都想家了，",
+    "lang": "zh-CN",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 38,
+    "t_start": 326.902,
+    "t_end": 327.73,
+    "text": "可不。",
+    "lang": "zh-CN",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 39,
+    "t_start": 327.73,
+    "t_end": 328.558,
+    "text": "那个后来你到底又进过什么地方的学校啊？",
     "lang": "zh-CN",
     "verified": false,
     "confidence": 0.35,
+    "track": "src_text"
+   },
+   {
+    "seq": 40,
+    "t_start": 328.558,
+    "t_end": 329.386,
+    "text": "嗯！",
+    "lang": "zh-CN",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 41,
+    "t_start": 329.386,
+    "t_end": 330.214,
+    "text": "就来，",
+    "lang": "zh-CN",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 42,
+    "t_start": 330.214,
+    "t_end": 331.042,
+    "text": "就来,",
+    "lang": "zh-CN",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 43,
+    "t_start": 331.042,
+    "t_end": 337.666,
+    "text": "我嗓子都说啞了!",
+    "lang": "zh-CN",
+    "verified": true,
+    "confidence": 0.97,
     "track": "src_text"
    }
   ],
   "annotation": [
    {
     "seq": 1,
-    "t_start": 1.033,
-    "t_end": 1.533,
-    "text": "第二十二十二课",
+    "t_start": 2.095,
+    "t_end": 2.923,
+    "text": "第十二课",
     "lang": "zh-CN",
-    "verified": true,
-    "confidence": 0.97,
+    "verified": false,
+    "confidence": 0.35,
     "track": "annotation",
     "layer": "contemporary",
-    "phon": "第:dì 二:èr 十:shí 二:èr 十:shí 二:èr 课:kè"
+    "phon": "第:dì 十:shí 二:èr 课:kè"
    },
    {
     "seq": 2,
-    "t_start": 1.533,
-    "t_end": 2.033,
+    "t_start": 2.923,
+    "t_end": 3.751,
     "text": "念书",
     "lang": "zh-CN",
-    "verified": true,
-    "confidence": 0.97,
+    "verified": false,
+    "confidence": 0.35,
     "track": "annotation",
     "layer": "contemporary",
     "phon": "念:niàn 书:shū"
    },
    {
     "seq": 3,
-    "t_start": 2.033,
-    "t_end": 2.533,
+    "t_start": 3.751,
+    "t_end": 4.579,
     "text": "两位先生吃什么茶",
     "lang": "zh-CN",
     "verified": true,
@@ -785,8 +1442,20 @@
    },
    {
     "seq": 4,
-    "t_start": 2.533,
-    "t_end": 3.033,
+    "t_start": 4.579,
+    "t_end": 5.407,
+    "text": "农金",
+    "lang": "zh-CN",
+    "verified": false,
+    "confidence": 0.35,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "农:nóng 金:jīn"
+   },
+   {
+    "seq": 5,
+    "t_start": 5.407,
+    "t_end": 6.235,
     "text": "有菊花没有",
     "lang": "zh-CN",
     "verified": true,
@@ -796,9 +1465,9 @@
     "phon": "有:yǒu 菊:jú 花:huā 没:méi 有:yǒu"
    },
    {
-    "seq": 5,
-    "t_start": 3.033,
-    "t_end": 3.533,
+    "seq": 6,
+    "t_start": 6.235,
+    "t_end": 7.063,
     "text": "菊花",
     "lang": "zh-CN",
     "verified": true,
@@ -808,9 +1477,9 @@
     "phon": "菊:jú 花:huā"
    },
    {
-    "seq": 6,
-    "t_start": 3.533,
-    "t_end": 4.033,
+    "seq": 7,
+    "t_start": 7.063,
+    "t_end": 7.891,
     "text": "菊花茶有",
     "lang": "zh-CN",
     "verified": true,
@@ -820,9 +1489,9 @@
     "phon": "菊:jú 花:huā 茶:chá 有:yǒu"
    },
    {
-    "seq": 7,
-    "t_start": 4.033,
-    "t_end": 4.533,
+    "seq": 8,
+    "t_start": 7.891,
+    "t_end": 8.719,
     "text": "明儿几点钟可以到",
     "lang": "zh-CN",
     "verified": true,
@@ -832,9 +1501,9 @@
     "phon": "明:míng 儿:ér 几:jǐ 点:diǎn 钟:zhōng 可:kě 以:yǐ 到:dào"
    },
    {
-    "seq": 8,
-    "t_start": 4.533,
-    "t_end": 5.033,
+    "seq": 9,
+    "t_start": 8.719,
+    "t_end": 9.547,
     "text": "门天一亮就到",
     "lang": "zh-CN",
     "verified": true,
@@ -844,33 +1513,45 @@
     "phon": "门:mén 天:tiān 一:yī 亮:liàng 就:jiù 到:dào"
    },
    {
-    "seq": 9,
-    "t_start": 5.033,
-    "t_end": 8.772,
-    "text": "一颗菊花",
-    "lang": "zh-CN",
-    "verified": true,
-    "confidence": 0.97,
-    "track": "annotation",
-    "layer": "contemporary",
-    "phon": "一:yī 颗:kē 菊:jú 花:huā"
-   },
-   {
     "seq": 10,
-    "t_start": 8.772,
-    "t_end": 12.811,
-    "text": "我本来是常州人可是我一小生长在北边不但不会说南边话连听都听不惯常州话不是像南京扬州那一路的南方话不是,",
+    "t_start": 9.547,
+    "t_end": 10.375,
+    "text": "一壶农金",
     "lang": "zh-CN",
     "verified": false,
     "confidence": 0.35,
     "track": "annotation",
     "layer": "contemporary",
-    "phon": "我:wǒ 本:běn 来:lái 是:shì 常:cháng 州:zhōu 人:rén 可:kě 是:shì 我:wǒ 一:yī 小:xiǎo 生:shēng 长:zhǎng 在:zài 北:běi 边:biān 不:bù 但:dàn 不:bù 会:huì 说:shuō 南:nán 边:biān 话:huà 连:lián 听:tīng 都:dōu 听:tīng 不:bù 惯:guàn 常:cháng 州:zhōu 话:huà 不:bù 是:shì 像:xiàng 南:nán 京:jīng 扬:yáng 州:zhōu 那:nà 一:yī 路:lù 的:de 南:nán 方:fāng 话:huà 不:bù 是:shì"
+    "phon": "一:yī 壶:hú 农:nóng 金:jīn"
    },
    {
     "seq": 11,
-    "t_start": 12.811,
-    "t_end": 156.388,
+    "t_start": 10.375,
+    "t_end": 21.195,
+    "text": "一壶菊花",
+    "lang": "zh-CN",
+    "verified": false,
+    "confidence": 0.35,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "一:yī 壶:hú 菊:jú 花:huā"
+   },
+   {
+    "seq": 12,
+    "t_start": 21.195,
+    "t_end": 28.912,
+    "text": "我本来是常州人可是我一生长在北边不但不会说常州话连听都听不懂常州话不是像南京扬州那一路的南方话，",
+    "lang": "zh-CN",
+    "verified": false,
+    "confidence": 0.35,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "我:wǒ 本:běn 来:lái 是:shì 常:cháng 州:zhōu 人:rén 可:kě 是:shì 我:wǒ 一:yī 生:shēng 长:zhǎng 在:zài 北:běi 边:biān 不:bù 但:dàn 不:bù 会:huì 说:shuō 常:cháng 州:zhōu 话:huà 连:lián 听:tīng 都:dōu 听:tīng 不:bù 懂:dǒng 常:cháng 州:zhōu 话:huà 不:bù 是:shì 像:xiàng 南:nán 京:jīng 扬:yáng 州:zhōu 那:nà 一:yī 路:lù 的:de 南:nán 方:fāng 话:huà"
+   },
+   {
+    "seq": 13,
+    "t_start": 28.912,
+    "t_end": 307.031,
     "text": "是像苏州上海那一类的声音",
     "lang": "zh-CN",
     "verified": false,
@@ -880,10 +1561,10 @@
     "phon": "是:shì 像:xiàng 苏:sū 州:zhōu 上:shàng 海:hǎi 那:nà 一:yī 类:lèi 的:de 声:shēng 音:yīn"
    },
    {
-    "seq": 12,
-    "t_start": 156.388,
-    "t_end": 156.888,
-    "text": "就起头儿认方块字,",
+    "seq": 14,
+    "t_start": 307.031,
+    "t_end": 307.859,
+    "text": "就起头儿认方块字，",
     "lang": "zh-CN",
     "verified": true,
     "confidence": 0.97,
@@ -892,10 +1573,10 @@
     "phon": "就:jiù 起:qǐ 头:tóu 儿:ér 认:rèn 方:fāng 块:kuài 字:zì"
    },
    {
-    "seq": 13,
-    "t_start": 156.888,
-    "t_end": 157.388,
-    "text": "五岁起头儿就念三字经,",
+    "seq": 15,
+    "t_start": 307.859,
+    "t_end": 308.687,
+    "text": "五岁起头儿就念三字经、",
     "lang": "zh-CN",
     "verified": false,
     "confidence": 0.35,
@@ -904,10 +1585,10 @@
     "phon": "五:wǔ 岁:suì 起:qǐ 头:tóu 儿:ér 就:jiù 念:niàn 三:sān 字:zì 经:jīng"
    },
    {
-    "seq": 14,
-    "t_start": 157.388,
-    "t_end": 157.888,
-    "text": "百家姓,",
+    "seq": 16,
+    "t_start": 308.687,
+    "t_end": 309.515,
+    "text": "百家姓、",
     "lang": "zh-CN",
     "verified": true,
     "confidence": 0.97,
@@ -916,10 +1597,10 @@
     "phon": "百:bǎi 家:jiā 姓:xìng"
    },
    {
-    "seq": 15,
-    "t_start": 157.888,
-    "t_end": 158.388,
-    "text": "千字文,",
+    "seq": 17,
+    "t_start": 309.515,
+    "t_end": 310.343,
+    "text": "千字文，",
     "lang": "zh-CN",
     "verified": true,
     "confidence": 0.97,
@@ -928,22 +1609,34 @@
     "phon": "千:qiān 字:zì 文:wén"
    },
    {
-    "seq": 16,
-    "t_start": 158.388,
-    "t_end": 158.888,
-    "text": "后来接着念大学,",
+    "seq": 18,
+    "t_start": 310.343,
+    "t_end": 311.171,
+    "text": "后来接着念大学、",
     "lang": "zh-CN",
-    "verified": true,
-    "confidence": 0.97,
+    "verified": false,
+    "confidence": 0.35,
     "track": "annotation",
     "layer": "contemporary",
     "phon": "后:hòu 来:lái 接:jiē 着:zhe 念:niàn 大:dà 学:xué"
    },
    {
-    "seq": 17,
-    "t_start": 158.888,
-    "t_end": 159.388,
-    "text": "论语,",
+    "seq": 19,
+    "t_start": 311.171,
+    "t_end": 311.998,
+    "text": "中庸、",
+    "lang": "zh-CN",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "中:zhōng 庸:yōng"
+   },
+   {
+    "seq": 20,
+    "t_start": 311.998,
+    "t_end": 312.826,
+    "text": "论语、",
     "lang": "zh-CN",
     "verified": true,
     "confidence": 0.97,
@@ -952,10 +1645,10 @@
     "phon": "论:lùn 语:yǔ"
    },
    {
-    "seq": 18,
-    "t_start": 159.388,
-    "t_end": 159.888,
-    "text": "孟子,",
+    "seq": 21,
+    "t_start": 312.826,
+    "t_end": 313.654,
+    "text": "孟子，",
     "lang": "zh-CN",
     "verified": true,
     "confidence": 0.97,
@@ -964,10 +1657,10 @@
     "phon": "孟:mèng 子:zi"
    },
    {
-    "seq": 19,
-    "t_start": 159.888,
-    "t_end": 160.388,
-    "text": "四书读完了嘛,",
+    "seq": 22,
+    "t_start": 313.654,
+    "t_end": 314.482,
+    "text": "四书读完了嘛，",
     "lang": "zh-CN",
     "verified": true,
     "confidence": 0.97,
@@ -976,10 +1669,10 @@
     "phon": "四:sì 书:shū 读:dú 完:wán 了:le 嘛:ma"
    },
    {
-    "seq": 20,
-    "t_start": 160.388,
-    "t_end": 160.888,
-    "text": "就是五经,",
+    "seq": 23,
+    "t_start": 314.482,
+    "t_end": 315.31,
+    "text": "就是五经，",
     "lang": "zh-CN",
     "verified": false,
     "confidence": 0.35,
@@ -988,10 +1681,10 @@
     "phon": "就:jiù 是:shì 五:wǔ 经:jīng"
    },
    {
-    "seq": 21,
-    "t_start": 160.888,
-    "t_end": 161.388,
-    "text": "那么五经里头我就念了诗经,",
+    "seq": 24,
+    "t_start": 315.31,
+    "t_end": 316.138,
+    "text": "那么五经里头我就念了诗经、",
     "lang": "zh-CN",
     "verified": false,
     "confidence": 0.35,
@@ -1000,10 +1693,34 @@
     "phon": "那:nà 么:me 五:wǔ 经:jīng 里:lǐ 头:tóu 我:wǒ 就:jiù 念:niàn 了:le 诗:shī 经:jīng"
    },
    {
-    "seq": 22,
-    "t_start": 161.388,
-    "t_end": 161.888,
-    "text": "就剩了一经没念。 ,",
+    "seq": 25,
+    "t_start": 316.138,
+    "t_end": 316.966,
+    "text": "书经、",
+    "lang": "zh-CN",
+    "verified": false,
+    "confidence": 0.35,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "书:shū 经:jīng"
+   },
+   {
+    "seq": 26,
+    "t_start": 316.966,
+    "t_end": 317.794,
+    "text": "左传跟易经，",
+    "lang": "zh-CN",
+    "verified": false,
+    "confidence": 0.35,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "左:zuǒ 传:chuán 跟:gēn 易:yì 经:jīng"
+   },
+   {
+    "seq": 27,
+    "t_start": 317.794,
+    "t_end": 318.622,
+    "text": "就剩了一经没念。",
     "lang": "zh-CN",
     "verified": false,
     "confidence": 0.35,
@@ -1012,21 +1729,21 @@
     "phon": "就:jiù 剩:shèng 了:le 一:yī 经:jīng 没:méi 念:niàn"
    },
    {
-    "seq": 23,
-    "t_start": 161.888,
-    "t_end": 162.388,
-    "text": "我学的就是家乡调,",
+    "seq": 28,
+    "t_start": 318.622,
+    "t_end": 319.45,
+    "text": "我念的就是家乡调，",
     "lang": "zh-CN",
-    "verified": true,
-    "confidence": 0.97,
+    "verified": false,
+    "confidence": 0.35,
     "track": "annotation",
     "layer": "contemporary",
-    "phon": "我:wǒ 学:xué 的:de 就:jiù 是:shì 家:jiā 乡:xiāng 调:diào"
+    "phon": "我:wǒ 念:niàn 的:de 就:jiù 是:shì 家:jiā 乡:xiāng 调:diào"
    },
    {
-    "seq": 24,
-    "t_start": 162.388,
-    "t_end": 162.888,
+    "seq": 29,
+    "t_start": 319.45,
+    "t_end": 320.278,
     "text": "差不多是这么样的。",
     "lang": "zh-CN",
     "verified": true,
@@ -1036,10 +1753,10 @@
     "phon": "差:chà 不:bù 多:duō 是:shì 这:zhè 么:me 样:yàng 的:de"
    },
    {
-    "seq": 25,
-    "t_start": 162.888,
-    "t_end": 163.388,
-    "text": "是地藏霜霜,",
+    "seq": 30,
+    "t_start": 320.278,
+    "t_end": 321.106,
+    "text": "是地藏霜霜，",
     "lang": "zh-CN",
     "verified": true,
     "confidence": 0.97,
@@ -1048,10 +1765,10 @@
     "phon": "是:shì 地:dì 藏:cáng 霜:shuāng 霜:shuāng"
    },
    {
-    "seq": 26,
-    "t_start": 163.388,
-    "t_end": 163.888,
-    "text": "巨大方明月,",
+    "seq": 31,
+    "t_start": 321.106,
+    "t_end": 321.934,
+    "text": "巨大方明月，",
     "lang": "zh-CN",
     "verified": false,
     "confidence": 0.35,
@@ -1060,22 +1777,22 @@
     "phon": "巨:jù 大:dà 方:fāng 明:míng 月:yuè"
    },
    {
-    "seq": 27,
-    "t_start": 163.888,
-    "t_end": 164.388,
+    "seq": 32,
+    "t_start": 321.934,
+    "t_end": 322.762,
     "text": "地的是故乡。",
     "lang": "zh-CN",
-    "verified": true,
-    "confidence": 0.97,
+    "verified": false,
+    "confidence": 0.35,
     "track": "annotation",
     "layer": "contemporary",
     "phon": "地:dì 的:de 是:shì 故:gù 乡:xiāng"
    },
    {
-    "seq": 28,
-    "t_start": 164.388,
-    "t_end": 164.888,
-    "text": "想说一点,",
+    "seq": 33,
+    "t_start": 322.762,
+    "t_end": 323.59,
+    "text": "想说一点，",
     "lang": "zh-CN",
     "verified": true,
     "confidence": 0.97,
@@ -1084,10 +1801,10 @@
     "phon": "想:xiǎng 说:shuō 一:yī 点:diǎn"
    },
    {
-    "seq": 29,
-    "t_start": 164.888,
-    "t_end": 165.388,
-    "text": "想说一点,",
+    "seq": 34,
+    "t_start": 323.59,
+    "t_end": 324.418,
+    "text": "想说一点，",
     "lang": "zh-CN",
     "verified": true,
     "confidence": 0.97,
@@ -1096,10 +1813,10 @@
     "phon": "想:xiǎng 说:shuō 一:yī 点:diǎn"
    },
    {
-    "seq": 30,
-    "t_start": 165.388,
-    "t_end": 165.888,
-    "text": "想说一点,",
+    "seq": 35,
+    "t_start": 324.418,
+    "t_end": 325.246,
+    "text": "想说一点，",
     "lang": "zh-CN",
     "verified": true,
     "confidence": 0.97,
@@ -1108,9 +1825,9 @@
     "phon": "想:xiǎng 说:shuō 一:yī 点:diǎn"
    },
    {
-    "seq": 31,
-    "t_start": 165.888,
-    "t_end": 166.388,
+    "seq": 36,
+    "t_start": 325.246,
+    "t_end": 326.074,
     "text": "有吧。",
     "lang": "zh-CN",
     "verified": true,
@@ -1120,10 +1837,10 @@
     "phon": "有:yǒu 吧:ba"
    },
    {
-    "seq": 32,
-    "t_start": 166.388,
-    "t_end": 166.888,
-    "text": "我听到都想家了,",
+    "seq": 37,
+    "t_start": 326.074,
+    "t_end": 326.902,
+    "text": "我听到都想家了，",
     "lang": "zh-CN",
     "verified": true,
     "confidence": 0.97,
@@ -1132,9 +1849,9 @@
     "phon": "我:wǒ 听:tīng 到:dào 都:dōu 想:xiǎng 家:jiā 了:le"
    },
    {
-    "seq": 33,
-    "t_start": 166.888,
-    "t_end": 167.388,
+    "seq": 38,
+    "t_start": 326.902,
+    "t_end": 327.73,
     "text": "可不。",
     "lang": "zh-CN",
     "verified": true,
@@ -1144,25 +1861,73 @@
     "phon": "可:kě 不:bù"
    },
    {
-    "seq": 34,
-    "t_start": 167.388,
-    "t_end": 171.388,
-    "text": "那个后来你到底经历什么地方的学校啊? , 。",
+    "seq": 39,
+    "t_start": 327.73,
+    "t_end": 328.558,
+    "text": "那个后来你到底又进过什么地方的学校啊？",
     "lang": "zh-CN",
     "verified": false,
     "confidence": 0.35,
     "track": "annotation",
     "layer": "contemporary",
-    "phon": "那:nà 个:gè 后:hòu 来:lái 你:nǐ 到:dào 底:dǐ 经:jīng 历:lì 什:shén 么:me 地:dì 方:fāng 的:de 学:xué 校:xiào 啊:a"
+    "phon": "那:nà 个:gè 后:hòu 来:lái 你:nǐ 到:dào 底:dǐ 又:yòu 进:jìn 过:guò 什:shén 么:me 地:dì 方:fāng 的:de 学:xué 校:xiào 啊:a"
+   },
+   {
+    "seq": 40,
+    "t_start": 328.558,
+    "t_end": 329.386,
+    "text": "嗯！",
+    "lang": "zh-CN",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "嗯:待定音"
+   },
+   {
+    "seq": 41,
+    "t_start": 329.386,
+    "t_end": 330.214,
+    "text": "就来，",
+    "lang": "zh-CN",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "就:jiù 来:lái"
+   },
+   {
+    "seq": 42,
+    "t_start": 330.214,
+    "t_end": 331.042,
+    "text": "就来,",
+    "lang": "zh-CN",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "就:jiù 来:lái"
+   },
+   {
+    "seq": 43,
+    "t_start": 331.042,
+    "t_end": 337.666,
+    "text": "我嗓子都说啞了!",
+    "lang": "zh-CN",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "我:wǒ 嗓:sǎng 子:zi 都:dōu 说:shuō 啞:yǎ 了:le"
    }
   ],
   "tgt_text": [
    {
     "track": "tgt_text",
     "seq": 1,
-    "t_start": 1.033,
-    "t_end": 1.533,
-    "text": "Lesson Twenty-Two: Reading; What tea do the two gentlemen drink?",
+    "t_start": 2.095,
+    "t_end": 2.923,
+    "text": "Lesson 12 Reading Aloud\n\nWhat tea do the two gentlemen drink?",
     "lang": "en",
     "sense_group": 1,
     "audio": null
@@ -1170,19 +1935,29 @@
    {
     "track": "tgt_text",
     "seq": 2,
-    "t_start": 1.533,
-    "t_end": 2.033,
-    "text": "Longjing.",
+    "t_start": 2.923,
+    "t_end": 3.751,
+    "text": "Nongjin.",
     "lang": "en",
     "sense_group": 2,
     "audio": null
    },
    {
     "track": "tgt_text",
+    "seq": 3,
+    "t_start": 3.751,
+    "t_end": 4.579,
+    "text": "Is there any chrysanthemum?",
+    "lang": "en",
+    "sense_group": 3,
+    "audio": null
+   },
+   {
+    "track": "tgt_text",
     "seq": 5,
-    "t_start": 3.033,
-    "t_end": 3.533,
-    "text": "Do you have chrysanthemum?",
+    "t_start": 5.407,
+    "t_end": 6.235,
+    "text": "Chrysanthemum.",
     "lang": "en",
     "sense_group": 5,
     "audio": null
@@ -1190,9 +1965,9 @@
    {
     "track": "tgt_text",
     "seq": 6,
-    "t_start": 3.533,
-    "t_end": 4.033,
-    "text": "Chrysanthemum.",
+    "t_start": 6.235,
+    "t_end": 7.063,
+    "text": "They have chrysanthemum tea.",
     "lang": "en",
     "sense_group": 6,
     "audio": null
@@ -1200,19 +1975,29 @@
    {
     "track": "tgt_text",
     "seq": 8,
-    "t_start": 4.533,
-    "t_end": 5.033,
-    "text": "Yes, there's chrysanthemum tea.",
+    "t_start": 7.891,
+    "t_end": 8.719,
+    "text": "What time tomorrow can you come?",
     "lang": "en",
     "sense_group": 8,
     "audio": null
    },
    {
     "track": "tgt_text",
+    "seq": 9,
+    "t_start": 8.719,
+    "t_end": 9.547,
+    "text": "I'll be there as soon as the gate opens in the morning.",
+    "lang": "en",
+    "sense_group": 9,
+    "audio": null
+   },
+   {
+    "track": "tgt_text",
     "seq": 11,
-    "t_start": 12.811,
-    "t_end": 156.388,
-    "text": "What time tomorrow can you arrive?",
+    "t_start": 10.375,
+    "t_end": 21.195,
+    "text": "One pot of Nongjin, one pot of chrysanthemum.",
     "lang": "en",
     "sense_group": 11,
     "audio": null
@@ -1220,9 +2005,9 @@
    {
     "track": "tgt_text",
     "seq": 12,
-    "t_start": 156.388,
-    "t_end": 156.888,
-    "text": "I'll be there as soon as day breaks.",
+    "t_start": 21.195,
+    "t_end": 28.912,
+    "text": "I was originally from Changzhou, but I grew up in the north all my life, so not only can I not speak the Changzhou dialect, I can't even understand it.",
     "lang": "en",
     "sense_group": 12,
     "audio": null
@@ -1230,9 +2015,9 @@
    {
     "track": "tgt_text",
     "seq": 14,
-    "t_start": 157.388,
-    "t_end": 157.888,
-    "text": "One cup of Longjing, one cup of chrysanthemum.",
+    "t_start": 307.031,
+    "t_end": 307.859,
+    "text": "The Changzhou dialect is not like the southern speech of the Nanjing–Yangzhou line; it is of the type of sound of Suzhou and Shanghai.",
     "lang": "en",
     "sense_group": 14,
     "audio": null
@@ -1240,9 +2025,9 @@
    {
     "track": "tgt_text",
     "seq": 15,
-    "t_start": 157.888,
-    "t_end": 158.388,
-    "text": "I am originally from Changzhou, but I grew up in the north since I was little.",
+    "t_start": 307.859,
+    "t_end": 308.687,
+    "text": "I began learning characters; at five I began reading the Three Character Classic, the Hundred Family Surnames, and the Thousand Character Classic.",
     "lang": "en",
     "sense_group": 15,
     "audio": null
@@ -1250,19 +2035,29 @@
    {
     "track": "tgt_text",
     "seq": 17,
-    "t_start": 158.888,
-    "t_end": 159.388,
-    "text": "Not only could I not speak the southern dialect, I wasn't even accustomed to hearing it.",
+    "t_start": 309.515,
+    "t_end": 310.343,
+    "text": "After that I went on to read the Great Learning, The Doctrine of the Mean, the Analects, and the Mencius.",
     "lang": "en",
     "sense_group": 17,
     "audio": null
    },
    {
     "track": "tgt_text",
+    "seq": 18,
+    "t_start": 310.343,
+    "t_end": 311.171,
+    "text": "Once I had finished the Four Books, then came the Five Classics.",
+    "lang": "en",
+    "sense_group": 18,
+    "audio": null
+   },
+   {
+    "track": "tgt_text",
     "seq": 20,
-    "t_start": 160.388,
-    "t_end": 160.888,
-    "text": "Changzhou speech is not like the southern speech of the Nanjing-Yangzhou area; it is more like the kind of speech of Suzhou and Shanghai.",
+    "t_start": 311.998,
+    "t_end": 312.826,
+    "text": "Of the Five Classics I read the Book of Songs, the Book of Documents, the Zuo Zhuan, and the Book of Changes; only one classic was left unread.",
     "lang": "en",
     "sense_group": 20,
     "audio": null
@@ -1270,9 +2065,9 @@
    {
     "track": "tgt_text",
     "seq": 21,
-    "t_start": 160.888,
-    "t_end": 161.388,
-    "text": "I started learning Chinese characters at the beginning, and at age five I began reading the Three Character Classic, the Hundred Family Surnames, and the Thousand Character Classic.",
+    "t_start": 312.826,
+    "t_end": 313.654,
+    "text": "What I read was in the hometown tune, more or less like this.",
     "lang": "en",
     "sense_group": 21,
     "audio": null
@@ -1280,61 +2075,121 @@
    {
     "track": "tgt_text",
     "seq": 23,
-    "t_start": 161.888,
-    "t_end": 162.388,
-    "text": "Later I went on to read the Great Learning, the Doctrine of the Mean, the Analects, and the Mencius.",
+    "t_start": 314.482,
+    "t_end": 315.31,
+    "text": "It is Dizang shuangshuang,\n\nThe vast square, the bright moon,\n\nThe \"earth\" here is the native place.",
     "lang": "en",
     "sense_group": 23,
     "audio": null
    },
    {
     "track": "tgt_text",
+    "seq": 24,
+    "t_start": 315.31,
+    "t_end": 316.138,
+    "text": "Mm.",
+    "lang": "en",
+    "sense_group": 24,
+    "audio": null
+   },
+   {
+    "track": "tgt_text",
+    "seq": 26,
+    "t_start": 316.966,
+    "t_end": 317.794,
+    "text": "I want to say a little,\n\nMm.",
+    "lang": "en",
+    "sense_group": 26,
+    "audio": null
+   },
+   {
+    "track": "tgt_text",
     "seq": 27,
-    "t_start": 163.888,
-    "t_end": 164.388,
-    "text": "After finishing the Four Books, then came the Five Classics.",
+    "t_start": 317.794,
+    "t_end": 318.622,
+    "text": "I want to say a little,\n\nMm.",
     "lang": "en",
     "sense_group": 27,
     "audio": null
    },
    {
     "track": "tgt_text",
-    "seq": 28,
-    "t_start": 164.388,
-    "t_end": 164.888,
-    "text": "Among the Five Classics, I read the Book of Songs, the Book of History, the Zuo Zhuan, and the Book of Changes; only one classic was left unread.",
+    "seq": 29,
+    "t_start": 319.45,
+    "t_end": 320.278,
+    "text": "I want to say a little,\n\nThere is some.",
     "lang": "en",
-    "sense_group": 28,
+    "sense_group": 29,
     "audio": null
    },
    {
     "track": "tgt_text",
     "seq": 30,
-    "t_start": 165.388,
-    "t_end": 165.888,
-    "text": ", What I learned was the hometown tone, more or less like this.",
+    "t_start": 320.278,
+    "t_end": 321.106,
+    "text": "Oh, hearing this makes me homesick, sure enough.",
     "lang": "en",
     "sense_group": 30,
     "audio": null
    },
    {
     "track": "tgt_text",
-    "seq": 31,
-    "t_start": 165.888,
-    "t_end": 166.388,
-    "text": ", It is hidden in the frost, , the vast place, bright moon, , the place is the hometown.",
+    "seq": 32,
+    "t_start": 321.934,
+    "t_end": 322.762,
+    "text": "So later on, what other places' schools did you actually attend?",
     "lang": "en",
-    "sense_group": 31,
+    "sense_group": 32,
     "audio": null
    },
    {
     "track": "tgt_text",
     "seq": 34,
-    "t_start": 167.388,
-    "t_end": 171.388,
-    "text": ", Mm, , want to say a little, , mm, want to say a little, , mm, want to say a little, , there is some.",
+    "t_start": 323.59,
+    "t_end": 324.418,
+    "text": "It wasn't for that reason.",
     "lang": "en",
     "sense_group": 34,
+    "audio": null
+   },
+   {
+    "track": "tgt_text",
+    "seq": 38,
+    "t_start": 326.902,
+    "t_end": 327.73,
+    "text": "Or you could say it was because of a...",
+    "lang": "en",
+    "sense_group": 38,
+    "audio": null
+   },
+   {
+    "track": "tgt_text",
+    "seq": 39,
+    "t_start": 327.73,
+    "t_end": 328.558,
+    "text": "Brakes, brakes, rocket!",
+    "lang": "en",
+    "sense_group": 39,
+    "audio": null
+   },
+   {
+    "track": "tgt_text",
+    "seq": 42,
+    "t_start": 330.214,
+    "t_end": 331.042,
+    "text": "Mm!",
+    "lang": "en",
+    "sense_group": 42,
+    "audio": null
+   },
+   {
+    "track": "tgt_text",
+    "seq": 43,
+    "t_start": 331.042,
+    "t_end": 337.666,
+    "text": "Here it comes, handsome!",
+    "lang": "en",
+    "sense_group": 43,
     "audio": null
    }
   ],
@@ -1342,8 +2197,8 @@
    {
     "track": "annotation",
     "seq": 2,
-    "t_start": 1.533,
-    "t_end": 2.033,
+    "t_start": 2.923,
+    "t_end": 3.751,
     "text": "书",
     "lang": "zh-CN",
     "layer": "historical",
@@ -1370,8 +2225,8 @@
    {
     "track": "annotation",
     "seq": 2,
-    "t_start": 1.533,
-    "t_end": 2.033,
+    "t_start": 2.923,
+    "t_end": 3.751,
     "text": "念",
     "lang": "zh-CN",
     "layer": "historical",
@@ -1398,8 +2253,8 @@
    {
     "track": "annotation",
     "seq": 3,
-    "t_start": 2.033,
-    "t_end": 2.533,
+    "t_start": 3.751,
+    "t_end": 4.579,
     "text": "生",
     "lang": "zh-CN",
     "layer": "historical",
@@ -1425,9 +2280,9 @@
    },
    {
     "track": "annotation",
-    "seq": 10,
-    "t_start": 8.772,
-    "t_end": 12.811,
+    "seq": 12,
+    "t_start": 21.195,
+    "t_end": 28.912,
     "text": "常",
     "lang": "zh-CN",
     "layer": "historical",
@@ -1453,9 +2308,9 @@
    },
    {
     "track": "annotation",
-    "seq": 10,
-    "t_start": 8.772,
-    "t_end": 12.811,
+    "seq": 12,
+    "t_start": 21.195,
+    "t_end": 28.912,
     "text": "生",
     "lang": "zh-CN",
     "layer": "historical",
@@ -1481,9 +2336,9 @@
    },
    {
     "track": "annotation",
-    "seq": 13,
-    "t_start": 156.888,
-    "t_end": 157.388,
+    "seq": 15,
+    "t_start": 307.859,
+    "t_end": 308.687,
     "text": "念",
     "lang": "zh-CN",
     "layer": "historical",
@@ -1509,9 +2364,9 @@
    },
    {
     "track": "annotation",
-    "seq": 16,
-    "t_start": 158.388,
-    "t_end": 158.888,
+    "seq": 18,
+    "t_start": 310.343,
+    "t_end": 311.171,
     "text": "念",
     "lang": "zh-CN",
     "layer": "historical",
@@ -1538,8 +2393,36 @@
    {
     "track": "annotation",
     "seq": 19,
-    "t_start": 159.888,
-    "t_end": 160.388,
+    "t_start": 311.171,
+    "t_end": 311.998,
+    "text": "中",
+    "lang": "zh-CN",
+    "layer": "historical",
+    "phon": "zhōng",
+    "fanqie": "陟弓切",
+    "fanqie_alt": "陟隆切",
+    "韵书来源": "广韵 上平 东韵（小韵 3）；去声送韵另有陟仲切（小韵 2153，四声别义位）",
+    "声韵地位": "知母 · 舌音 · 全清 · 端3",
+    "拟音": [
+     {
+      "scheme": "wangli",
+      "value": "ṭiuŋ",
+      "note": "通说骨架，待核定"
+     },
+     {
+      "scheme": "pulleyblank",
+      "value": "ʈjuŋ",
+      "note": "参考位，待核定"
+     }
+    ],
+    "出处": "广韵代表字数据集（shikeda/sbgy-data-tools）",
+    "gate": "快闸词表命中；慢闸未否决"
+   },
+   {
+    "track": "annotation",
+    "seq": 22,
+    "t_start": 313.654,
+    "t_end": 314.482,
     "text": "书",
     "lang": "zh-CN",
     "layer": "historical",
@@ -1565,37 +2448,9 @@
    },
    {
     "track": "annotation",
-    "seq": 21,
-    "t_start": 160.888,
-    "t_end": 161.388,
-    "text": "念",
-    "lang": "zh-CN",
-    "layer": "historical",
-    "phon": "niàn",
-    "fanqie": "奴店切",
-    "fanqie_alt": "奴店（同）",
-    "韵书来源": "广韵 去声 𣕊韵（小韵 3174）",
-    "声韵地位": "泥母 · 舌音 · 清浊 · 泥4",
-    "拟音": [
-     {
-      "scheme": "wangli",
-      "value": "niem",
-      "note": "去声通说骨架，待核定"
-     },
-     {
-      "scheme": "pulleyblank",
-      "value": "nem",
-      "note": "参考位，待核定"
-     }
-    ],
-    "出处": "广韵代表字数据集（shikeda/sbgy-data-tools）",
-    "gate": "快闸词表命中；慢闸未否决"
-   },
-   {
-    "track": "annotation",
-    "seq": 22,
-    "t_start": 161.388,
-    "t_end": 161.888,
+    "seq": 24,
+    "t_start": 315.31,
+    "t_end": 316.138,
     "text": "念",
     "lang": "zh-CN",
     "layer": "historical",
@@ -1622,8 +2477,120 @@
    {
     "track": "annotation",
     "seq": 25,
-    "t_start": 162.888,
-    "t_end": 163.388,
+    "t_start": 316.138,
+    "t_end": 316.966,
+    "text": "书",
+    "lang": "zh-CN",
+    "layer": "historical",
+    "phon": "shū",
+    "fanqie": "伤鱼切",
+    "fanqie_alt": "伤鱼（同）",
+    "韵书来源": "广韵 上平 鱼韵（小韵 236）",
+    "声韵地位": "审三 · 齿音 · 全清 · 书3",
+    "拟音": [
+     {
+      "scheme": "wangli",
+      "value": "ɕĭo",
+      "note": "通说骨架，待核定"
+     },
+     {
+      "scheme": "pulleyblank",
+      "value": "ɕʰĭo",
+      "note": "参考位，待核定"
+     }
+    ],
+    "出处": "广韵代表字数据集（shikeda/sbgy-data-tools）",
+    "gate": "快闸词表命中；慢闸未否决"
+   },
+   {
+    "track": "annotation",
+    "seq": 26,
+    "t_start": 316.966,
+    "t_end": 317.794,
+    "text": "传",
+    "lang": "zh-CN",
+    "layer": "historical",
+    "phon": "chuán / zhuàn（破读）",
+    "fanqie": "直恋切（去声，传释位）",
+    "fanqie_alt": "平声流传之读待数据集补核",
+    "韵书来源": "广韵 去声 线韵（小韵 2793）",
+    "声韵地位": "澄母 · 舌音 · 全浊 · 定合3（去声）",
+    "拟音": [
+     {
+      "scheme": "wangli",
+      "value": "ḏĭwɑns",
+      "note": "去声通说骨架，待核定"
+     },
+     {
+      "scheme": "pulleyblank",
+      "value": "ʈiwas",
+      "note": "参考位，待核定"
+     }
+    ],
+    "出处": "广韵代表字数据集（shikeda/sbgy-data-tools）",
+    "gate": "快闸词表命中；慢闸未否决"
+   },
+   {
+    "track": "annotation",
+    "seq": 27,
+    "t_start": 317.794,
+    "t_end": 318.622,
+    "text": "念",
+    "lang": "zh-CN",
+    "layer": "historical",
+    "phon": "niàn",
+    "fanqie": "奴店切",
+    "fanqie_alt": "奴店（同）",
+    "韵书来源": "广韵 去声 𣕊韵（小韵 3174）",
+    "声韵地位": "泥母 · 舌音 · 清浊 · 泥4",
+    "拟音": [
+     {
+      "scheme": "wangli",
+      "value": "niem",
+      "note": "去声通说骨架，待核定"
+     },
+     {
+      "scheme": "pulleyblank",
+      "value": "nem",
+      "note": "参考位，待核定"
+     }
+    ],
+    "出处": "广韵代表字数据集（shikeda/sbgy-data-tools）",
+    "gate": "快闸词表命中；慢闸未否决"
+   },
+   {
+    "track": "annotation",
+    "seq": 28,
+    "t_start": 318.622,
+    "t_end": 319.45,
+    "text": "念",
+    "lang": "zh-CN",
+    "layer": "historical",
+    "phon": "niàn",
+    "fanqie": "奴店切",
+    "fanqie_alt": "奴店（同）",
+    "韵书来源": "广韵 去声 𣕊韵（小韵 3174）",
+    "声韵地位": "泥母 · 舌音 · 清浊 · 泥4",
+    "拟音": [
+     {
+      "scheme": "wangli",
+      "value": "niem",
+      "note": "去声通说骨架，待核定"
+     },
+     {
+      "scheme": "pulleyblank",
+      "value": "nem",
+      "note": "参考位，待核定"
+     }
+    ],
+    "出处": "广韵代表字数据集（shikeda/sbgy-data-tools）",
+    "gate": "快闸词表命中；慢闸未否决"
+   },
+   {
+    "track": "annotation",
+    "seq": 30,
+    "t_start": 320.278,
+    "t_end": 321.106,
     "text": "霜",
     "lang": "zh-CN",
     "layer": "historical",
@@ -1651,9 +2618,7 @@
  },
  "select_gate": {
   "快闸候选": [
-   "龙",
    "中",
-   "井",
    "书",
    "常",
    "霜",
@@ -1665,10 +2630,10 @@
   "慢闸否决": []
  },
  "vtt": {
-  "text": "WEBVTT\n\n1\n00:00:01.033 --> 00:00:01.533\n第二十二十二课\n\n2\n00:00:01.533 --> 00:00:02.033\n念书\n\n3\n00:00:02.033 --> 00:00:02.533\n两位先生吃什么茶\n\n4\n00:00:02.533 --> 00:00:03.033\n有菊花没有\n\n5\n00:00:03.033 --> 00:00:03.533\n菊花\n\n6\n00:00:03.533 --> 00:00:04.033\n菊花茶有\n\n7\n00:00:04.033 --> 00:00:04.533\n明儿几点钟可以到\n\n8\n00:00:04.533 --> 00:00:05.033\n门天一亮就到\n\n9\n00:00:05.033 --> 00:00:08.772\n一颗菊花\n\n10\n00:00:08.772 --> 00:00:12.811\n我本来是常州人可是我一小生长在北边不但不会说南边话连听都听不惯常州话不是像南京扬州那一路的南方话不是,\n\n11\n00:00:12.811 --> 00:02:36.388\n是像苏州上海那一类的声音\n\n12\n00:02:36.388 --> 00:02:36.888\n就起头儿认方块字,\n\n13\n00:02:36.888 --> 00:02:37.388\n五岁起头儿就念三字经,\n\n14\n00:02:37.388 --> 00:02:37.888\n百家姓,\n\n15\n00:02:37.888 --> 00:02:38.388\n千字文,\n\n16\n00:02:38.388 --> 00:02:38.888\n后来接着念大学,\n\n17\n00:02:38.888 --> 00:02:39.388\n论语,\n\n18\n00:02:39.388 --> 00:02:39.888\n孟子,\n\n19\n00:02:39.888 --> 00:02:40.388\n四书读完了嘛,\n\n20\n00:02:40.388 --> 00:02:40.888\n就是五经,\n\n21\n00:02:40.888 --> 00:02:41.388\n那么五经里头我就念了诗经,\n\n22\n00:02:41.388 --> 00:02:41.888\n就剩了一经没念。 ,\n\n23\n00:02:41.888 --> 00:02:42.388\n我学的就是家乡调,\n\n24\n00:02:42.388 --> 00:02:42.888\n差不多是这么样的。\n\n25\n00:02:42.888 --> 00:02:43.388\n是地藏霜霜,\n\n26\n00:02:43.388 --> 00:02:43.888\n巨大方明月,\n\n27\n00:02:43.888 --> 00:02:44.388\n地的是故乡。\n\n28\n00:02:44.388 --> 00:02:44.888\n想说一点,\n\n29\n00:02:44.888 --> 00:02:45.388\n想说一点,\n\n30\n00:02:45.388 --> 00:02:45.888\n想说一点,\n\n31\n00:02:45.888 --> 00:02:46.388\n有吧。\n\n32\n00:02:46.388 --> 00:02:46.888\n我听到都想家了,\n\n33\n00:02:46.888 --> 00:02:47.388\n可不。\n\n34\n00:02:47.388 --> 00:02:51.388\n那个后来你到底经历什么地方的学校啊? , 。\n",
-  "tgt": "WEBVTT\n\n1\n00:00:01.033 --> 00:00:01.533\nLesson Twenty-Two: Reading; What tea do the two gentlemen drink?\n\n2\n00:00:01.533 --> 00:00:02.033\nLongjing.\n\n5\n00:00:03.033 --> 00:00:03.533\nDo you have chrysanthemum?\n\n6\n00:00:03.533 --> 00:00:04.033\nChrysanthemum.\n\n8\n00:00:04.533 --> 00:00:05.033\nYes, there's chrysanthemum tea.\n\n11\n00:00:12.811 --> 00:02:36.388\nWhat time tomorrow can you arrive?\n\n12\n00:02:36.388 --> 00:02:36.888\nI'll be there as soon as day breaks.\n\n14\n00:02:37.388 --> 00:02:37.888\nOne cup of Longjing, one cup of chrysanthemum.\n\n15\n00:02:37.888 --> 00:02:38.388\nI am originally from Changzhou, but I grew up in the north since I was little.\n\n17\n00:02:38.888 --> 00:02:39.388\nNot only could I not speak the southern dialect, I wasn't even accustomed to hearing it.\n\n20\n00:02:40.388 --> 00:02:40.888\nChangzhou speech is not like the southern speech of the Nanjing-Yangzhou area; it is more like the kind of speech of Suzhou and Shanghai.\n\n21\n00:02:40.888 --> 00:02:41.388\nI started learning Chinese characters at the beginning, and at age five I began reading the Three Character Classic, the Hundred Family Surnames, and the Thousand Character Classic.\n\n23\n00:02:41.888 --> 00:02:42.388\nLater I went on to read the Great Learning, the Doctrine of the Mean, the Analects, and the Mencius.\n\n27\n00:02:43.888 --> 00:02:44.388\nAfter finishing the Four Books, then came the Five Classics.\n\n28\n00:02:44.388 --> 00:02:44.888\nAmong the Five Classics, I read the Book of Songs, the Book of History, the Zuo Zhuan, and the Book of Changes; only one classic was left unread.\n\n30\n00:02:45.388 --> 00:02:45.888\n, What I learned was the hometown tone, more or less like this.\n\n31\n00:02:45.888 --> 00:02:46.388\n, It is hidden in the frost, , the vast place, bright moon, , the place is the hometown.\n\n34\n00:02:47.388 --> 00:02:51.388\n, Mm, , want to say a little, , mm, want to say a little, , mm, want to say a little, , there is some.\n",
-  "phonetic": "WEBVTT\n\n1\n00:00:01.033 --> 00:00:01.533\n第:dì 二:èr 十:shí 二:èr 十:shí 二:èr 课:kè\n\n2\n00:00:01.533 --> 00:00:02.033\n念:niàn 书:shū\n\n3\n00:00:02.033 --> 00:00:02.533\n两:liǎng 位:wèi 先:xiān 生:shēng 吃:chī 什:shén 么:me 茶:chá\n\n4\n00:00:02.533 --> 00:00:03.033\n有:yǒu 菊:jú 花:huā 没:méi 有:yǒu\n\n5\n00:00:03.033 --> 00:00:03.533\n菊:jú 花:huā\n\n6\n00:00:03.533 --> 00:00:04.033\n菊:jú 花:huā 茶:chá 有:yǒu\n\n7\n00:00:04.033 --> 00:00:04.533\n明:míng 儿:ér 几:jǐ 点:diǎn 钟:zhōng 可:kě 以:yǐ 到:dào\n\n8\n00:00:04.533 --> 00:00:05.033\n门:mén 天:tiān 一:yī 亮:liàng 就:jiù 到:dào\n\n9\n00:00:05.033 --> 00:00:08.772\n一:yī 颗:kē 菊:jú 花:huā\n\n10\n00:00:08.772 --> 00:00:12.811\n我:wǒ 本:běn 来:lái 是:shì 常:cháng 州:zhōu 人:rén 可:kě 是:shì 我:wǒ 一:yī 小:xiǎo 生:shēng 长:zhǎng 在:zài 北:běi 边:biān 不:bù 但:dàn 不:bù 会:huì 说:shuō 南:nán 边:biān 话:huà 连:lián 听:tīng 都:dōu 听:tīng 不:bù 惯:guàn 常:cháng 州:zhōu 话:huà 不:bù 是:shì 像:xiàng 南:nán 京:jīng 扬:yáng 州:zhōu 那:nà 一:yī 路:lù 的:de 南:nán 方:fāng 话:huà 不:bù 是:shì\n\n11\n00:00:12.811 --> 00:02:36.388\n是:shì 像:xiàng 苏:sū 州:zhōu 上:shàng 海:hǎi 那:nà 一:yī 类:lèi 的:de 声:shēng 音:yīn\n\n12\n00:02:36.388 --> 00:02:36.888\n就:jiù 起:qǐ 头:tóu 儿:ér 认:rèn 方:fāng 块:kuài 字:zì\n\n13\n00:02:36.888 --> 00:02:37.388\n五:wǔ 岁:suì 起:qǐ 头:tóu 儿:ér 就:jiù 念:niàn 三:sān 字:zì 经:jīng\n\n14\n00:02:37.388 --> 00:02:37.888\n百:bǎi 家:jiā 姓:xìng\n\n15\n00:02:37.888 --> 00:02:38.388\n千:qiān 字:zì 文:wén\n\n16\n00:02:38.388 --> 00:02:38.888\n后:hòu 来:lái 接:jiē 着:zhe 念:niàn 大:dà 学:xué\n\n17\n00:02:38.888 --> 00:02:39.388\n论:lùn 语:yǔ\n\n18\n00:02:39.388 --> 00:02:39.888\n孟:mèng 子:zi\n\n19\n00:02:39.888 --> 00:02:40.388\n四:sì 书:shū 读:dú 完:wán 了:le 嘛:ma\n\n20\n00:02:40.388 --> 00:02:40.888\n就:jiù 是:shì 五:wǔ 经:jīng\n\n21\n00:02:40.888 --> 00:02:41.388\n那:nà 么:me 五:wǔ 经:jīng 里:lǐ 头:tóu 我:wǒ 就:jiù 念:niàn 了:le 诗:shī 经:jīng\n\n22\n00:02:41.388 --> 00:02:41.888\n就:jiù 剩:shèng 了:le 一:yī 经:jīng 没:méi 念:niàn\n\n23\n00:02:41.888 --> 00:02:42.388\n我:wǒ 学:xué 的:de 就:jiù 是:shì 家:jiā 乡:xiāng 调:diào\n\n24\n00:02:42.388 --> 00:02:42.888\n差:chà 不:bù 多:duō 是:shì 这:zhè 么:me 样:yàng 的:de\n\n25\n00:02:42.888 --> 00:02:43.388\n是:shì 地:dì 藏:cáng 霜:shuāng 霜:shuāng\n\n26\n00:02:43.388 --> 00:02:43.888\n巨:jù 大:dà 方:fāng 明:míng 月:yuè\n\n27\n00:02:43.888 --> 00:02:44.388\n地:dì 的:de 是:shì 故:gù 乡:xiāng\n\n28\n00:02:44.388 --> 00:02:44.888\n想:xiǎng 说:shuō 一:yī 点:diǎn\n\n29\n00:02:44.888 --> 00:02:45.388\n想:xiǎng 说:shuō 一:yī 点:diǎn\n\n30\n00:02:45.388 --> 00:02:45.888\n想:xiǎng 说:shuō 一:yī 点:diǎn\n\n31\n00:02:45.888 --> 00:02:46.388\n有:yǒu 吧:ba\n\n32\n00:02:46.388 --> 00:02:46.888\n我:wǒ 听:tīng 到:dào 都:dōu 想:xiǎng 家:jiā 了:le\n\n33\n00:02:46.888 --> 00:02:47.388\n可:kě 不:bù\n\n34\n00:02:47.388 --> 00:02:51.388\n那:nà 个:gè 后:hòu 来:lái 你:nǐ 到:dào 底:dǐ 经:jīng 历:lì 什:shén 么:me 地:dì 方:fāng 的:de 学:xué 校:xiào 啊:a\n",
-  "historical": "WEBVTT\n\n2\n00:00:01.533 --> 00:00:02.033\n书（shū）：伤鱼切，广韵 上平 鱼韵（小韵 236）\n\n2\n00:00:01.533 --> 00:00:02.033\n念（niàn）：奴店切，广韵 去声 𣕊韵（小韵 3174）\n\n3\n00:00:02.033 --> 00:00:02.533\n生（shēng）：所庚切，广韵 上平 庚韵（小韵 927）；去声映韵另有所敬切（小韵 3042，四声别义位）\n\n10\n00:00:08.772 --> 00:00:12.811\n常（cháng）：市羊切，广韵 上平 阳韵（小韵 869）\n\n10\n00:00:08.772 --> 00:00:12.811\n生（shēng）：所庚切，广韵 上平 庚韵（小韵 927）；去声映韵另有所敬切（小韵 3042，四声别义位）\n\n13\n00:02:36.888 --> 00:02:37.388\n念（niàn）：奴店切，广韵 去声 𣕊韵（小韵 3174）\n\n16\n00:02:38.388 --> 00:02:38.888\n念（niàn）：奴店切，广韵 去声 𣕊韵（小韵 3174）\n\n19\n00:02:39.888 --> 00:02:40.388\n书（shū）：伤鱼切，广韵 上平 鱼韵（小韵 236）\n\n21\n00:02:40.888 --> 00:02:41.388\n念（niàn）：奴店切，广韵 去声 𣕊韵（小韵 3174）\n\n22\n00:02:41.388 --> 00:02:41.888\n念（niàn）：奴店切，广韵 去声 𣕊韵（小韵 3174）\n\n25\n00:02:42.888 --> 00:02:43.388\n霜（shuāng）：色庄切，广韵 上平 阳韵（小韵 870）\n"
+  "text": "WEBVTT\n\n1\n00:00:02.095 --> 00:00:02.923\n第十二课\n\n2\n00:00:02.923 --> 00:00:03.751\n念书\n\n3\n00:00:03.751 --> 00:00:04.579\n两位先生吃什么茶\n\n4\n00:00:04.579 --> 00:00:05.407\n农金\n\n5\n00:00:05.407 --> 00:00:06.235\n有菊花没有\n\n6\n00:00:06.235 --> 00:00:07.063\n菊花\n\n7\n00:00:07.063 --> 00:00:07.891\n菊花茶有\n\n8\n00:00:07.891 --> 00:00:08.719\n明儿几点钟可以到\n\n9\n00:00:08.719 --> 00:00:09.547\n门天一亮就到\n\n10\n00:00:09.547 --> 00:00:10.375\n一壶农金\n\n11\n00:00:10.375 --> 00:00:21.195\n一壶菊花\n\n12\n00:00:21.195 --> 00:00:28.912\n我本来是常州人可是我一生长在北边不但不会说常州话连听都听不懂常州话不是像南京扬州那一路的南方话，\n\n13\n00:00:28.912 --> 00:05:07.031\n是像苏州上海那一类的声音\n\n14\n00:05:07.031 --> 00:05:07.859\n就起头儿认方块字，\n\n15\n00:05:07.859 --> 00:05:08.687\n五岁起头儿就念三字经、\n\n16\n00:05:08.687 --> 00:05:09.515\n百家姓、\n\n17\n00:05:09.515 --> 00:05:10.343\n千字文，\n\n18\n00:05:10.343 --> 00:05:11.171\n后来接着念大学、\n\n19\n00:05:11.171 --> 00:05:11.998\n中庸、\n\n20\n00:05:11.998 --> 00:05:12.826\n论语、\n\n21\n00:05:12.826 --> 00:05:13.654\n孟子，\n\n22\n00:05:13.654 --> 00:05:14.482\n四书读完了嘛，\n\n23\n00:05:14.482 --> 00:05:15.310\n就是五经，\n\n24\n00:05:15.310 --> 00:05:16.138\n那么五经里头我就念了诗经、\n\n25\n00:05:16.138 --> 00:05:16.966\n书经、\n\n26\n00:05:16.966 --> 00:05:17.794\n左传跟易经，\n\n27\n00:05:17.794 --> 00:05:18.622\n就剩了一经没念。\n\n28\n00:05:18.622 --> 00:05:19.450\n我念的就是家乡调，\n\n29\n00:05:19.450 --> 00:05:20.278\n差不多是这么样的。\n\n30\n00:05:20.278 --> 00:05:21.106\n是地藏霜霜，\n\n31\n00:05:21.106 --> 00:05:21.934\n巨大方明月，\n\n32\n00:05:21.934 --> 00:05:22.762\n地的是故乡。\n\n33\n00:05:22.762 --> 00:05:23.590\n想说一点，\n\n34\n00:05:23.590 --> 00:05:24.418\n想说一点，\n\n35\n00:05:24.418 --> 00:05:25.246\n想说一点，\n\n36\n00:05:25.246 --> 00:05:26.074\n有吧。\n\n37\n00:05:26.074 --> 00:05:26.902\n我听到都想家了，\n\n38\n00:05:26.902 --> 00:05:27.730\n可不。\n\n39\n00:05:27.730 --> 00:05:28.558\n那个后来你到底又进过什么地方的学校啊？\n\n40\n00:05:28.558 --> 00:05:29.386\n嗯！\n\n41\n00:05:29.386 --> 00:05:30.214\n就来，\n\n42\n00:05:30.214 --> 00:05:31.042\n就来,\n\n43\n00:05:31.042 --> 00:05:37.666\n我嗓子都说啞了!\n",
+  "tgt": "WEBVTT\n\n1\n00:00:02.095 --> 00:00:02.923\nLesson 12 Reading Aloud\n\nWhat tea do the two gentlemen drink?\n\n2\n00:00:02.923 --> 00:00:03.751\nNongjin.\n\n3\n00:00:03.751 --> 00:00:04.579\nIs there any chrysanthemum?\n\n5\n00:00:05.407 --> 00:00:06.235\nChrysanthemum.\n\n6\n00:00:06.235 --> 00:00:07.063\nThey have chrysanthemum tea.\n\n8\n00:00:07.891 --> 00:00:08.719\nWhat time tomorrow can you come?\n\n9\n00:00:08.719 --> 00:00:09.547\nI'll be there as soon as the gate opens in the morning.\n\n11\n00:00:10.375 --> 00:00:21.195\nOne pot of Nongjin, one pot of chrysanthemum.\n\n12\n00:00:21.195 --> 00:00:28.912\nI was originally from Changzhou, but I grew up in the north all my life, so not only can I not speak the Changzhou dialect, I can't even understand it.\n\n14\n00:05:07.031 --> 00:05:07.859\nThe Changzhou dialect is not like the southern speech of the Nanjing–Yangzhou line; it is of the type of sound of Suzhou and Shanghai.\n\n15\n00:05:07.859 --> 00:05:08.687\nI began learning characters; at five I began reading the Three Character Classic, the Hundred Family Surnames, and the Thousand Character Classic.\n\n17\n00:05:09.515 --> 00:05:10.343\nAfter that I went on to read the Great Learning, The Doctrine of the Mean, the Analects, and the Mencius.\n\n18\n00:05:10.343 --> 00:05:11.171\nOnce I had finished the Four Books, then came the Five Classics.\n\n20\n00:05:11.998 --> 00:05:12.826\nOf the Five Classics I read the Book of Songs, the Book of Documents, the Zuo Zhuan, and the Book of Changes; only one classic was left unread.\n\n21\n00:05:12.826 --> 00:05:13.654\nWhat I read was in the hometown tune, more or less like this.\n\n23\n00:05:14.482 --> 00:05:15.310\nIt is Dizang shuangshuang,\n\nThe vast square, the bright moon,\n\nThe \"earth\" here is the native place.\n\n24\n00:05:15.310 --> 00:05:16.138\nMm.\n\n26\n00:05:16.966 --> 00:05:17.794\nI want to say a little,\n\nMm.\n\n27\n00:05:17.794 --> 00:05:18.622\nI want to say a little,\n\nMm.\n\n29\n00:05:19.450 --> 00:05:20.278\nI want to say a little,\n\nThere is some.\n\n30\n00:05:20.278 --> 00:05:21.106\nOh, hearing this makes me homesick, sure enough.\n\n32\n00:05:21.934 --> 00:05:22.762\nSo later on, what other places' schools did you actually attend?\n\n34\n00:05:23.590 --> 00:05:24.418\nIt wasn't for that reason.\n\n38\n00:05:26.902 --> 00:05:27.730\nOr you could say it was because of a...\n\n39\n00:05:27.730 --> 00:05:28.558\nBrakes, brakes, rocket!\n\n42\n00:05:30.214 --> 00:05:31.042\nMm!\n\n43\n00:05:31.042 --> 00:05:37.666\nHere it comes, handsome!\n",
+  "phonetic": "WEBVTT\n\n1\n00:00:02.095 --> 00:00:02.923\n第:dì 十:shí 二:èr 课:kè\n\n2\n00:00:02.923 --> 00:00:03.751\n念:niàn 书:shū\n\n3\n00:00:03.751 --> 00:00:04.579\n两:liǎng 位:wèi 先:xiān 生:shēng 吃:chī 什:shén 么:me 茶:chá\n\n4\n00:00:04.579 --> 00:00:05.407\n农:nóng 金:jīn\n\n5\n00:00:05.407 --> 00:00:06.235\n有:yǒu 菊:jú 花:huā 没:méi 有:yǒu\n\n6\n00:00:06.235 --> 00:00:07.063\n菊:jú 花:huā\n\n7\n00:00:07.063 --> 00:00:07.891\n菊:jú 花:huā 茶:chá 有:yǒu\n\n8\n00:00:07.891 --> 00:00:08.719\n明:míng 儿:ér 几:jǐ 点:diǎn 钟:zhōng 可:kě 以:yǐ 到:dào\n\n9\n00:00:08.719 --> 00:00:09.547\n门:mén 天:tiān 一:yī 亮:liàng 就:jiù 到:dào\n\n10\n00:00:09.547 --> 00:00:10.375\n一:yī 壶:hú 农:nóng 金:jīn\n\n11\n00:00:10.375 --> 00:00:21.195\n一:yī 壶:hú 菊:jú 花:huā\n\n12\n00:00:21.195 --> 00:00:28.912\n我:wǒ 本:běn 来:lái 是:shì 常:cháng 州:zhōu 人:rén 可:kě 是:shì 我:wǒ 一:yī 生:shēng 长:zhǎng 在:zài 北:běi 边:biān 不:bù 但:dàn 不:bù 会:huì 说:shuō 常:cháng 州:zhōu 话:huà 连:lián 听:tīng 都:dōu 听:tīng 不:bù 懂:dǒng 常:cháng 州:zhōu 话:huà 不:bù 是:shì 像:xiàng 南:nán 京:jīng 扬:yáng 州:zhōu 那:nà 一:yī 路:lù 的:de 南:nán 方:fāng 话:huà\n\n13\n00:00:28.912 --> 00:05:07.031\n是:shì 像:xiàng 苏:sū 州:zhōu 上:shàng 海:hǎi 那:nà 一:yī 类:lèi 的:de 声:shēng 音:yīn\n\n14\n00:05:07.031 --> 00:05:07.859\n就:jiù 起:qǐ 头:tóu 儿:ér 认:rèn 方:fāng 块:kuài 字:zì\n\n15\n00:05:07.859 --> 00:05:08.687\n五:wǔ 岁:suì 起:qǐ 头:tóu 儿:ér 就:jiù 念:niàn 三:sān 字:zì 经:jīng\n\n16\n00:05:08.687 --> 00:05:09.515\n百:bǎi 家:jiā 姓:xìng\n\n17\n00:05:09.515 --> 00:05:10.343\n千:qiān 字:zì 文:wén\n\n18\n00:05:10.343 --> 00:05:11.171\n后:hòu 来:lái 接:jiē 着:zhe 念:niàn 大:dà 学:xué\n\n19\n00:05:11.171 --> 00:05:11.998\n中:zhōng 庸:yōng\n\n20\n00:05:11.998 --> 00:05:12.826\n论:lùn 语:yǔ\n\n21\n00:05:12.826 --> 00:05:13.654\n孟:mèng 子:zi\n\n22\n00:05:13.654 --> 00:05:14.482\n四:sì 书:shū 读:dú 完:wán 了:le 嘛:ma\n\n23\n00:05:14.482 --> 00:05:15.310\n就:jiù 是:shì 五:wǔ 经:jīng\n\n24\n00:05:15.310 --> 00:05:16.138\n那:nà 么:me 五:wǔ 经:jīng 里:lǐ 头:tóu 我:wǒ 就:jiù 念:niàn 了:le 诗:shī 经:jīng\n\n25\n00:05:16.138 --> 00:05:16.966\n书:shū 经:jīng\n\n26\n00:05:16.966 --> 00:05:17.794\n左:zuǒ 传:chuán 跟:gēn 易:yì 经:jīng\n\n27\n00:05:17.794 --> 00:05:18.622\n就:jiù 剩:shèng 了:le 一:yī 经:jīng 没:méi 念:niàn\n\n28\n00:05:18.622 --> 00:05:19.450\n我:wǒ 念:niàn 的:de 就:jiù 是:shì 家:jiā 乡:xiāng 调:diào\n\n29\n00:05:19.450 --> 00:05:20.278\n差:chà 不:bù 多:duō 是:shì 这:zhè 么:me 样:yàng 的:de\n\n30\n00:05:20.278 --> 00:05:21.106\n是:shì 地:dì 藏:cáng 霜:shuāng 霜:shuāng\n\n31\n00:05:21.106 --> 00:05:21.934\n巨:jù 大:dà 方:fāng 明:míng 月:yuè\n\n32\n00:05:21.934 --> 00:05:22.762\n地:dì 的:de 是:shì 故:gù 乡:xiāng\n\n33\n00:05:22.762 --> 00:05:23.590\n想:xiǎng 说:shuō 一:yī 点:diǎn\n\n34\n00:05:23.590 --> 00:05:24.418\n想:xiǎng 说:shuō 一:yī 点:diǎn\n\n35\n00:05:24.418 --> 00:05:25.246\n想:xiǎng 说:shuō 一:yī 点:diǎn\n\n36\n00:05:25.246 --> 00:05:26.074\n有:yǒu 吧:ba\n\n37\n00:05:26.074 --> 00:05:26.902\n我:wǒ 听:tīng 到:dào 都:dōu 想:xiǎng 家:jiā 了:le\n\n38\n00:05:26.902 --> 00:05:27.730\n可:kě 不:bù\n\n39\n00:05:27.730 --> 00:05:28.558\n那:nà 个:gè 后:hòu 来:lái 你:nǐ 到:dào 底:dǐ 又:yòu 进:jìn 过:guò 什:shén 么:me 地:dì 方:fāng 的:de 学:xué 校:xiào 啊:a\n\n40\n00:05:28.558 --> 00:05:29.386\n嗯:待定音\n\n41\n00:05:29.386 --> 00:05:30.214\n就:jiù 来:lái\n\n42\n00:05:30.214 --> 00:05:31.042\n就:jiù 来:lái\n\n43\n00:05:31.042 --> 00:05:37.666\n我:wǒ 嗓:sǎng 子:zi 都:dōu 说:shuō 啞:yǎ 了:le\n",
+  "historical": "WEBVTT\n\n2\n00:00:02.923 --> 00:00:03.751\n书（shū）：伤鱼切，广韵 上平 鱼韵（小韵 236）\n\n2\n00:00:02.923 --> 00:00:03.751\n念（niàn）：奴店切，广韵 去声 𣕊韵（小韵 3174）\n\n3\n00:00:03.751 --> 00:00:04.579\n生（shēng）：所庚切，广韵 上平 庚韵（小韵 927）；去声映韵另有所敬切（小韵 3042，四声别义位）\n\n12\n00:00:21.195 --> 00:00:28.912\n常（cháng）：市羊切，广韵 上平 阳韵（小韵 869）\n\n12\n00:00:21.195 --> 00:00:28.912\n生（shēng）：所庚切，广韵 上平 庚韵（小韵 927）；去声映韵另有所敬切（小韵 3042，四声别义位）\n\n15\n00:05:07.859 --> 00:05:08.687\n念（niàn）：奴店切，广韵 去声 𣕊韵（小韵 3174）\n\n18\n00:05:10.343 --> 00:05:11.171\n念（niàn）：奴店切，广韵 去声 𣕊韵（小韵 3174）\n\n19\n00:05:11.171 --> 00:05:11.998\n中（zhōng）：陟弓切，广韵 上平 东韵（小韵 3）；去声送韵另有陟仲切（小韵 2153，四声别义位）\n\n22\n00:05:13.654 --> 00:05:14.482\n书（shū）：伤鱼切，广韵 上平 鱼韵（小韵 236）\n\n24\n00:05:15.310 --> 00:05:16.138\n念（niàn）：奴店切，广韵 去声 𣕊韵（小韵 3174）\n\n25\n00:05:16.138 --> 00:05:16.966\n书（shū）：伤鱼切，广韵 上平 鱼韵（小韵 236）\n\n26\n00:05:16.966 --> 00:05:17.794\n传（chuán / zhuàn（破读））：直恋切（去声，传释位），广韵 去声 线韵（小韵 2793）\n\n27\n00:05:17.794 --> 00:05:18.622\n念（niàn）：奴店切，广韵 去声 𣕊韵（小韵 3174）\n\n28\n00:05:18.622 --> 00:05:19.450\n念（niàn）：奴店切，广韵 去声 𣕊韵（小韵 3174）\n\n30\n00:05:20.278 --> 00:05:21.106\n霜（shuāng）：色庄切，广韵 上平 阳韵（小韵 870）\n"
  },
  "registry_hits": [
   {
@@ -1711,7 +2676,7 @@
    ],
    "裁定": "2026-12-18 实测收据",
    "状态": "已核定——asr-hotwords v2 候选",
-   "本跑状态": "已修（后编辑到位）"
+   "本跑状态": "未修——漏纠待核（耳听抽查位）"
   },
   {
    "id": "changzhou-correct",

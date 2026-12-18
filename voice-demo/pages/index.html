@@ -37,20 +37,24 @@
     <p class="meta" id="recnote"></p>
     <audio id="player" controls preload="metadata"></audio>
     <div class="tl" id="timeline" title="段级时间轴（近似轴：以部分结果帧到达时刻对齐）"></div>
-    <p class="meta">红格＝改动段且近音核验待核（低置信代位标注）；绿格＝核验通过或未改动。</p>
+    <p class="meta">红格＝verified=false 的帧（改动段近音核验待核，或核定在案而未修——低置信代位标注）；绿格＝核验通过或未改动。点格按帧 t_start 跳播。</p>
   </div>
 
   <div class="card" id="card-captions">
-    <h2>二、双轨字幕<span class="tag">文字轨 / 音标轨同源同轴，切轨不重算（设计 §9.1）</span></h2>
+    <h2>二、四轨字幕<span class="tag">源文 / 译文 / 音标（当代）/ 历史层选注——同源同轴，切轨不重算（设计 §9.1 / §10.2）</span></h2>
     <div class="row">
       <div class="segctl" id="trackctl">
-        <button class="btn" data-track="text" aria-pressed="true">文字轨</button>
-        <button class="btn" data-track="phonetic" aria-pressed="false">音标轨（拼音标注）</button>
+        <button class="btn" data-track="text" aria-pressed="true">源文轨</button>
+        <button class="btn" data-track="tgt" aria-pressed="false">译文轨（English）</button>
+        <button class="btn" data-track="phon" aria-pressed="false">音标轨（当代层）</button>
+        <button class="btn" data-track="hist" aria-pressed="false">历史层选注</button>
       </div>
       <span class="meta" id="trackmeta"></span>
       <span style="margin-left:auto" class="row">
-        <a id="dl-text" href="#" download>下载文字轨 WebVTT</a>
-        <a id="dl-phon" href="#" download>下载音标轨 WebVTT</a>
+        <a id="dl-text" href="#" download>文字轨 VTT</a>
+        <a id="dl-tgt" href="#" download>译文轨 VTT</a>
+        <a id="dl-phon" href="#" download>音标轨 VTT</a>
+        <a id="dl-hist" href="#" download>历史层 VTT</a>
       </span>
     </div>
     <div class="cuebox" id="cuebox" style="margin-top:12px">
@@ -58,13 +62,28 @@
     </div>
   </div>
 
+  <div class="card" id="card-session">
+    <h2>三、会话级纠正（当场纠正登记）<span class="tag">契约 11.4 · 设计 §3.3 · 登记后音标轨即时生效</span></h2>
+    <div class="row">
+      <label class="meta">字 <input id="corr-surface" style="width:64px" placeholder="堡"></label>
+      <label class="meta">读音 <input id="corr-reading" style="width:96px" placeholder="pù"></label>
+      <label class="meta">语境 <input id="corr-context" style="width:180px" placeholder="堡子村"></label>
+      <button class="btn primary" id="corr-add">登记纠正</button>
+      <span class="meta" id="corr-state"></span>
+    </div>
+    <p class="meta">登记写入会话表（scope: session），音标轨查表顺序 会话表 → 全局 → 默认；
+    登记后播放含该字的段，读音即变（即时对后续帧生效）。</p>
+    <div id="corr-list" style="margin-top:8px"><span class="meta">会话表：读取中…</span></div>
+    <div id="refine-queue" style="margin-top:8px"><span class="meta">提炼队列：读取中…</span></div>
+  </div>
+
   <div class="card" id="card-misfire">
-    <h2>三、回环核验：误纠首例<span class="tag">2026-12-18 主人耳听指正入册</span></h2>
+    <h2>四、回环核验：误纠首例<span class="tag">2026-12-18 主人耳听指正入册</span></h2>
     <div id="misfirebox"><span class="meta">读取核定表命中…</span></div>
   </div>
 
   <div class="card" id="card-compare">
-    <h2>四、三段对照<span class="tag">ASR 原文 / 后编辑 / 核验状态；改动段高亮</span></h2>
+    <h2>五、三段对照<span class="tag">ASR 原文 / 后编辑 / 核验状态；改动段高亮</span></h2>
     <table class="compare">
       <thead><tr><th style="width:36px">段</th><th style="width:34%">ASR 原文</th><th style="width:34%">后编辑</th><th>核验状态</th></tr></thead>
       <tbody id="cmpbody"><tr><td colspan="4" class="meta">读取结果…</td></tr></tbody>
@@ -77,7 +96,7 @@
   </div>
 
   <div class="card" id="card-receipts">
-    <h2>五、管道收据<span class="tag">各段耗时如实登记</span></h2>
+    <h2>六、管道收据<span class="tag">各段耗时如实登记</span></h2>
     <table class="receipts"><tbody id="rcpt"><tr><td class="meta">读取中…</td></tr></tbody></table>
     <div class="row" style="margin-top:12px">
       <button class="btn primary" id="rerun">重跑本录音管道</button>
@@ -95,9 +114,13 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g,
 let RESULTS = {};      // id → 结果 JSON
 let RECS = [];         // 登记元数据（结果里带）
 let CUR = null;        // 当前录音 id
-let TRACK = "text";    // 文字轨 | 音标轨
+let TRACK = "text";    // 源文 | 译文 | 音标（当代）| 历史层
+const TRACK_KEY = {text: "src_text", tgt: "tgt_text",
+                   phon: "annotation", hist: "annotation_historical"};
+let SID = "demo-" + Math.random().toString(36).slice(2, 8); // 会话 id（契约 11.4）
+let SESSION = [];      // 会话表（查表顺序 会话表→全局→默认）
 
-/* ---------- 拉取全部已归档结果 ---------- */
+/* ---------- 拉取全部已归档结果 + 会话表 ---------- */
 async function boot() {
   const st = await fetch("/api/results").then(r => r.json());
   for (const meta of st.results) {
@@ -107,6 +130,7 @@ async function boot() {
       RESULTS[meta.id] = r;
     } catch (e) { /* 探不通如实留空 */ }
   }
+  await refreshSession();
   const order = ["guoyu-lesson22", "dialects", "yinsong-yiyinlu-1"];
   RECS = order.filter(id => RESULTS[id]);
   if (!RECS.length) {
@@ -140,7 +164,9 @@ function select(id) {
   const player = $("#player");
   player.src = `/audio/${r.recording.wav}`;
   $("#dl-text").href = `/vtt/${id}-text.vtt`;
+  $("#dl-tgt").href = `/vtt/${id}-tgt.vtt`;
   $("#dl-phon").href = `/vtt/${id}-phonetic.vtt`;
+  $("#dl-hist").href = `/vtt/${id}-historical.vtt`;
   renderTimeline(r);
   renderMisfire(r);
   renderCompare(r);
@@ -148,19 +174,20 @@ function select(id) {
   renderCues();
 }
 
-/* ---------- 时间轴 ---------- */
-function segStatusAt(r, i) {
-  const rep = r.verify.segments[i];
-  return rep ? rep.status : "passthrough";
+/* ---------- 时间轴（帧数据层：契约 11.3 公共字段
+   {track, seq, t_start, t_end, text, lang, phon?, verified?}；
+   将来 8405 帧流就绪时页面零改接生产） ---------- */
+function framesOf(r) {
+  return r.frames.src_text; // 文字轨；音标轨同 seq 同轴，切轨不重算
 }
 function renderTimeline(r) {
   const tl = $("#timeline");
-  tl.innerHTML = r.timeline.map((s, i) => {
-    const st = segStatusAt(r, i);
-    const cls = st === "edit.unverified" ? "seg unverified" : "seg";
-    const t = s.start != null ? `${s.start.toFixed(1)}s` : "未对齐";
-    return `<span class="${cls}" data-i="${i}" title="段 ${i + 1}：${esc(s.raw)}（约 ${t}）" ` +
-      `data-start="${s.start ?? 0}"></span>`;
+  const frames = framesOf(r);
+  tl.innerHTML = frames.map(fr => {
+    const cls = fr.verified === false ? "seg unverified" : "seg";
+    return `<span class="${cls}" data-seq="${fr.seq}" ` +
+      `title="段 ${fr.seq}：${esc(fr.text)}（${fr.t_start.toFixed(1)}s）" ` +
+      `data-start="${fr.t_start}"></span>`;
   }).join("");
   tl.querySelectorAll(".seg").forEach(el => el.onclick = () => {
     $("#player").currentTime = parseFloat(el.dataset.start) || 0;
@@ -178,52 +205,139 @@ document.querySelectorAll("#trackctl .btn").forEach(b => b.onclick = () => {
   renderCues();
 });
 
-function phoneticLine(raw) {
-  const r = RESULTS[CUR];
-  const ann = r.annotations[raw];
-  if (!ann) return esc(raw);
-  return ann.map(it => {
-    if (it.punct) return esc(it.char);
-    return it.py
-      ? `<ruby>${esc(it.char)}<rt>${esc(it.py)}</rt></ruby>`
-      : `${esc(it.char)}<span class="undetermined">待定音</span>`;
+/* phon 记法解析（帧字段 phon）：逐字「字:拼音」空格分隔；待定音标 chip；
+   会话表覆盖（§3.3 查表顺序 会话表→全局→默认）：登记过的字用会话读音 */
+function sessionReading(ch) {
+  const hit = SESSION.find(c => c.surface === ch);
+  return hit ? hit.reading : null;
+}
+function phoneticLine(fr) {
+  if (!fr.phon) return esc(fr.text);
+  return fr.phon.split(/\s+/).map(tok => {
+    const i = tok.indexOf(":");
+    if (i < 0) return esc(tok);
+    const ch = tok.slice(0, i), py = tok.slice(i + 1);
+    const ov = sessionReading(ch);
+    if (ov) {
+      return `<ruby>${esc(ch)}<rt>${esc(ov)}</rt></ruby>` +
+        `<span class="badge info" title="会话纠正（scope: session）">会话覆盖</span>`;
+    }
+    return py === "待定音"
+      ? `${esc(ch)}<span class="undetermined">待定音</span>`
+      : `<ruby>${esc(ch)}<rt>${esc(py)}</rt></ruby>`;
   }).join("");
+}
+
+/* 历史层选注卡片（§9.2.1 双闸合流下发；§9.6 反切/拟音/韵图位） */
+function histCard(fr) {
+  const Recon = (fr["拟音"] || []).map(rk =>
+    `<span class="mono">${esc(rk.scheme)}: ${esc(rk.value)}</span>` +
+    `<span class="meta">（${esc(rk.note || "参考位")}）</span>`).join(" · ");
+  return `<div class="histcard">` +
+    `<strong>${esc(fr.text)}</strong>` +
+    (fr.phon ? ` <span class="meta">现代 ${esc(fr.phon)}</span>` : "") +
+    `<div>反切：${esc(fr.fanqie || "—")}` +
+    (fr.fanqie_alt ? ` <span class="meta">（异读 ${esc(fr.fanqie_alt)}）</span>` : "") +
+    `</div>` +
+    `<div class="meta">${esc(fr["韵书来源"] || "")} · ${esc(fr["声韵地位"] || "")}</div>` +
+    `<div class="meta">拟音（各家并存，不强定一尊）：${Recon || "—"}</div>` +
+    `<div class="meta">出处：${esc(fr["出处"] || "")} · ${esc(fr.gate || "")}</div>` +
+    `</div>`;
 }
 
 function renderCues() {
   if (!CUR || !RESULTS[CUR]) return;
   const r = RESULTS[CUR];
   const t = player.currentTime;
-  const segs = r.timeline;
+  const frames = r.frames[TRACK_KEY[TRACK]] || [];
   const box = $("#cuebox");
   let curIdx = -1;
-  segs.forEach((s, i) => {
-    if (s.start != null && t >= s.start && t < (s.end ?? Infinity)) curIdx = i;
+  frames.forEach((fr, i) => {
+    if (t >= fr.t_start && t < fr.t_end) curIdx = i;
   });
-  // 时间轴高亮
+  // 时间轴高亮（按帧 seq；历史层选注帧同源同轴）
+  const curSeq = curIdx >= 0 ? frames[curIdx].seq : -1;
   document.querySelectorAll("#timeline .seg").forEach(el => {
-    el.classList.toggle("now", +el.dataset.i === curIdx);
-    el.classList.toggle("playing", +el.dataset.i === curIdx);
+    el.classList.toggle("now", +el.dataset.seq === curSeq);
+    el.classList.toggle("playing", +el.dataset.seq === curSeq);
   });
   if (curIdx < 0) {
-    box.innerHTML = `<span class="meta">${t.toFixed(1)}s——该时刻尚无段对齐` +
+    box.innerHTML = `<span class="meta">${t.toFixed(1)}s——该时刻尚无帧对齐` +
       `（近似轴以部分结果帧为准，帧间为盲区）。</span>`;
     return;
   }
-  const lo = Math.max(0, curIdx - 2), hi = Math.min(segs.length, curIdx + 3);
-  box.innerHTML = segs.slice(lo, hi).map((s, k) => {
+  const lo = Math.max(0, curIdx - 2), hi = Math.min(frames.length, curIdx + 3);
+  box.innerHTML = frames.slice(lo, hi).map((fr, k) => {
     const i = lo + k;
-    const body = TRACK === "phonetic" ? phoneticLine(s.raw) : esc(s.raw);
+    const conf = fr.confidence != null
+      ? `置信 ${fr.confidence}${fr.confidence < 0.5 ? "（fixture，低）" : ""}` : "";
+    if (TRACK === "hist") {
+      return `<div class="cue${i === curIdx ? " active" : ""}">` +
+        `<span class="meta">${fr.t_start.toFixed(1)}s · 帧 ${fr.seq} · ` +
+        `layer=historical · ${esc(conf)}</span><br>` + histCard(fr) +
+        (i === curIdx ? ` <span class="badge ok">当前段</span>` : "") + `</div>`;
+    }
+    const body = TRACK === "phon" ? phoneticLine(fr) : esc(fr.text);
+    const verBadge = fr.verified === false
+      ? ` <span class="badge bad">edit.unverified</span>` : "";
     const badge = i === curIdx
       ? ` <span class="badge ok">当前段</span>` : "";
     return `<div class="cue${i === curIdx ? " active" : ""}">` +
-      `<span class="meta">${s.start != null ? s.start.toFixed(1) + "s" : "—"} · ` +
-      `段 ${i + 1}</span><br>${body}${badge}</div>`;
+      `<span class="meta">${fr.t_start.toFixed(1)}s · 帧 ${fr.seq} · ` +
+      `${esc(fr.lang)}${conf ? " · " + esc(conf) : ""}</span><br>${body}` +
+      `${verBadge}${badge}</div>`;
   }).join("");
-  $("#trackmeta").textContent = TRACK === "text"
-    ? "文字轨：后编辑文本（ASR 成果，逐段对齐）"
-    : "音标轨：同段文本 + 查表定音（GB/T 16159 带调拼音）；查不到读音标「待定音」";
+  const META = {
+    text: "源文轨（track=src_text）：后编辑文本，verified 标记随帧下发（§2.3 不得直通）",
+    tgt: "译文轨（track=tgt_text）：后编辑跳同一跳双出（§10.1）；义群级字幕（sense_group），译文语音位 fixture 待 8404 多语音色（§10.5 件 1）",
+    phon: "音标轨当代层（track=annotation, layer=contemporary）：逐段查表定音（GB/T 16159 带调）；查不到读音标「待定音」；会话表覆盖即时生效",
+    hist: "历史层选注（track=annotation, layer=historical，§9.6 三 选注式实时）：快闸词表命中且慢闸未否决才下发；反切/拟音/韵图位随帧",
+  };
+  $("#trackmeta").textContent = META[TRACK] || "";
 }
+
+/* ---------- 会话级纠正（契约 11.4） ---------- */
+async function refreshSession() {
+  try {
+    const r = await fetch(`/api/session/corrections?session_id=${SID}`)
+      .then(r => r.json());
+    SESSION = r.corrections || [];
+    $("#corr-list").innerHTML = SESSION.length
+      ? SESSION.map(c => `<span class="meta"><span class="badge info">会话纠正</span> ` +
+        `${esc(c.surface)} 念 ${esc(c.reading)}` +
+        (c.context ? `（${esc(c.context)}）` : "") +
+        ` · ${esc(c["登记时刻"] || "")} · scope: session · layer: ${esc(c.layer || "contemporary")}</span>`).join("") + "<br>"
+      : `<span class="meta">会话表空——登记一条纠正试试（如「传 念 zhuàn，左传书名的破读」）。</span>`;
+    const q = await fetch("/api/session/refine_queue").then(r => r.json());
+    $("#refine-queue").innerHTML =
+      `<span class="meta">提炼队列（只读展示，fixture——真源＝离线提炼步骤）：` +
+      (q.queue || []).map(x => `${esc(x["类型"])} → ${esc(x["去向"])}`).join("；") +
+      `。会话记录不随断连即弃，进提炼队列后由离线步骤分诊（§11.4）。</span>`;
+    renderCues();
+  } catch (e) {
+    $("#corr-list").innerHTML = `<span class="meta">会话表不可达：${esc(String(e))}</span>`;
+  }
+}
+
+$("#corr-add").onclick = async () => {
+  const surface = $("#corr-surface").value.trim();
+  const reading = $("#corr-reading").value.trim();
+  const context = $("#corr-context").value.trim();
+  if (!surface || !reading) {
+    $("#corr-state").textContent = "字与读音必填";
+    return;
+  }
+  const r = await fetch("/api/session/correction", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({session_id: SID, surface, reading, context}),
+  }).then(r => r.json());
+  $("#corr-state").textContent = r.ok
+    ? `已登记（回执：scope=session，即时对后续帧生效）` : `登记未成：${r.error || ""}`;
+  if (r.ok) {
+    $("#corr-surface").value = ""; $("#corr-reading").value = "";
+    await refreshSession();
+  }
+};
 
 /* ---------- 误纠案（核定表命中并排） ---------- */
 function renderMisfire(r) {

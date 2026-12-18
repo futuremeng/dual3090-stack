@@ -184,6 +184,14 @@ audio { width: 100%; margin-top: var(--s-3); }
   color: var(--warn-text); background: var(--warn-tint);
   border-radius: var(--r-sm); padding: 0 4px; font-size: .8em;
 }
+.cue .histcard {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--info);
+  border-radius: var(--r-sm);
+  padding: var(--s-2) var(--s-3);
+  margin-top: var(--s-2);
+}
 .badge {
   display: inline-block; font-size: var(--fs-xs);
   border-radius: var(--r-pill); padding: 1px 8px;

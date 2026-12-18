@@ -27,6 +27,7 @@ import os
 import subprocess
 import sys
 import threading
+import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -41,6 +42,22 @@ ASR_BASE = os.environ.get("VOICE_DEMO_ASR", "http://127.0.0.1:8403")
 LLM_BASE = os.environ.get("VOICE_DEMO_LLM", "http://127.0.0.1:8100")
 
 _run_lock = threading.Lock()
+
+# 会话纠正表（§3.3 / 契约 11.4）：进程内模拟，接口形状照契约——
+# POST 登记 {session_id, surface, reading, context} 即时对后续帧生效
+#（demo 的生效面在 8406 页面的音标轨渲染：查表顺序 会话表→全局→
+# 默认）；会话结束后记录进提炼队列（只读展示 fixture，真源＝离线
+# 提炼步骤）。记录带 layer 字段（当代层入 tts-lexicon 转正队列，
+# 历史层入音系案例库——§9.6 四）。
+SESSIONS: dict[str, list[dict]] = {}
+_session_lock = threading.Lock()
+
+REFINE_QUEUE_FIXTURE = [
+    {"来源": "会话引用", "类型": "读音类通例", "状态": "待提炼（fixture）",
+     "去向": "tts-lexicon 待核定队列（同类纠正 ≥N 次且无冲突可转正）"},
+    {"来源": "会话引用", "类型": "专名类个例", "状态": "待提炼（fixture）",
+     "去向": "corpus-hard 归档，留待同领域多次出现后人工判定"},
+]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -114,6 +131,24 @@ class Handler(BaseHTTPRequestHandler):
         elif path.startswith("/audio/"):
             self._file(DATA_DIR / path[len("/audio/"):],
                        "audio/wav", rangeable=True)
+        elif path == "/api/session/corrections":
+            qs = urllib.parse.parse_qs(
+                urllib.parse.urlparse(self.path).query)
+            sid = (qs.get("session_id") or [None])[0]
+            with _session_lock:
+                if sid:
+                    rows = SESSIONS.get(sid, [])
+                else:
+                    rows = [r for rs in SESSIONS.values() for r in rs]
+            self._json(200, {"corrections": rows})
+        elif path == "/api/session/refine_queue":
+            # 提炼队列只读展示（fixture：真源＝离线提炼步骤）；
+            # 会话表实时内容一并列出供展示（§11.4：断连不弃，提炼
+            # 消费在弃置前完成）
+            with _session_lock:
+                pending = [r for rs in SESSIONS.values() for r in rs]
+            self._json(200, {"queue": REFINE_QUEUE_FIXTURE,
+                             "session_records": pending})
         elif path == "/api/results":
             out = []
             for f in sorted(RESULTS_DIR.glob("*.json")):
@@ -135,11 +170,30 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urllib.parse.urlparse(self.path).path
+        n = int(self.headers.get("Content-Length", 0))
+        body = json.loads(self.rfile.read(n) or b"{}") if n else {}
+        if path == "/api/session/correction":
+            # 契约 11.4：{session_id, surface, reading, context?}
+            # → 登记回执（scope: session，即时对后续帧生效）
+            sid = body.get("session_id") or "demo"
+            surface = body.get("surface")
+            reading = body.get("reading")
+            if not surface or not reading:
+                self._json(400, {"ok": False,
+                                 "error": "缺 surface / reading"})
+                return
+            rec = {"session_id": sid, "surface": surface,
+                   "reading": reading, "context": body.get("context"),
+                   "scope": "session", "layer": "contemporary",
+                   "来源": "会话引用",
+                   "登记时刻": time.strftime("%Y-%m-%d %H:%M:%S")}
+            with _session_lock:
+                SESSIONS.setdefault(sid, []).append(rec)
+            self._json(200, {"ok": True, "registered": rec})
+            return
         if path != "/api/run":
             self._send(404, "text/plain", b"not found")
             return
-        n = int(self.headers.get("Content-Length", 0))
-        body = json.loads(self.rfile.read(n) or b"{}")
         rec_id = body.get("recording")
         if not rec_id:
             self._json(400, {"ok": False, "error": "缺 recording 参数"})

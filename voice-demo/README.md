@@ -25,15 +25,17 @@
    model qwen4-35b-a3b · temperature 0 · max_tokens 1600 ·
    chat_template_kwargs.enable_thinking = false
    ——关思考是硬约定：否则推理吃满 token、正文为空（12-18 工程收据）
-④ 回环核验（本地，pipeline.py）
+   ④ 回环核验（本地，pipeline.py）
    ASR 原文 vs 后编辑序列比对 → 改动区间登记
-   改动区间过近音核验：两侧拼音音节序列（无声调）归一化编辑距离
-   计为近音度 sim ∈ [0,1]；sim ≥ 0.70 标「近音核验通过」，
+   改动区间过近音核验：双口径取最大——① 音节集编辑距离（多音字
+   任一读法近音即记近音）② 拼音串字级编辑距离（前后鼻音一类
+   单字差一字不误判）；sim ≥ 0.70 标「近音核验通过」，
    否则标「待核」（edit.unverified，耳听抽查位）
    另与核定表（registry.json）比对：静夜思误纠案人工核定在案，
    页面并排给出误纠与正解
   ▼
-产出 results/<录音>.json + WebVTT 双轨导出（文字轨 / 音标轨）
+产出 results/<录音>.json（帧数据层照契约 11.3 公共字段定稿，见下节）
++ WebVTT 双轨导出（文字轨 / 音标轨）
   ▼
 8406 演示页（server.py，stdlib 零依赖）
    上：音频回放（三录音切换，时间轴点按跳播）
@@ -42,6 +44,75 @@
    下：三段对照（ASR 原文 / 后编辑 / 核验状态；改动段高亮，
        待核段代位低置信标注）＋ 误纠案并排展示 ＋ 管道收据
 ```
+
+## 帧数据结构（接口契约 11.3 定稿）
+
+演示页虽是直调 8403/8100 的管道演示（生产惯例是只调 8405，demo 例外），
+帧数据结构照设计正典 11.3 定稿，将来 8405 帧流就绪时页面零改接生产：
+
+```jsonc
+// results/<录音>.json 的 frames 字段：双轨帧，同源同轴（设计 9.1）
+{"frames": {
+  "src_text": [   // 文字轨
+    {"track": "src_text", "seq": 1, "t_start": 12.3, "t_end": 15.0,
+     "text": "疑是地上霜", "lang": "zh-CN", "verified": true}
+  ],
+  "annotation": [ // 音标轨：同帧同轴加 phon，切轨不重算
+    {"track": "annotation", "seq": 1, "t_start": 12.3, "t_end": 15.0,
+     "text": "疑是地上霜", "lang": "zh-CN", "verified": true,
+     "phon": "疑:yí 是:shì 地:dì 上:shàng 霜:shuāng"}
+  ]
+}}
+```
+
+- 公共字段 `{track, seq, t_start, t_end, text, lang, phon?,
+  verified?}` 照 11.3；音字对齐靠 t_start/t_end 与 seq；
+- 后编辑段带 `verified` 标记：回环核验未过或核定在案而未修者为
+  `false`（静夜思误纠即 `verified=false` 的展示件），消费端标
+  `edit.unverified` 不直通；
+- `phon` 记法：逐字「字:拼音」空格分隔（GB/T 16159 带调）；查不到
+  读音标「字:待定音」，不静默吞；
+- `session_scope` 属会话层字段（11.4），批式演示无会话，省略；
+- 未对齐段（帧到达时刻盲区）不入帧；WebVTT 双份导出同源。
+
+## 完整展示导览（能力 ↔ 正典章节）
+
+demo 在念书课录音上实演设计正典的全部能力（主人 12-18 范围扩展指令）：
+
+| 页面块 | 能力 | 正典章节 |
+|---|---|---|
+| 一、音频回放 | 三录音切换、时间轴点按跳播 | 数据层＝帧（11.3） |
+| 二、四轨字幕 | 源文 / 译文（English）/ 音标（当代层）/ 历史层选注，同源同轴切轨不重算 | §9.1 双轨、§9.6 三 选注式实时、§10.2 四轨 |
+| 三、会话级纠正 | 当场纠正登记（如「传 念 zhuàn」），音标轨即时生效；提炼队列只读展示 | §3.3 会话表、契约 11.4 |
+| 四、回环核验 | 静夜思误纠案（崔颢案标误纠，正解「疑是地上霜」并排） | §2.3 归因纪律 |
+| 五、三段对照 | ASR 原文 / 后编辑 / 核验状态，改动段高亮，待核代位低置信 | §2 检出、§3.1 后编辑 |
+| 六、管道收据 | 各段耗时如实登记 | 工程收据成法 |
+
+后编辑跳为同一跳双出（§10.1 单推理双消费者）：纠正后原文与英译一次
+推理产出（严格 JSON 双出，解不开则全文作后编辑、译文空，不编造）。
+选注双闸（§9.2.1）：快闸＝音系词表命中（phonology.json，广韵代表字
+数据集），慢闸＝8100 的 LLM 选注（⟦annotate⟧ 流程的批式替身）；
+合流＝快闸命中且慢闸未否决才下发 layer=historical 选注帧，两闸都
+未命中则不选注；慢闸缺席不阻快闸。
+
+## 接入点清单（原型先行：替身 / 真源一一对应，接口就绪时只换生产者）
+
+页面、frames 数据结构、四轨字幕、纠正面板、三段对照全部按契约开发
+到位；未就绪的生产者用契约形状的 fixture 顶上，绝不留空接口：
+
+| 接入点 | demo 替身 | 真源（就绪后接入） |
+|---|---|---|
+| 8405 帧流（契约 11.2 唯一南向入口） | 演示页直调 8403/8100 的管道自产 frames（demo 例外，生产惯例只调 8405） | 8405 帧流；页面零改接（数据层同契约 11.3 字段） |
+| 8403 段级置信度（契约 11.3 一期埋点） | 帧的 `confidence` 字段 fixture（按核验状态映射：直通 0.97 / 通过 0.92 / 待核 0.35） | 8403 partial 帧 confidence 字段 |
+| 8403 ASR 供给方（演示期） | 8407 侧车（与 8403 同形同模型，钉 GPU1；演示期 8403 被 8100 的 21GB 池挤在 GPU0 余量不足重载失败，8403 不重启不挪位） | 8403 生产侧车（GPU0 显存宽裕后改回） |
+| 338 快闸（LOP3 零显存选注门） | 音系词表命中近似（phonology.json 字面命中） | 338 阶段③ LOP3 分类器（快判定层第二对口落点） |
+| 慢闸 LLM 选注（⟦annotate⟧ 标记） | 8100 一次性 JSON 选注判定（批式替身） | 8405 在 delta 流中拦截 ⟦annotate⟧ 标记请求 |
+| 8404 多语音色（§10.5 件 1） | 译文轨纯文本；帧的 `audio` 字段 fixture（null） | 8404 lang/voice 参数（多语音色/同说话人跨语保音色） |
+| 提级提炼（会话表 → 词典，§3.3） | 提炼队列只读展示（fixture 两条：读音类通例 / 专名类个例） | 离线提炼步骤（会话结束后进队列分诊） |
+| 义群断句（§10.3） | 译文按句读切分后按段序均摊（义群边界近似） | 334 断句器的义群提交边界（提交概率 ≥0.8） |
+
+替身与契约字段一一对应：将来接入时改的是生产侧（谁发帧），消费侧
+（页面怎么读）不动——这是验收标准的一部分。
 
 ## 核验规则（归因纪律的执行位，§2.3）
 
@@ -62,12 +133,16 @@
 页面展示读归档 JSON，零依赖）。
 
 ```bash
-# 管道（三个录音全跑；结果登记进 results/）
+# 管道（三个录音全跑；结果登记进 results/）。演示期 ASR 走 8407 侧车
+#（GPU1；GPU0 余量紧时 8403 重载失败，8403 不重启不挪位），宽裕后
+# 改回 --asr http://127.0.0.1:8403。
 cd /mnt/data/services/dual3090-stack
-/mnt/data/services/narrative-stack-voice/.venv/bin/python voice-demo/pipeline.py
+/mnt/data/services/narrative-stack-voice/.venv/bin/python \
+  voice-demo/pipeline.py --asr http://127.0.0.1:8407
 # 或只跑念书课： --only guoyu-lesson22
 
-# 演示页常跑服务（一条命令起，8406 占用则打印占用方，顺延自定）
+# 演示页常跑服务（一条命令起，8406 占用则打印占用方，顺延自定；
+# VOICE_DEMO_ASR 缺省 8407 侧车）
 bash voice-demo/scripts/demo_start.sh    # 首次起服缺归档时自动补跑管道
 bash voice-demo/scripts/demo_status.sh
 bash voice-demo/scripts/demo_stop.sh
@@ -81,10 +156,16 @@ GPU0 显存不另占。
 
 ## 页面读法
 
-- 时间轴小格：绿＝核验通过或未改动，红＝改动段且待核；点格跳播。
-- 字幕窗口：播放联动，当前段高亮；音标轨切轨不重算（两轨同源同轴）。
+- 时间轴小格：绿＝核验通过或未改动，红＝verified=false 的帧（待核
+  或核定在案未修）；点格跳播。
+- 字幕窗口：播放联动，当前段高亮；四轨切换不重算（同源同轴）；
+  历史层选注帧展示反切、韵书来源、拟音各家（scheme 标签并存）、
+  出处与双闸结论。
+- 会话纠正：登记后音标轨即时生效（查表顺序 会话表→全局→默认）；
+  覆盖处标「会话覆盖」徽标。
 - 三段对照：段行底色区分改动/待核；ASR 侧删除线红标＝原文被改处，
-  后编辑侧绿标＝改后处；「近音度」小字为核验依据。
+  后编辑侧绿标＝改后处；「近音度」小字为核验依据；核定表在案段
+  标「核定表在案」徽标。
 - 误纠案卡片：左＝后编辑误纠（崔颢句），右＝核定正解（李白
   「疑是地上霜」），近音依据与裁定人如实体登。
 
@@ -95,16 +176,18 @@ GPU0 显存不另占。
 | 字幕双轨与时间轴渲染 | [Mozilla/vtt.js](https://github.com/Mozilla/vtt.js)、[sampotts/plyr](https://github.com/sampotts/plyr) | WebVTT 载体与多轨切换惯例：管道双轨导出 .vtt（文字轨/音标轨），页面按时间轴逐段高亮、可下载；双轨同源同轴，切轨不重算（设计 §9.1 定名） |
 | 对齐/逐词高亮 | [SYSTRAN/faster-whisper](https://github.com/SYSTRAN/faster-whisper)、[m-bain/whisperX](https://github.com/m-bain/whisperX) | 词级时间戳可视化的惯例（WordSegment 的 start/end 逐段渲染）；8403 即 faster-whisper 底座，部分结果帧按其分段口径对齐成段 |
 | 纠错对照展示 | [shibing624/pycorrector](https://github.com/shibing624/pycorrector)（`examples/macbert/gradio_demo.py`） | 原文→改文对照布局：单屏并排输入文本与纠错输出、示例件常驻；本页放大为三段（原文/后编辑/核验），并加改动区间行内标记 |
+| 历史层选注数据 | [shikeda/sbgy-data-tools](https://github.com/shikeda/sbgy-data-tools)（SGY_fanqie.csv，广韵 3874 小韵代表字） | phonology.json 的反切、韵目、小韵号、声母清浊、等第数据源（2026-12-18 查证）；拟音为各家通说骨架参考位，待中华音系项目核定 |
 
 ## 文件清单
 
 ```
 voice-demo/
-├── pipeline.py          管道：转写→后编辑→回环核验→产物登记
-├── server.py            演示页服务（8406，stdlib 零依赖）
+├── pipeline.py          管道：双出后编辑→回环核验→选注双闸→帧产物登记
+├── server.py            演示页服务（8406，stdlib 零依赖；含会话表 11.4 端点）
 ├── registry.json        核定表（12-18 入册：静夜思误纠案 + 近音更正三例）
-├── pages/index.html     演示页
+├── phonology.json       小音系词表（历史层选注查表源，广韵代表字数据集）
+├── pages/index.html     演示页（四轨字幕 + 会话纠正 + 三段对照）
 ├── pages/assets/demo.css  页面样式（8301 studio 令牌体系子集）
-├── results/             管道产物（JSON + WebVTT 双轨）
+├── results/             管道产物（JSON + WebVTT 四轨）
 └── scripts/             demo_start / demo_stop / demo_status
 ```

@@ -5,20 +5,23 @@
   "label": "赵元任程曦吟诵遗音录 · 第 1 部分",
   "note": "1971 年明尼苏达大学录音，常州话吟诵；声学覆盖缺口典型（年代/方音）",
   "seconds": 835,
-  "chunk_s": 8.0
+  "chunk_s": 8.0,
+  "lang": "zh"
  },
- "generated_at": "2026-12-18 10:57:35",
+ "generated_at": "2026-12-18 13:06:35",
  "wav_bytes": 26721974,
  "timings": {
-  "asr_batch_ms": 33006.5,
-  "asr_stream_ms": 874617.0,
+  "asr_batch_ms": 12121.9,
+  "asr_stream_ms": 2744800.5,
   "asr_partial_count": 98,
-  "postedit_ms": 56676.2,
-  "verify_ms": 19.0,
-  "total_ms": 964995.6
+  "postedit_ms": 134349.5,
+  "verify_ms": 14.4,
+  "select_gate_ms": null,
+  "total_ms": 2910165.2
  },
- "asr_text": "赵元任长西吟诵遗音1971年4月于美国明尼苏达大学刘军若教授录音原录音带存于美国明尼苏达大学图书馆秦德祥编制2008年5月于江苏常州第一部分赵元任吟诵经官居 杂说一 ... 材...材...材... 左传 郑伯课断于烟 而大索明西比博比和于吉,公子里也各将不可,今将他之后,也于大索正清日子,在佛与之清日子,无声明星公也不永将日节,大索有谁儿以外地也至于林医,自从也可以黑江的东,公也不一本也黑江本,大索文区专家并去之等将之等, ,亚,亚,  但愿,今儿万一,三 之地,之中,三 而相 接,以三 月不生。共 生 此 共 生 而 福,大 再 之 中 吉 罗 亚 永 永 将 生 而 福,大 再 之 瓦 吉 罗 亚 亦 亦 再 外 某 之 如 仇。今 至 愿, 因 考 少 生 啸 亚 爱 及 某 亦 亦 亦 亦 争 争 争 争 争 争 争 争 争 争 争 争 争 争 争 争 争 争 争 争 争 争 争 �  互�� an � yet� anich�� closely �� 21�� an �G亴亩� o 天与花就是常州妇女说唱故事的音调 人仍不来外宣,有人有人的口饭,只仍然当ень,所说将人叫恶恩,那乖听的人来恩,更有百里可以徒生,要辞快使有人主,若人这是表分明。那女文今生人常往舍出, 你这无不去救命,又往那生极自作命血病,向我家来说道,从西温魂,很依情不顾而终生大死,他这故乎乃哭传言。 , 。 用口语说胡假虎微故事 你如果相信我我,那我那些人不,你跟着我去的,可我心中心就是我,往右直到这个方,老虎 躲得大事的呆老,小子在这,各心中心就是我,都倒地,老虎不晓得中心是破了日过的道, 这是破武力的,这些你打完个底盆放外红体里,大快感个兵嘛,有一波感感到,所以不比你们破造医生嘛,即是破打完个武器的兵嘛,有自我个人中山破武力一样嘛。",
- "postedit_text": "赵元任常州吟诵遗音1971年4月于美国明尼苏达大学柳诒徵教授录音原录音带存于美国明尼苏达大学图书馆秦德祥编制2008年5月于江苏常州第一部分赵元任吟诵经官居 杂说一 ... 材...材...材... 左传 郑伯克段于鄢 而大叔命西鄙北鄙贰于己,公子吕曰:国不堪贰,君将若之何?欲与大叔,臣请事之;若弗与,则请除之,无生民心。公曰:\"无庸,将自及。\"大叔又收贰以为己邑,至于廪延。子封曰:\"可矣。厚将得众。\"公曰:\"不义不昵,厚将崩。\"大叔完聚,缮甲兵,具卒乘,将袭郑。夫人将启之。公闻其期,曰:\"可矣。\"命子封帅车二百乘以伐京。京叛大叔段。段入于鄢,公伐诸鄢。五月辛丑,大叔出奔共。 生 此 共 生 而 福,大 再 之 中 吉 罗 亚 永 永 将 生 而 福,大 再 之 瓦 吉 罗 亚 亦 亦 再 外 某 之 如 仇。今 至 愿, 因 考 少 生 啸 亚 爱 及 某 亦 亦 亦 亦 争 争 争 争 争 争 争 争 争 争 争 争 争 争 争 争 争 争 争 争 争 争 争  天与花就是常州妇女说唱故事的音调 人仍不来外宣,有人有人的口饭,只仍然当,所说将人叫恶人,那乖听的人来恩,更有百里可以徒生,要辞快使有人主,若人这是表分明。那女文今生人常往舍出, 你这无不去救命,又往那生极自做性命寻病,向我家来说道,从西温魂,很依情不顾而终生大死,他这故乎乃哭传言。 , 。 用口语说狐假虎威故事 你如果相信我,那我那些人不,你跟着我去的,可我心中心就是我,往右直到这个方,老虎 躲得大事的呆老,小子在这,各心中心就是我,都倒地,老虎不晓得中心是破了日过的道, 这是破武力的,这些你打完个底盆放外红体里,大快感个兵嘛,有一波感感到,所以不比你们破造医生嘛,即是破打完个武器的兵嘛,有自我个人中山破武力一样嘛。",
+ "asr_text": "赵元任长西吟诵遗音1971年4月于美国明尼苏达大学刘军若教授录音原录音带存于美国明尼苏达大学图书馆秦德祥编制2008年5月于江苏常州第一部分赵元任吟诵经官居 杂说一 ?樫?樫?杀? 左传 郑伯课断于烟 而大索明西比博比和于吉,公子里也各将不可,今将他之后,也于大索正清日子,在佛与之清日子,无声明星公也不永将日节,大索有谁儿以外地也至于林医,自从也可以黑江的东,公也不一本也黑江本,大索文区专家并去之等将之等, , 孟子 奇桓静文知识章 第一段 小学生读书腔 天与花就是常州妇女说唱故事的音调 因而又不来外甩,有人有人的可生,既然应当存余,所是将人告恶恩。那怪听的人来问,更有百里可以途生,要自怪事有人是,所人是是表分明。 , 。 依连言,云文,东南清明门子女,有家乡很傻如死在作阴。自外勾名而递日清朝色,跑平衡已放有正在调零,莫来的仍虚魂生门几次刚藏人。 你这无不去救命,又往那生极自作命血病,向我家来说道,从西温魂,很依情不顾而终生大死,他这故乎乃哭传言。 , 。  心雄王文君人爲,無分不方之外早已血呀,高振愚子君爭莫呆,將一代月呼叫波瑞而生自得吾,無爲自乎根爲人爲呀,天地是個長波瑞,今自生某自苗天地明爲,自以我外不信,我外自信,自然而黑,公布瑞之間而公爲根爲人爲, , 我听见不病人都破造医学 到底是哪干个啥 个性疼 一个对外打出来 有一个叫刚一个 打外打是叫 老虎要扔各种种伤来去 做到这一种武力 武力是 你不够请我啊 听了呀 唱我这种伤给得了 这是破武力的,这些你打完个底盆放外红体里,大快感个兵嘛,有一波感感到,所以不比你们破造医生嘛,即是破打完个武器的兵嘛,有自我个人中山破武力一样嘛。",
+ "postedit_text": "赵元任常州吟诵遗音 1971年4月于美国明尼苏达大学 刘军若教授录音 原录音带存于美国明尼苏达大学图书馆 秦德祥编制 2008年5月于江苏常州 第一部分 赵元任吟诵 经 《进学解》 杂说一 《左传》 郑伯克段于鄢 而大叔命西鄙北鄙贰于己，公子吕曰：\"国不堪贰，君将若之何？欲与大叔，臣请事之；若弗与，则请除之，无生民心。\"公曰：\"无庸，将自及。\"大叔又收贰以为己邑，至于廪延。子封曰：\"可矣。厚将得众。\"公曰：\"不义不昵，厚将崩。\" 《孟子》 齐桓晋文之事章 第一段 小学生读书腔 天与花 就是常州妇女说唱故事的音调 因而又不来外甩，有人有人的可生，既然应当存余，所是将人告恶恩。那怪听的人来问，更有百里可以途生，要自怪事有人是，所人是是表分明。 依连言，云文，东南清明门子女，有家乡很傻如死在作阴。自外勾名而递日清朝色，跑平衡已放有正在调零，莫来的仍虚魂生门几次刚藏人。 你这无不去救命，又往那生极自作命血病，向我家来说道，从西温魂，很依情不顾而终生大死，他这故乎乃哭传言。 心雄王文君人爲，無分不方之外早已血呀，高振愚子君爭莫呆，將一代月呼叫波瑞而生自得吾，無爲自乎根爲人爲呀，天地是個長波瑞，今自生某自苗天地明爲，自以我外不信，我外自信，自然而黑，公布瑞之間而公爲根爲人爲， 我听见不病人都破造医学 到底是哪干个啥 个性疼 一个对外打出来 有一个叫刚一个 打外打是叫 老虎要扔各种种伤来去 做到这一种武力 武力是 你不够请我啊 听了呀 唱我这种伤给得了 这是破武力的，这些你打完个底盆放外红体里，大快感个兵嘛，有一波感感到，所以不比你们破造医生嘛，即是破打完个武器的兵嘛，有自我个人中山破武力一样嘛。",
+ "translation": "Zhao Yuanren's Changzhou chanting legacies, April 1971, at the University of Minnesota, USA; recorded by Professor Liu Junruo; the original tape is held in the University of Minnesota Libraries; compiled by Qin Dexiang, May 2008, Changzhou, Jiangsu. Part One: Zhao Yuanren's chanting. Classic: \"An Explanation of the Study.\" Miscellaneous Essays, One. Zuo Zhuan: \"The Duke of Zheng Overcame Duan at Yan.\" \"And the Elder Brother ordered the western and northern border towns to pay allegiance also to himself.\" Gongzi Lü said: \"The state cannot bear two loyalties; what does Your Lordship intend to do? If you wish to give it to the Elder Brother, let me beg leave to serve him; if you do not wish to give it to him, then pray let us get rid of him. Only do not suffer the people's hearts to be unsettled.\" The Duke said: \"No need; he will come to it himself.\" The Elder Brother again collected the two [allegiances] and made them his own towns, extending as far as Linyan. Zifeng said: \"Now is the time. If he grows strong, he will win the multitude.\" The Duke said: \"If he is righteous but not loving, the thicker he grows the more surely will he fall.\" Mencius, the first paragraph of the chapter \"Lord Huan and Wen of Jin.\" Elementary-school reading tone. \"Heaven and flower\" — this is just the intonation of Changzhou women telling stories in song. And so again it does not come and fling itself outward; there are those who have their own to be born; since it ought to be laid up and left over, it is that one is going to tell men of ill favor. Then it is strange that the hearers come to ask; there is more, a hundred li, by which one may be born on the road; if one takes it as strange, there are those who are men; so it is that men are men, made clear and plain. Following on in speech, the saying runs: the sons and daughters of the clear, bright gate of the southeast; there is a home country, very foolish, as if dying in the making of the shade. From outside, hooking the name and passing day by day the colors of the clear dynasty; running, the balance already released, there is one tuning to zero; who comes, still the empty soul, is born at the gate — several times just now it has hidden men. You, having no way not to go and save the life, again go to that birth, utterly making your own life out of sickness; come to my home and speak of it, from the west seeking the soul, very much leaning on feeling, heedless of it, and so bring on a great death for a whole life; in this his doing, then, it is a tale for weeping. The heart is heroic; King Wen, the lord of men, does it thus; there is no dividing it — outside the no-quartered, long ago there was blood! Gao Zhen the fool, the lord contends, do not daze; you will take one generation of the moon, calling out Ruì, and begetting, you get yourself; nothing is self, of itself — the root is man's doing! Heaven and earth are a long Ruì; now, self being born, some self sprouts — heaven and earth make it clear; from this I, outside, do not trust; outside, I trust myself; and so it is natural and black. Between the public Ruì and the public, it is the root and man's doing. I hear that the sick people all break and make medical science. What in the world is it, in the end? A personality aches. One strikes out from the outside; there is one called gang, one more. Striking outside, striking — it is called: the tiger would throw all kinds of injuries back and forth. To come to this kind of force, force is — you are not enough, please me. Listen! Sing me this kind of injury and it will be done. This is what breaks force. These, you finish striking a bottom basin and set it outside in the red body; a great quickening, a soldier, eh; there is a wave, a feeling, a sense of it; so it is not like your breaking and making doctors, eh — that is, breaking and finishing striking a weapon's soldier, eh; there is from my own self, in this Zhongshan, the same as breaking force.",
  "verify": {
   "changes": [
    {
@@ -30,9 +33,16 @@
    },
    {
     "tag": "replace",
-    "asr_span": "刘军若",
-    "postedit_span": "柳诒徵",
-    "sim": 0.333,
+    "asr_span": "官居",
+    "postedit_span": "进学解",
+    "sim": 0.111,
+    "status": "edit.unverified"
+   },
+   {
+    "tag": "delete",
+    "asr_span": "樫樫杀",
+    "postedit_span": "",
+    "sim": 0.0,
     "status": "edit.unverified"
    },
    {
@@ -113,3224 +123,2153 @@
     "status": "edit.unverified"
    },
    {
-    "tag": "insert",
-    "asr_span": "",
-    "postedit_span": "矣厚将得众公曰不义不昵厚将崩大叔完聚缮甲兵具卒乘将袭郑夫人将启之公闻其期曰可矣命子封帅车二百乘",
-    "sim": 0.0,
-    "status": "edit.unverified"
-   },
-   {
     "tag": "replace",
-    "asr_span": "黑江的东",
-    "postedit_span": "伐京京叛大叔段段入于鄢",
-    "sim": 0.242,
-    "status": "edit.unverified"
-   },
-   {
-    "tag": "replace",
-    "asr_span": "也不一本也黑江本",
-    "postedit_span": "伐诸鄢五月辛丑",
-    "sim": 0.227,
-    "status": "edit.unverified"
-   },
-   {
-    "tag": "replace",
-    "asr_span": "索文区专家并去之等将之等亚亚但愿今儿万一三之地之中三而相接以三月不生",
-    "postedit_span": "叔出奔",
-    "sim": 0.075,
-    "status": "edit.unverified"
-   },
-   {
-    "tag": "delete",
-    "asr_span": "�互��an�yet�anich��closely��21��an�G亴亩�o",
-    "postedit_span": "",
-    "sim": 0.0,
-    "status": "edit.unverified"
-   },
-   {
-    "tag": "delete",
-    "asr_span": "ень",
-    "postedit_span": "",
-    "sim": 1.0,
+    "asr_span": "以黑江的东",
+    "postedit_span": "矣厚将得众",
+    "sim": 0.765,
     "status": "verified"
    },
    {
     "tag": "replace",
-    "asr_span": "恩",
-    "postedit_span": "人",
+    "asr_span": "也",
+    "postedit_span": "曰",
     "sim": 0.667,
     "status": "edit.unverified"
    },
    {
     "tag": "replace",
-    "asr_span": "作",
-    "postedit_span": "做性",
-    "sim": 0.5,
+    "asr_span": "一本也黑江本大索文区专家并去之等",
+    "postedit_span": "义不昵厚",
+    "sim": 0.143,
     "status": "edit.unverified"
    },
    {
     "tag": "replace",
-    "asr_span": "血",
-    "postedit_span": "寻",
-    "sim": 0.667,
+    "asr_span": "之等",
+    "postedit_span": "崩",
+    "sim": 0.429,
     "status": "edit.unverified"
    },
    {
     "tag": "replace",
-    "asr_span": "胡",
-    "postedit_span": "狐",
+    "asr_span": "奇",
+    "postedit_span": "齐",
     "sim": 1.0,
     "status": "verified"
    },
    {
     "tag": "replace",
-    "asr_span": "微",
-    "postedit_span": "威",
-    "sim": 1.0,
+    "asr_span": "静",
+    "postedit_span": "晋",
+    "sim": 0.75,
     "status": "verified"
    },
    {
-    "tag": "delete",
-    "asr_span": "我",
-    "postedit_span": "",
-    "sim": 0.0,
-    "status": "edit.unverified"
+    "tag": "replace",
+    "asr_span": "知识",
+    "postedit_span": "之事",
+    "sim": 1.0,
+    "status": "verified"
    }
   ],
   "segments": [
    {
     "idx": 0,
     "asr": "赵元任长西吟诵遗音1971年4月于美国明尼苏达大学刘军若教授录音原录音带存于美国明尼苏达大学图书馆秦德祥编制2008年5月于江苏常州第一部分赵元任吟诵经官居",
-    "postedit": "赵元任常州吟诵遗音1971年4月于美国明尼苏达大学柳诒徵教授录音原录音带存于美国明尼苏达大学图书馆秦德祥编制2008年5月于江苏常州第一部分赵元任吟诵经官居",
+    "postedit": "赵元任常州吟诵遗音",
     "status": "edit.unverified"
    },
    {
     "idx": 1,
-    "asr": "杂说一 ...",
-    "postedit": "杂说一 ...",
+    "asr": "杂说一 ?",
+    "postedit": "1971年4月于美国明尼苏达大学",
     "status": "passthrough"
    },
    {
     "idx": 2,
-    "asr": "材...",
-    "postedit": "材...",
+    "asr": "樫?",
+    "postedit": "刘军若教授录音",
     "status": "passthrough"
    },
    {
     "idx": 3,
-    "asr": "材...",
-    "postedit": "材...",
+    "asr": "樫?",
+    "postedit": "原录音带存于美国明尼苏达大学图书馆",
     "status": "passthrough"
    },
    {
     "idx": 4,
-    "asr": "材...",
-    "postedit": "材...",
+    "asr": "杀?",
+    "postedit": "秦德祥编制",
     "status": "passthrough"
    },
    {
     "idx": 5,
     "asr": "左传",
-    "postedit": "左传",
+    "postedit": "2008年5月于江苏常州",
     "status": "passthrough"
    },
    {
     "idx": 6,
     "asr": "郑伯课断于烟",
-    "postedit": "郑伯克段于鄢",
+    "postedit": "第一部分",
     "status": "verified"
    },
    {
     "idx": 7,
     "asr": "而大索明西比博比和于吉,",
-    "postedit": "而大叔命西鄙北鄙贰于己,",
+    "postedit": "赵元任吟诵",
     "status": "verified"
    },
    {
     "idx": 8,
     "asr": "公子里也各将不可,",
-    "postedit": "公子吕曰:",
+    "postedit": "经 《",
     "status": "edit.unverified"
    },
    {
     "idx": 9,
     "asr": "今将他之后,",
-    "postedit": "国不堪贰,",
+    "postedit": "进学解》",
     "status": "edit.unverified"
    },
    {
     "idx": 10,
     "asr": "也于大索正清日子,",
-    "postedit": "君将若之何?",
+    "postedit": "杂说一 《",
     "status": "edit.unverified"
    },
    {
     "idx": 11,
     "asr": "在佛与之清日子,",
-    "postedit": "欲与大叔,",
+    "postedit": "左传》",
     "status": "edit.unverified"
    },
    {
     "idx": 12,
     "asr": "无声明星公也不永将日节,",
-    "postedit": "臣请事之;",
+    "postedit": "郑伯克段于鄢",
     "status": "edit.unverified"
    },
    {
     "idx": 13,
     "asr": "大索有谁儿以外地也至于林医,",
-    "postedit": "若弗与,",
+    "postedit": "而大叔命西鄙北鄙贰于己，",
     "status": "edit.unverified"
    },
    {
     "idx": 14,
     "asr": "自从也可以黑江的东,",
-    "postedit": "则请除之,",
+    "postedit": "公子吕曰：\"",
     "status": "edit.unverified"
    },
    {
     "idx": 15,
     "asr": "公也不一本也黑江本,",
-    "postedit": "无生民心。",
+    "postedit": "国不堪贰，",
     "status": "edit.unverified"
    },
    {
     "idx": 16,
     "asr": "大索文区专家并去之等将之等, ,",
-    "postedit": "公曰:\"",
+    "postedit": "君将若之何？",
     "status": "edit.unverified"
    },
    {
     "idx": 17,
-    "asr": "亚,",
-    "postedit": "无庸,",
+    "asr": "孟子",
+    "postedit": "欲与大叔，",
     "status": "passthrough"
    },
    {
     "idx": 18,
-    "asr": "亚,",
+    "asr": "奇桓静文知识章",
+    "postedit": "臣请事之；",
+    "status": "verified"
+   },
+   {
+    "idx": 19,
+    "asr": "第一段",
+    "postedit": "若弗与，",
+    "status": "passthrough"
+   },
+   {
+    "idx": 20,
+    "asr": "小学生读书腔",
+    "postedit": "则请除之，",
+    "status": "passthrough"
+   },
+   {
+    "idx": 21,
+    "asr": "天与花就是常州妇女说唱故事的音调",
+    "postedit": "无生民心。\"",
+    "status": "edit.unverified"
+   },
+   {
+    "idx": 22,
+    "asr": "因而又不来外甩,",
+    "postedit": "公曰：\"",
+    "status": "passthrough"
+   },
+   {
+    "idx": 23,
+    "asr": "有人有人的可生,",
+    "postedit": "无庸，",
+    "status": "passthrough"
+   },
+   {
+    "idx": 24,
+    "asr": "既然应当存余,",
     "postedit": "将自及。\"",
     "status": "passthrough"
    },
    {
-    "idx": 19,
-    "asr": "但愿,",
-    "postedit": "大叔又收贰以为己邑,",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 20,
-    "asr": "今儿万一,",
-    "postedit": "至于廪延。",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 21,
-    "asr": "三",
-    "postedit": "子封曰:\"",
-    "status": "passthrough"
-   },
-   {
-    "idx": 22,
-    "asr": "之地,",
-    "postedit": "可矣。",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 23,
-    "asr": "之中,",
-    "postedit": "厚将得众。\"",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 24,
-    "asr": "三",
-    "postedit": "公曰:\"",
-    "status": "passthrough"
-   },
-   {
     "idx": 25,
-    "asr": "而相",
-    "postedit": "不义不昵,",
-    "status": "edit.unverified"
+    "asr": "所是将人告恶恩。",
+    "postedit": "大叔又收贰以为己邑，",
+    "status": "passthrough"
    },
    {
     "idx": 26,
-    "asr": "接,",
-    "postedit": "厚将崩。\"",
+    "asr": "那怪听的人来问,",
+    "postedit": "至于廪延。",
     "status": "passthrough"
    },
    {
     "idx": 27,
-    "asr": "以三",
-    "postedit": "大叔完聚,",
-    "status": "edit.unverified"
+    "asr": "更有百里可以途生,",
+    "postedit": "子封曰：\"",
+    "status": "passthrough"
    },
    {
     "idx": 28,
-    "asr": "月不生。",
-    "postedit": "缮甲兵,",
-    "status": "edit.unverified"
+    "asr": "要自怪事有人是,",
+    "postedit": "可矣。",
+    "status": "passthrough"
    },
    {
     "idx": 29,
-    "asr": "共",
-    "postedit": "具卒乘,",
+    "asr": "所人是是表分明。 , 。",
+    "postedit": "厚将得众。\"",
     "status": "passthrough"
    },
    {
     "idx": 30,
-    "asr": "生",
-    "postedit": "将袭郑。",
+    "asr": "依连言,",
+    "postedit": "公曰：\"",
     "status": "passthrough"
    },
    {
     "idx": 31,
-    "asr": "此",
-    "postedit": "夫人将启之。",
+    "asr": "云文,",
+    "postedit": "不义不昵，",
     "status": "passthrough"
    },
    {
     "idx": 32,
-    "asr": "共",
-    "postedit": "公闻其期,",
+    "asr": "东南清明门子女,",
+    "postedit": "厚将崩。\" 《",
     "status": "passthrough"
    },
    {
     "idx": 33,
-    "asr": "生",
-    "postedit": "曰:\"",
+    "asr": "有家乡很傻如死在作阴。",
+    "postedit": "孟子》",
     "status": "passthrough"
    },
    {
     "idx": 34,
-    "asr": "而",
-    "postedit": "可矣。\"",
+    "asr": "自外勾名而递日清朝色,",
+    "postedit": "齐桓晋文之事章",
     "status": "passthrough"
    },
    {
     "idx": 35,
-    "asr": "福,",
-    "postedit": "命子封帅车二百乘以伐京。",
+    "asr": "跑平衡已放有正在调零,",
+    "postedit": "第一段",
     "status": "passthrough"
    },
    {
     "idx": 36,
-    "asr": "大",
-    "postedit": "京叛大叔段。",
+    "asr": "莫来的仍虚魂生门几次刚藏人。",
+    "postedit": "小学生读书腔",
     "status": "passthrough"
    },
    {
     "idx": 37,
-    "asr": "再",
-    "postedit": "段入于鄢,",
+    "asr": "你这无不去救命,",
+    "postedit": "天与花",
     "status": "passthrough"
    },
    {
     "idx": 38,
-    "asr": "之",
-    "postedit": "公伐诸鄢。",
+    "asr": "又往那生极自作命血病,",
+    "postedit": "就是常州妇女说唱故事的音调",
     "status": "passthrough"
    },
    {
     "idx": 39,
-    "asr": "中",
-    "postedit": "五月辛丑,",
+    "asr": "向我家来说道,",
+    "postedit": "因而又不来外甩，",
     "status": "passthrough"
    },
    {
     "idx": 40,
-    "asr": "吉",
-    "postedit": "大叔出奔共。",
-    "status": "verified"
+    "asr": "从西温魂,",
+    "postedit": "有人有人的可生，",
+    "status": "passthrough"
    },
    {
     "idx": 41,
-    "asr": "罗",
-    "postedit": "生",
+    "asr": "很依情不顾而终生大死,",
+    "postedit": "既然应当存余，",
     "status": "passthrough"
    },
    {
     "idx": 42,
-    "asr": "亚",
-    "postedit": "此",
+    "asr": "他这故乎乃哭传言。 , 。",
+    "postedit": "所是将人告恶恩。",
     "status": "passthrough"
    },
    {
     "idx": 43,
-    "asr": "永",
-    "postedit": "共",
+    "asr": "心雄王文君人爲,",
+    "postedit": "那怪听的人来问，",
     "status": "passthrough"
    },
    {
     "idx": 44,
-    "asr": "永",
-    "postedit": "生",
+    "asr": "無分不方之外早已血呀,",
+    "postedit": "更有百里可以途生，",
     "status": "passthrough"
    },
    {
     "idx": 45,
-    "asr": "将",
-    "postedit": "而",
+    "asr": "高振愚子君爭莫呆,",
+    "postedit": "要自怪事有人是，",
     "status": "passthrough"
    },
    {
     "idx": 46,
-    "asr": "生",
-    "postedit": "福,",
+    "asr": "將一代月呼叫波瑞而生自得吾,",
+    "postedit": "所人是是表分明。",
     "status": "passthrough"
    },
    {
     "idx": 47,
-    "asr": "而",
-    "postedit": "大",
+    "asr": "無爲自乎根爲人爲呀,",
+    "postedit": "依连言，",
     "status": "passthrough"
    },
    {
     "idx": 48,
-    "asr": "福,",
-    "postedit": "再",
+    "asr": "天地是個長波瑞,",
+    "postedit": "云文，",
     "status": "passthrough"
    },
    {
     "idx": 49,
-    "asr": "大",
-    "postedit": "之",
+    "asr": "今自生某自苗天地明爲,",
+    "postedit": "东南清明门子女，",
     "status": "passthrough"
    },
    {
     "idx": 50,
-    "asr": "再",
-    "postedit": "中",
+    "asr": "自以我外不信,",
+    "postedit": "有家乡很傻如死在作阴。",
     "status": "passthrough"
    },
    {
     "idx": 51,
-    "asr": "之",
-    "postedit": "吉",
+    "asr": "我外自信,",
+    "postedit": "自外勾名而递日清朝色，",
     "status": "passthrough"
    },
    {
     "idx": 52,
-    "asr": "瓦",
-    "postedit": "罗",
+    "asr": "自然而黑,",
+    "postedit": "跑平衡已放有正在调零，",
     "status": "passthrough"
    },
    {
     "idx": 53,
-    "asr": "吉",
-    "postedit": "亚",
-    "status": "verified"
+    "asr": "公布瑞之間而公爲根爲人爲, ,",
+    "postedit": "莫来的仍虚魂生门几次刚藏人。",
+    "status": "passthrough"
    },
    {
     "idx": 54,
-    "asr": "罗",
-    "postedit": "永",
+    "asr": "我听见不病人都破造医学",
+    "postedit": "你这无不去救命，",
     "status": "passthrough"
    },
    {
     "idx": 55,
-    "asr": "亚",
-    "postedit": "永",
+    "asr": "到底是哪干个啥",
+    "postedit": "又往那生极自作命血病，",
     "status": "passthrough"
    },
    {
     "idx": 56,
-    "asr": "亦",
-    "postedit": "将",
+    "asr": "个性疼",
+    "postedit": "向我家来说道，",
     "status": "passthrough"
    },
    {
     "idx": 57,
-    "asr": "亦",
-    "postedit": "生",
+    "asr": "一个对外打出来",
+    "postedit": "从西温魂，",
     "status": "passthrough"
    },
    {
     "idx": 58,
-    "asr": "再",
-    "postedit": "而",
+    "asr": "有一个叫刚一个",
+    "postedit": "很依情不顾而终生大死，",
     "status": "passthrough"
    },
    {
     "idx": 59,
-    "asr": "外",
-    "postedit": "福,",
+    "asr": "打外打是叫",
+    "postedit": "他这故乎乃哭传言。",
     "status": "passthrough"
    },
    {
     "idx": 60,
-    "asr": "某",
-    "postedit": "大",
+    "asr": "老虎要扔各种种伤来去",
+    "postedit": "心雄王文君人爲，",
     "status": "passthrough"
    },
    {
     "idx": 61,
-    "asr": "之",
-    "postedit": "再",
+    "asr": "做到这一种武力",
+    "postedit": "無分不方之外早已血呀，",
     "status": "passthrough"
    },
    {
     "idx": 62,
-    "asr": "如",
-    "postedit": "之",
+    "asr": "武力是",
+    "postedit": "高振愚子君爭莫呆，",
     "status": "passthrough"
    },
    {
     "idx": 63,
-    "asr": "仇。",
-    "postedit": "瓦",
+    "asr": "你不够请我啊",
+    "postedit": "將一代月呼叫波瑞而生自得吾，",
     "status": "passthrough"
    },
    {
     "idx": 64,
-    "asr": "今",
-    "postedit": "吉",
+    "asr": "听了呀",
+    "postedit": "無爲自乎根爲人爲呀，",
     "status": "passthrough"
    },
    {
     "idx": 65,
-    "asr": "至",
-    "postedit": "罗",
+    "asr": "唱我这种伤给得了",
+    "postedit": "天地是個長波瑞，",
     "status": "passthrough"
    },
    {
     "idx": 66,
-    "asr": "愿,",
-    "postedit": "亚",
+    "asr": "这是破武力的,",
+    "postedit": "今自生某自苗天地明爲，",
     "status": "passthrough"
    },
    {
     "idx": 67,
-    "asr": "因",
-    "postedit": "亦",
+    "asr": "这些你打完个底盆放外红体里,",
+    "postedit": "自以我外不信，",
     "status": "passthrough"
    },
    {
     "idx": 68,
-    "asr": "考",
-    "postedit": "亦",
+    "asr": "大快感个兵嘛,",
+    "postedit": "我外自信，",
     "status": "passthrough"
    },
    {
     "idx": 69,
-    "asr": "少",
-    "postedit": "再",
+    "asr": "有一波感感到,",
+    "postedit": "自然而黑，",
     "status": "passthrough"
    },
    {
     "idx": 70,
-    "asr": "生",
-    "postedit": "外",
+    "asr": "所以不比你们破造医生嘛,",
+    "postedit": "公布瑞之間而公爲根爲人爲，",
     "status": "passthrough"
    },
    {
     "idx": 71,
-    "asr": "啸",
-    "postedit": "某",
+    "asr": "即是破打完个武器的兵嘛,",
+    "postedit": "我听见不病人都破造医学",
     "status": "passthrough"
    },
    {
     "idx": 72,
-    "asr": "亚",
-    "postedit": "之",
-    "status": "passthrough"
-   },
-   {
-    "idx": 73,
-    "asr": "爱",
-    "postedit": "如",
-    "status": "passthrough"
-   },
-   {
-    "idx": 74,
-    "asr": "及",
-    "postedit": "仇。",
-    "status": "passthrough"
-   },
-   {
-    "idx": 75,
-    "asr": "某",
-    "postedit": "今",
-    "status": "passthrough"
-   },
-   {
-    "idx": 76,
-    "asr": "亦",
-    "postedit": "至",
-    "status": "passthrough"
-   },
-   {
-    "idx": 77,
-    "asr": "亦",
-    "postedit": "愿,",
-    "status": "passthrough"
-   },
-   {
-    "idx": 78,
-    "asr": "亦",
-    "postedit": "因",
-    "status": "passthrough"
-   },
-   {
-    "idx": 79,
-    "asr": "亦",
-    "postedit": "考",
-    "status": "passthrough"
-   },
-   {
-    "idx": 80,
-    "asr": "争",
-    "postedit": "少",
-    "status": "passthrough"
-   },
-   {
-    "idx": 81,
-    "asr": "争",
-    "postedit": "生",
-    "status": "passthrough"
-   },
-   {
-    "idx": 82,
-    "asr": "争",
-    "postedit": "啸",
-    "status": "passthrough"
-   },
-   {
-    "idx": 83,
-    "asr": "争",
-    "postedit": "亚",
-    "status": "passthrough"
-   },
-   {
-    "idx": 84,
-    "asr": "争",
-    "postedit": "爱",
-    "status": "passthrough"
-   },
-   {
-    "idx": 85,
-    "asr": "争",
-    "postedit": "及",
-    "status": "passthrough"
-   },
-   {
-    "idx": 86,
-    "asr": "争",
-    "postedit": "某",
-    "status": "passthrough"
-   },
-   {
-    "idx": 87,
-    "asr": "争",
-    "postedit": "亦",
-    "status": "passthrough"
-   },
-   {
-    "idx": 88,
-    "asr": "争",
-    "postedit": "亦",
-    "status": "passthrough"
-   },
-   {
-    "idx": 89,
-    "asr": "争",
-    "postedit": "亦",
-    "status": "passthrough"
-   },
-   {
-    "idx": 90,
-    "asr": "争",
-    "postedit": "亦",
-    "status": "passthrough"
-   },
-   {
-    "idx": 91,
-    "asr": "争",
-    "postedit": "争",
-    "status": "passthrough"
-   },
-   {
-    "idx": 92,
-    "asr": "争",
-    "postedit": "争",
-    "status": "passthrough"
-   },
-   {
-    "idx": 93,
-    "asr": "争",
-    "postedit": "争",
-    "status": "passthrough"
-   },
-   {
-    "idx": 94,
-    "asr": "争",
-    "postedit": "争",
-    "status": "passthrough"
-   },
-   {
-    "idx": 95,
-    "asr": "争",
-    "postedit": "争",
-    "status": "passthrough"
-   },
-   {
-    "idx": 96,
-    "asr": "争",
-    "postedit": "争",
-    "status": "passthrough"
-   },
-   {
-    "idx": 97,
-    "asr": "争",
-    "postedit": "争",
-    "status": "passthrough"
-   },
-   {
-    "idx": 98,
-    "asr": "争",
-    "postedit": "争",
-    "status": "passthrough"
-   },
-   {
-    "idx": 99,
-    "asr": "争",
-    "postedit": "争",
-    "status": "passthrough"
-   },
-   {
-    "idx": 100,
-    "asr": "争",
-    "postedit": "争",
-    "status": "passthrough"
-   },
-   {
-    "idx": 101,
-    "asr": "争",
-    "postedit": "争",
-    "status": "passthrough"
-   },
-   {
-    "idx": 102,
-    "asr": "争",
-    "postedit": "争",
-    "status": "passthrough"
-   },
-   {
-    "idx": 103,
-    "asr": "�",
-    "postedit": "争",
-    "status": "passthrough"
-   },
-   {
-    "idx": 104,
-    "asr": "互��",
-    "postedit": "争",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 105,
-    "asr": "an",
-    "postedit": "争",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 106,
-    "asr": "�",
-    "postedit": "争",
-    "status": "passthrough"
-   },
-   {
-    "idx": 107,
-    "asr": "yet�",
-    "postedit": "争",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 108,
-    "asr": "anich��",
-    "postedit": "争",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 109,
-    "asr": "closely",
-    "postedit": "争",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 110,
-    "asr": "��",
-    "postedit": "争",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 111,
-    "asr": "21��",
-    "postedit": "争",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 112,
-    "asr": "an",
-    "postedit": "争",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 113,
-    "asr": "�G亴亩�",
-    "postedit": "争",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 114,
-    "asr": "o",
-    "postedit": "天与花就是常州妇女说唱故事的音调",
-    "status": "passthrough"
-   },
-   {
-    "idx": 115,
-    "asr": "天与花就是常州妇女说唱故事的音调",
-    "postedit": "人仍不来外宣,",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 116,
-    "asr": "人仍不来外宣,",
-    "postedit": "有人有人的口饭,",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 117,
-    "asr": "有人有人的口饭,",
-    "postedit": "只仍然当,",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 118,
-    "asr": "只仍然当ень,",
-    "postedit": "所说将人叫恶人,",
-    "status": "verified"
-   },
-   {
-    "idx": 119,
-    "asr": "所说将人叫恶恩,",
-    "postedit": "那乖听的人来恩,",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 120,
-    "asr": "那乖听的人来恩,",
-    "postedit": "更有百里可以徒生,",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 121,
-    "asr": "更有百里可以徒生,",
-    "postedit": "要辞快使有人主,",
-    "status": "passthrough"
-   },
-   {
-    "idx": 122,
-    "asr": "要辞快使有人主,",
-    "postedit": "若人这是表分明。",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 123,
-    "asr": "若人这是表分明。",
-    "postedit": "那女文今生人常往舍出,",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 124,
-    "asr": "那女文今生人常往舍出,",
-    "postedit": "你这无不去救命,",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 125,
-    "asr": "你这无不去救命,",
-    "postedit": "又往那生极自做性命寻病,",
-    "status": "passthrough"
-   },
-   {
-    "idx": 126,
-    "asr": "又往那生极自作命血病,",
-    "postedit": "向我家来说道,",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 127,
-    "asr": "向我家来说道,",
-    "postedit": "从西温魂,",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 128,
-    "asr": "从西温魂,",
-    "postedit": "很依情不顾而终生大死,",
-    "status": "passthrough"
-   },
-   {
-    "idx": 129,
-    "asr": "很依情不顾而终生大死,",
-    "postedit": "他这故乎乃哭传言。 , 。",
-    "status": "passthrough"
-   },
-   {
-    "idx": 130,
-    "asr": "他这故乎乃哭传言。 , 。",
-    "postedit": "用口语说狐假虎威故事",
-    "status": "passthrough"
-   },
-   {
-    "idx": 131,
-    "asr": "用口语说胡假虎微故事",
-    "postedit": "你如果相信我,",
-    "status": "verified"
-   },
-   {
-    "idx": 132,
-    "asr": "你如果相信我我,",
-    "postedit": "那我那些人不,",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 133,
-    "asr": "那我那些人不,",
-    "postedit": "你跟着我去的,",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 134,
-    "asr": "你跟着我去的,",
-    "postedit": "可我心中心就是我,",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 135,
-    "asr": "可我心中心就是我,",
-    "postedit": "往右直到这个方,",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 136,
-    "asr": "往右直到这个方,",
-    "postedit": "老虎",
-    "status": "passthrough"
-   },
-   {
-    "idx": 137,
-    "asr": "老虎",
-    "postedit": "躲得大事的呆老,",
-    "status": "passthrough"
-   },
-   {
-    "idx": 138,
-    "asr": "躲得大事的呆老,",
-    "postedit": "小子在这,",
-    "status": "passthrough"
-   },
-   {
-    "idx": 139,
-    "asr": "小子在这,",
-    "postedit": "各心中心就是我,",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 140,
-    "asr": "各心中心就是我,",
-    "postedit": "都倒地,",
-    "status": "edit.unverified"
-   },
-   {
-    "idx": 141,
-    "asr": "都倒地,",
-    "postedit": "老虎不晓得中心是破了日过的道,",
-    "status": "passthrough"
-   },
-   {
-    "idx": 142,
-    "asr": "老虎不晓得中心是破了日过的道,",
-    "postedit": "这是破武力的,",
-    "status": "passthrough"
-   },
-   {
-    "idx": 143,
-    "asr": "这是破武力的,",
-    "postedit": "这些你打完个底盆放外红体里,",
-    "status": "passthrough"
-   },
-   {
-    "idx": 144,
-    "asr": "这些你打完个底盆放外红体里,",
-    "postedit": "大快感个兵嘛,",
-    "status": "passthrough"
-   },
-   {
-    "idx": 145,
-    "asr": "大快感个兵嘛,",
-    "postedit": "有一波感感到,",
-    "status": "passthrough"
-   },
-   {
-    "idx": 146,
-    "asr": "有一波感感到,",
-    "postedit": "所以不比你们破造医生嘛,",
-    "status": "passthrough"
-   },
-   {
-    "idx": 147,
-    "asr": "所以不比你们破造医生嘛,",
-    "postedit": "即是破打完个武器的兵嘛,",
-    "status": "passthrough"
-   },
-   {
-    "idx": 148,
-    "asr": "即是破打完个武器的兵嘛,",
-    "postedit": "有自我个人中山破武力一样嘛。",
-    "status": "passthrough"
-   },
-   {
-    "idx": 149,
     "asr": "有自我个人中山破武力一样嘛。",
-    "postedit": null,
-    "status": "edit.unverified"
+    "postedit": "到底是哪干个啥",
+    "status": "passthrough"
    }
   ],
   "summary": {
-   "n_changes": 25,
-   "n_unverified": 18,
+   "n_changes": 21,
+   "n_unverified": 13,
    "threshold": 0.7
   }
  },
- "timeline": [
-  {
-   "raw": "赵元任常州吟诵遗音1971年4月于美国明尼苏达大学柳诒徵教授录音原录音带存于美国明尼苏达大学图书馆秦德祥编制2008年5月于江苏常州第一部分赵元任吟诵经官居",
-   "norm": "赵元任常州吟诵遗音1971年4月于美国明尼苏达大学柳诒徵教授录音原录音带存于美国明尼苏达大学图书馆秦德祥编制2008年5月于江苏常州第一部分赵元任吟诵经官居",
-   "start": 0.3482151988428086,
-   "end": 4.371500606881455
-  },
-  {
-   "raw": "杂说一 ...",
-   "norm": "杂说一",
-   "start": 4.371500606881455,
-   "end": 861.8258645879105
-  },
-  {
-   "raw": "材...",
-   "norm": "材",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "材...",
-   "norm": "材",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "材...",
-   "norm": "材",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "左传",
-   "norm": "左传",
-   "start": 22.815444762818515,
-   "end": 861.8258645879105
-  },
-  {
-   "raw": "郑伯克段于鄢",
-   "norm": "郑伯克段于鄢",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "而大叔命西鄙北鄙贰于己,",
-   "norm": "而大叔命西鄙北鄙贰于己",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "公子吕曰:",
-   "norm": "公子吕曰",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "国不堪贰,",
-   "norm": "国不堪贰",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "君将若之何?",
-   "norm": "君将若之何",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "欲与大叔,",
-   "norm": "欲与大叔",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "臣请事之;",
-   "norm": "臣请事之",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "若弗与,",
-   "norm": "若弗与",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "则请除之,",
-   "norm": "则请除之",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "无生民心。",
-   "norm": "无生民心",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "公曰:\"",
-   "norm": "公曰",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "无庸,",
-   "norm": "无庸",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "将自及。\"",
-   "norm": "将自及",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "大叔又收贰以为己邑,",
-   "norm": "大叔又收贰以为己邑",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "至于廪延。",
-   "norm": "至于廪延",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "子封曰:\"",
-   "norm": "子封曰",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "可矣。",
-   "norm": "可矣",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "厚将得众。\"",
-   "norm": "厚将得众",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "公曰:\"",
-   "norm": "公曰",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "不义不昵,",
-   "norm": "不义不昵",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "厚将崩。\"",
-   "norm": "厚将崩",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "大叔完聚,",
-   "norm": "大叔完聚",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "缮甲兵,",
-   "norm": "缮甲兵",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "具卒乘,",
-   "norm": "具卒乘",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "将袭郑。",
-   "norm": "将袭郑",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "夫人将启之。",
-   "norm": "夫人将启之",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "公闻其期,",
-   "norm": "公闻其期",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "曰:\"",
-   "norm": "曰",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "可矣。\"",
-   "norm": "可矣",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "命子封帅车二百乘以伐京。",
-   "norm": "命子封帅车二百乘以伐京",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "京叛大叔段。",
-   "norm": "京叛大叔段",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "段入于鄢,",
-   "norm": "段入于鄢",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "公伐诸鄢。",
-   "norm": "公伐诸鄢",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "五月辛丑,",
-   "norm": "五月辛丑",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "大叔出奔共。",
-   "norm": "大叔出奔共",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "生",
-   "norm": "生",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "此",
-   "norm": "此",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "共",
-   "norm": "共",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "生",
-   "norm": "生",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "而",
-   "norm": "而",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "福,",
-   "norm": "福",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "大",
-   "norm": "大",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "再",
-   "norm": "再",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "之",
-   "norm": "之",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "中",
-   "norm": "中",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "吉",
-   "norm": "吉",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "罗",
-   "norm": "罗",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "亚",
-   "norm": "亚",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "永",
-   "norm": "永",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "永",
-   "norm": "永",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "将",
-   "norm": "将",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "生",
-   "norm": "生",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "而",
-   "norm": "而",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "福,",
-   "norm": "福",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "大",
-   "norm": "大",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "再",
-   "norm": "再",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "之",
-   "norm": "之",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "瓦",
-   "norm": "瓦",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "吉",
-   "norm": "吉",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "罗",
-   "norm": "罗",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "亚",
-   "norm": "亚",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "亦",
-   "norm": "亦",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "亦",
-   "norm": "亦",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "再",
-   "norm": "再",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "外",
-   "norm": "外",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "某",
-   "norm": "某",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "之",
-   "norm": "之",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "如",
-   "norm": "如",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "仇。",
-   "norm": "仇",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "今",
-   "norm": "今",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "至",
-   "norm": "至",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "愿,",
-   "norm": "愿",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "因",
-   "norm": "因",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "考",
-   "norm": "考",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "少",
-   "norm": "少",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "生",
-   "norm": "生",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "啸",
-   "norm": "啸",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "亚",
-   "norm": "亚",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "爱",
-   "norm": "爱",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "及",
-   "norm": "及",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "某",
-   "norm": "某",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "亦",
-   "norm": "亦",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "亦",
-   "norm": "亦",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "亦",
-   "norm": "亦",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "亦",
-   "norm": "亦",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "争",
-   "norm": "争",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "天与花就是常州妇女说唱故事的音调",
-   "norm": "天与花就是常州妇女说唱故事的音调",
-   "start": 264.02838479191996,
-   "end": 861.8258645879105
-  },
-  {
-   "raw": "人仍不来外宣,",
-   "norm": "人仍不来外宣",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "有人有人的口饭,",
-   "norm": "有人有人的口饭",
-   "start": 360.2523107819725,
-   "end": 861.8258645879105
-  },
-  {
-   "raw": "只仍然当,",
-   "norm": "只仍然当",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "所说将人叫恶人,",
-   "norm": "所说将人叫恶人",
-   "start": 421.69322947901674,
-   "end": 623.4925246178173
-  },
-  {
-   "raw": "那乖听的人来恩,",
-   "norm": "那乖听的人来恩",
-   "start": 623.4925246178173,
-   "end": 370.55992882791907
-  },
-  {
-   "raw": "更有百里可以徒生,",
-   "norm": "更有百里可以徒生",
-   "start": 370.55992882791907,
-   "end": 861.8258645879105
-  },
-  {
-   "raw": "要辞快使有人主,",
-   "norm": "要辞快使有人主",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "若人这是表分明。",
-   "norm": "若人这是表分明",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "那女文今生人常往舍出,",
-   "norm": "那女文今生人常往舍出",
-   "start": 393.9553514129948,
-   "end": 489.77523006103
-  },
-  {
-   "raw": "你这无不去救命,",
-   "norm": "你这无不去救命",
-   "start": 489.77523006103,
-   "end": 526.2558944998309
-  },
-  {
-   "raw": "又往那生极自做性命寻病,",
-   "norm": "又往那生极自做性命寻病",
-   "start": 526.2558944998309,
-   "end": 526.2558944998309
-  },
-  {
-   "raw": "向我家来说道,",
-   "norm": "向我家来说道",
-   "start": 526.2558944998309,
-   "end": 526.2558944998309
-  },
-  {
-   "raw": "从西温魂,",
-   "norm": "从西温魂",
-   "start": 526.2558944998309,
-   "end": 537.8464948649053
-  },
-  {
-   "raw": "很依情不顾而终生大死,",
-   "norm": "很依情不顾而终生大死",
-   "start": 537.8464948649053,
-   "end": 526.2558944998309
-  },
-  {
-   "raw": "他这故乎乃哭传言。 , 。",
-   "norm": "他这故乎乃哭传言",
-   "start": 526.2558944998309,
-   "end": 680.2797372099012
-  },
-  {
-   "raw": "用口语说狐假虎威故事",
-   "norm": "用口语说狐假虎威故事",
-   "start": 680.2797372099012,
-   "end": 845.8469143728726
-  },
-  {
-   "raw": "你如果相信我,",
-   "norm": "你如果相信我",
-   "start": 845.8469143728726,
-   "end": 861.8258645879105
-  },
-  {
-   "raw": "那我那些人不,",
-   "norm": "那我那些人不",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "你跟着我去的,",
-   "norm": "你跟着我去的",
-   "start": 764.1992217148654,
-   "end": 861.8258645879105
-  },
-  {
-   "raw": "可我心中心就是我,",
-   "norm": "可我心中心就是我",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "往右直到这个方,",
-   "norm": "往右直到这个方",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "老虎",
-   "norm": "老虎",
-   "start": 708.6621414709371,
-   "end": 861.8258645879105
-  },
-  {
-   "raw": "躲得大事的呆老,",
-   "norm": "躲得大事的呆老",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "小子在这,",
-   "norm": "小子在这",
-   "start": 845.8469143728726,
-   "end": 861.8258645879105
-  },
-  {
-   "raw": "各心中心就是我,",
-   "norm": "各心中心就是我",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "都倒地,",
-   "norm": "都倒地",
-   "start": null,
-   "end": null
-  },
-  {
-   "raw": "老虎不晓得中心是破了日过的道,",
-   "norm": "老虎不晓得中心是破了日过的道",
-   "start": 777.3852200580295,
-   "end": 828.9131667148322
-  },
-  {
-   "raw": "这是破武力的,",
-   "norm": "这是破武力的",
-   "start": 828.9131667148322,
-   "end": 803.9959248569794
-  },
-  {
-   "raw": "这些你打完个底盆放外红体里,",
-   "norm": "这些你打完个底盆放外红体里",
-   "start": 803.9959248569794,
-   "end": 828.9131667148322
-  },
-  {
-   "raw": "大快感个兵嘛,",
-   "norm": "大快感个兵嘛",
-   "start": 828.9131667148322,
-   "end": 828.9131667148322
-  },
-  {
-   "raw": "有一波感感到,",
-   "norm": "有一波感感到",
-   "start": 828.9131667148322,
-   "end": 861.8258645879105
-  },
-  {
-   "raw": "所以不比你们破造医生嘛,",
-   "norm": "所以不比你们破造医生嘛",
-   "start": 861.8258645879105,
-   "end": 845.8469143728726
-  },
-  {
-   "raw": "即是破打完个武器的兵嘛,",
-   "norm": "即是破打完个武器的兵嘛",
-   "start": 845.8469143728726,
-   "end": 861.8258645879105
-  },
-  {
-   "raw": "有自我个人中山破武力一样嘛。",
-   "norm": "有自我个人中山破武力一样嘛",
-   "start": null,
-   "end": null
-  }
- ],
- "annotations": {
-  "赵元任常州吟诵遗音1971年4月于美国明尼苏达大学柳诒徵教授录音原录音带存于美国明尼苏达大学图书馆秦德祥编制2008年5月于江苏常州第一部分赵元任吟诵经官居": [
-   {
-    "char": "赵",
-    "py": "zhào"
-   },
-   {
-    "char": "元",
-    "py": "yuán"
-   },
-   {
-    "char": "任",
-    "py": "rèn"
-   },
-   {
-    "char": "常",
-    "py": "cháng"
-   },
-   {
-    "char": "州",
-    "py": "zhōu"
-   },
-   {
-    "char": "吟",
-    "py": "yín"
-   },
-   {
-    "char": "诵",
-    "py": "sòng"
-   },
-   {
-    "char": "遗",
-    "py": "yí"
-   },
-   {
-    "char": "音",
-    "py": "yīn"
-   },
-   {
-    "char": "1",
-    "py": null,
-    "punct": true
-   },
-   {
-    "char": "9",
-    "py": null,
-    "punct": true
-   },
-   {
-    "char": "7",
-    "py": null,
-    "punct": true
-   },
-   {
-    "char": "1",
-    "py": null,
-    "punct": true
-   },
-   {
-    "char": "年",
-    "py": "nián"
-   },
-   {
-    "char": "4",
-    "py": null,
-    "punct": true
-   },
-   {
-    "char": "月",
-    "py": "yuè"
-   },
-   {
-    "char": "于",
-    "py": "yú"
-   },
-   {
-    "char": "美",
-    "py": "měi"
-   },
-   {
-    "char": "国",
-    "py": "guó"
-   },
-   {
-    "char": "明",
-    "py": "míng"
-   },
-   {
-    "char": "尼",
-    "py": "ní"
-   },
-   {
-    "char": "苏",
-    "py": "sū"
-   },
-   {
-    "char": "达",
-    "py": "dá"
-   },
-   {
-    "char": "大",
-    "py": "dà"
-   },
-   {
-    "char": "学",
-    "py": "xué"
-   },
-   {
-    "char": "柳",
-    "py": "liǔ"
-   },
-   {
-    "char": "诒",
-    "py": "yí"
-   },
-   {
-    "char": "徵",
-    "py": "zhēng"
-   },
-   {
-    "char": "教",
-    "py": "jiào"
-   },
-   {
-    "char": "授",
-    "py": "shòu"
-   },
-   {
-    "char": "录",
-    "py": "lù"
-   },
-   {
-    "char": "音",
-    "py": "yīn"
-   },
-   {
-    "char": "原",
-    "py": "yuán"
-   },
-   {
-    "char": "录",
-    "py": "lù"
-   },
-   {
-    "char": "音",
-    "py": "yīn"
-   },
-   {
-    "char": "带",
-    "py": "dài"
-   },
-   {
-    "char": "存",
-    "py": "cún"
-   },
-   {
-    "char": "于",
-    "py": "yú"
-   },
-   {
-    "char": "美",
-    "py": "měi"
-   },
-   {
-    "char": "国",
-    "py": "guó"
-   },
-   {
-    "char": "明",
-    "py": "míng"
-   },
-   {
-    "char": "尼",
-    "py": "ní"
-   },
-   {
-    "char": "苏",
-    "py": "sū"
-   },
-   {
-    "char": "达",
-    "py": "dá"
-   },
-   {
-    "char": "大",
-    "py": "dà"
-   },
-   {
-    "char": "学",
-    "py": "xué"
-   },
-   {
-    "char": "图",
-    "py": "tú"
-   },
-   {
-    "char": "书",
-    "py": "shū"
-   },
-   {
-    "char": "馆",
-    "py": "guǎn"
-   },
-   {
-    "char": "秦",
-    "py": "qín"
-   },
-   {
-    "char": "德",
-    "py": "dé"
-   },
-   {
-    "char": "祥",
-    "py": "xiáng"
-   },
-   {
-    "char": "编",
-    "py": "biān"
-   },
-   {
-    "char": "制",
-    "py": "zhì"
-   },
-   {
-    "char": "2",
-    "py": null,
-    "punct": true
-   },
-   {
-    "char": "0",
-    "py": null,
-    "punct": true
-   },
-   {
-    "char": "0",
-    "py": null,
-    "punct": true
-   },
-   {
-    "char": "8",
-    "py": null,
-    "punct": true
-   },
-   {
-    "char": "年",
-    "py": "nián"
-   },
-   {
-    "char": "5",
-    "py": null,
-    "punct": true
-   },
-   {
-    "char": "月",
-    "py": "yuè"
-   },
-   {
-    "char": "于",
-    "py": "yú"
-   },
-   {
-    "char": "江",
-    "py": "jiāng"
-   },
-   {
-    "char": "苏",
-    "py": "sū"
-   },
-   {
-    "char": "常",
-    "py": "cháng"
-   },
-   {
-    "char": "州",
-    "py": "zhōu"
-   },
-   {
-    "char": "第",
-    "py": "dì"
-   },
-   {
-    "char": "一",
-    "py": "yī"
-   },
-   {
-    "char": "部",
-    "py": "bù"
-   },
-   {
-    "char": "分",
-    "py": "fēn"
-   },
-   {
-    "char": "赵",
-    "py": "zhào"
-   },
-   {
-    "char": "元",
-    "py": "yuán"
-   },
-   {
-    "char": "任",
-    "py": "rèn"
-   },
-   {
-    "char": "吟",
-    "py": "yín"
-   },
-   {
-    "char": "诵",
-    "py": "sòng"
-   },
-   {
-    "char": "经",
-    "py": "jīng"
-   },
-   {
-    "char": "官",
-    "py": "guān"
-   },
-   {
-    "char": "居",
-    "py": "jū"
+ "frames": {
+  "src_text": [
+   {
+    "seq": 1,
+    "t_start": 0.26,
+    "t_end": 0.573,
+    "text": "赵元任常州吟诵遗音",
+    "lang": "zh",
+    "verified": false,
+    "confidence": 0.35,
+    "track": "src_text"
+   },
+   {
+    "seq": 2,
+    "t_start": 0.26,
+    "t_end": 0.573,
+    "text": "1971年4月于美国明尼苏达大学",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 3,
+    "t_start": 0.573,
+    "t_end": 0.922,
+    "text": "刘军若教授录音",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 4,
+    "t_start": 0.573,
+    "t_end": 0.922,
+    "text": "原录音带存于美国明尼苏达大学图书馆",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 5,
+    "t_start": 0.922,
+    "t_end": 1.47,
+    "text": "秦德祥编制",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 6,
+    "t_start": 0.922,
+    "t_end": 1.47,
+    "text": "2008年5月于江苏常州",
+    "lang": "zh",
+    "verified": false,
+    "confidence": 0.35,
+    "track": "src_text"
+   },
+   {
+    "seq": 7,
+    "t_start": 1.47,
+    "t_end": 3.911,
+    "text": "第一部分",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 8,
+    "t_start": 1.47,
+    "t_end": 3.911,
+    "text": "赵元任吟诵",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 9,
+    "t_start": 3.911,
+    "t_end": 28.215,
+    "text": "杂说一 《",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 10,
+    "t_start": 28.215,
+    "t_end": 264.424,
+    "text": "左传》",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 11,
+    "t_start": 264.424,
+    "t_end": 409.156,
+    "text": "孟子》",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 12,
+    "t_start": 264.424,
+    "t_end": 409.156,
+    "text": "第一段",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 13,
+    "t_start": 264.424,
+    "t_end": 409.156,
+    "text": "小学生读书腔",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 14,
+    "t_start": 409.156,
+    "t_end": 589.377,
+    "text": "天与花",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 15,
+    "t_start": 409.156,
+    "t_end": 589.377,
+    "text": "就是常州妇女说唱故事的音调",
+    "lang": "zh",
+    "verified": false,
+    "confidence": 0.35,
+    "track": "src_text"
+   },
+   {
+    "seq": 16,
+    "t_start": 589.377,
+    "t_end": 727.579,
+    "text": "因而又不来外甩，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 17,
+    "t_start": 589.377,
+    "t_end": 727.579,
+    "text": "有人有人的可生，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 18,
+    "t_start": 589.377,
+    "t_end": 727.579,
+    "text": "既然应当存余，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 19,
+    "t_start": 727.579,
+    "t_end": 728.079,
+    "text": "所是将人告恶恩。",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 20,
+    "t_start": 728.079,
+    "t_end": 728.579,
+    "text": "那怪听的人来问，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 21,
+    "t_start": 728.579,
+    "t_end": 729.079,
+    "text": "更有百里可以途生，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 22,
+    "t_start": 729.079,
+    "t_end": 729.579,
+    "text": "要自怪事有人是，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 23,
+    "t_start": 729.579,
+    "t_end": 1486.868,
+    "text": "所人是是表分明。",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 24,
+    "t_start": 1486.868,
+    "t_end": 1487.368,
+    "text": "东南清明门子女，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 25,
+    "t_start": 1487.368,
+    "t_end": 1487.868,
+    "text": "有家乡很傻如死在作阴。",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 26,
+    "t_start": 1487.868,
+    "t_end": 1488.368,
+    "text": "你这无不去救命，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 27,
+    "t_start": 1488.368,
+    "t_end": 1488.868,
+    "text": "又往那生极自作命血病，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 28,
+    "t_start": 1488.868,
+    "t_end": 1489.368,
+    "text": "向我家来说道，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 29,
+    "t_start": 1489.368,
+    "t_end": 1489.868,
+    "text": "从西温魂，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 30,
+    "t_start": 1489.868,
+    "t_end": 1490.368,
+    "text": "很依情不顾而终生大死，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 31,
+    "t_start": 1490.368,
+    "t_end": 1920.171,
+    "text": "他这故乎乃哭传言。",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 32,
+    "t_start": 1920.171,
+    "t_end": 2587.949,
+    "text": "心雄王文君人爲，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 33,
+    "t_start": 1920.171,
+    "t_end": 2587.949,
+    "text": "自以我外不信，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 34,
+    "t_start": 2587.949,
+    "t_end": 2588.449,
+    "text": "我听见不病人都破造医学",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 35,
+    "t_start": 2587.949,
+    "t_end": 2588.449,
+    "text": "到底是哪干个啥",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 36,
+    "t_start": 2587.949,
+    "t_end": 2588.449,
+    "text": "个性疼",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 37,
+    "t_start": 2587.949,
+    "t_end": 2588.449,
+    "text": "一个对外打出来",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 38,
+    "t_start": 2588.449,
+    "t_end": 2588.949,
+    "text": "有一个叫刚一个",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 39,
+    "t_start": 2588.949,
+    "t_end": 2589.449,
+    "text": "打外打是叫",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 40,
+    "t_start": 2589.449,
+    "t_end": 2589.949,
+    "text": "老虎要扔各种种伤来去",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 41,
+    "t_start": 2589.949,
+    "t_end": 2590.449,
+    "text": "做到这一种武力",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 42,
+    "t_start": 2590.449,
+    "t_end": 2590.949,
+    "text": "武力是",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 43,
+    "t_start": 2590.949,
+    "t_end": 2591.449,
+    "text": "你不够请我啊",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 44,
+    "t_start": 2591.449,
+    "t_end": 2591.949,
+    "text": "听了呀",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 45,
+    "t_start": 2591.949,
+    "t_end": 2592.449,
+    "text": "唱我这种伤给得了",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 46,
+    "t_start": 2592.449,
+    "t_end": 2592.949,
+    "text": "这是破武力的，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 47,
+    "t_start": 2592.949,
+    "t_end": 2593.449,
+    "text": "这些你打完个底盆放外红体里，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 48,
+    "t_start": 2593.449,
+    "t_end": 2593.949,
+    "text": "大快感个兵嘛，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 49,
+    "t_start": 2593.949,
+    "t_end": 2661.393,
+    "text": "有一波感感到，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 50,
+    "t_start": 2661.393,
+    "t_end": 2661.893,
+    "text": "所以不比你们破造医生嘛，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
+   },
+   {
+    "seq": 51,
+    "t_start": 2661.893,
+    "t_end": 2665.893,
+    "text": "即是破打完个武器的兵嘛，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "src_text"
    }
   ],
-  "杂说一 ...": [
+  "annotation": [
    {
-    "char": "杂",
-    "py": "zá"
+    "seq": 1,
+    "t_start": 0.26,
+    "t_end": 0.573,
+    "text": "赵元任常州吟诵遗音",
+    "lang": "zh",
+    "verified": false,
+    "confidence": 0.35,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "赵:zhào 元:yuán 任:rèn 常:cháng 州:zhōu 吟:yín 诵:sòng 遗:yí 音:yīn"
    },
    {
-    "char": "说",
-    "py": "shuō"
+    "seq": 2,
+    "t_start": 0.26,
+    "t_end": 0.573,
+    "text": "1971年4月于美国明尼苏达大学",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "年:nián 月:yuè 于:yú 美:měi 国:guó 明:míng 尼:ní 苏:sū 达:dá 大:dà 学:xué"
    },
    {
-    "char": "一",
-    "py": "yī"
+    "seq": 3,
+    "t_start": 0.573,
+    "t_end": 0.922,
+    "text": "刘军若教授录音",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "刘:liú 军:jūn 若:ruò 教:jiào 授:shòu 录:lù 音:yīn"
    },
    {
-    "char": " ",
-    "py": null,
-    "punct": true
+    "seq": 4,
+    "t_start": 0.573,
+    "t_end": 0.922,
+    "text": "原录音带存于美国明尼苏达大学图书馆",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "原:yuán 录:lù 音:yīn 带:dài 存:cún 于:yú 美:měi 国:guó 明:míng 尼:ní 苏:sū 达:dá 大:dà 学:xué 图:tú 书:shū 馆:guǎn"
    },
    {
-    "char": ".",
-    "py": null,
-    "punct": true
+    "seq": 5,
+    "t_start": 0.922,
+    "t_end": 1.47,
+    "text": "秦德祥编制",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "秦:qín 德:dé 祥:xiáng 编:biān 制:zhì"
    },
    {
-    "char": ".",
-    "py": null,
-    "punct": true
+    "seq": 6,
+    "t_start": 0.922,
+    "t_end": 1.47,
+    "text": "2008年5月于江苏常州",
+    "lang": "zh",
+    "verified": false,
+    "confidence": 0.35,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "年:nián 月:yuè 于:yú 江:jiāng 苏:sū 常:cháng 州:zhōu"
    },
    {
-    "char": ".",
-    "py": null,
-    "punct": true
+    "seq": 7,
+    "t_start": 1.47,
+    "t_end": 3.911,
+    "text": "第一部分",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "第:dì 一:yī 部:bù 分:fēn"
+   },
+   {
+    "seq": 8,
+    "t_start": 1.47,
+    "t_end": 3.911,
+    "text": "赵元任吟诵",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "赵:zhào 元:yuán 任:rèn 吟:yín 诵:sòng"
+   },
+   {
+    "seq": 9,
+    "t_start": 3.911,
+    "t_end": 28.215,
+    "text": "杂说一 《",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "杂:zá 说:shuō 一:yī"
+   },
+   {
+    "seq": 10,
+    "t_start": 28.215,
+    "t_end": 264.424,
+    "text": "左传》",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "左:zuǒ 传:chuán"
+   },
+   {
+    "seq": 11,
+    "t_start": 264.424,
+    "t_end": 409.156,
+    "text": "孟子》",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "孟:mèng 子:zi"
+   },
+   {
+    "seq": 12,
+    "t_start": 264.424,
+    "t_end": 409.156,
+    "text": "第一段",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "第:dì 一:yī 段:duàn"
+   },
+   {
+    "seq": 13,
+    "t_start": 264.424,
+    "t_end": 409.156,
+    "text": "小学生读书腔",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "小:xiǎo 学:xué 生:shēng 读:dú 书:shū 腔:qiāng"
+   },
+   {
+    "seq": 14,
+    "t_start": 409.156,
+    "t_end": 589.377,
+    "text": "天与花",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "天:tiān 与:yǔ 花:huā"
+   },
+   {
+    "seq": 15,
+    "t_start": 409.156,
+    "t_end": 589.377,
+    "text": "就是常州妇女说唱故事的音调",
+    "lang": "zh",
+    "verified": false,
+    "confidence": 0.35,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "就:jiù 是:shì 常:cháng 州:zhōu 妇:fù 女:nǚ 说:shuō 唱:chàng 故:gù 事:shì 的:de 音:yīn 调:diào"
+   },
+   {
+    "seq": 16,
+    "t_start": 589.377,
+    "t_end": 727.579,
+    "text": "因而又不来外甩，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "因:yīn 而:ér 又:yòu 不:bù 来:lái 外:wài 甩:shuǎi"
+   },
+   {
+    "seq": 17,
+    "t_start": 589.377,
+    "t_end": 727.579,
+    "text": "有人有人的可生，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "有:yǒu 人:rén 有:yǒu 人:rén 的:de 可:kě 生:shēng"
+   },
+   {
+    "seq": 18,
+    "t_start": 589.377,
+    "t_end": 727.579,
+    "text": "既然应当存余，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "既:jì 然:rán 应:yīng 当:dāng 存:cún 余:yú"
+   },
+   {
+    "seq": 19,
+    "t_start": 727.579,
+    "t_end": 728.079,
+    "text": "所是将人告恶恩。",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "所:suǒ 是:shì 将:jiāng 人:rén 告:gào 恶:待定音 恩:ēn"
+   },
+   {
+    "seq": 20,
+    "t_start": 728.079,
+    "t_end": 728.579,
+    "text": "那怪听的人来问，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "那:nà 怪:guài 听:tīng 的:de 人:rén 来:lái 问:wèn"
+   },
+   {
+    "seq": 21,
+    "t_start": 728.579,
+    "t_end": 729.079,
+    "text": "更有百里可以途生，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "更:gèng 有:yǒu 百:bǎi 里:lǐ 可:kě 以:yǐ 途:tú 生:shēng"
+   },
+   {
+    "seq": 22,
+    "t_start": 729.079,
+    "t_end": 729.579,
+    "text": "要自怪事有人是，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "要:yào 自:zì 怪:guài 事:shì 有:yǒu 人:rén 是:shì"
+   },
+   {
+    "seq": 23,
+    "t_start": 729.579,
+    "t_end": 1486.868,
+    "text": "所人是是表分明。",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "所:suǒ 人:rén 是:shì 是:shì 表:biǎo 分:fēn 明:míng"
+   },
+   {
+    "seq": 24,
+    "t_start": 1486.868,
+    "t_end": 1487.368,
+    "text": "东南清明门子女，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "东:dōng 南:nán 清:qīng 明:míng 门:mén 子:zi 女:nǚ"
+   },
+   {
+    "seq": 25,
+    "t_start": 1487.368,
+    "t_end": 1487.868,
+    "text": "有家乡很傻如死在作阴。",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "有:yǒu 家:jiā 乡:xiāng 很:hěn 傻:shǎ 如:rú 死:sǐ 在:zài 作:zuò 阴:yīn"
+   },
+   {
+    "seq": 26,
+    "t_start": 1487.868,
+    "t_end": 1488.368,
+    "text": "你这无不去救命，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "你:nǐ 这:zhè 无:wú 不:bù 去:qù 救:jiù 命:mìng"
+   },
+   {
+    "seq": 27,
+    "t_start": 1488.368,
+    "t_end": 1488.868,
+    "text": "又往那生极自作命血病，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "又:yòu 往:wǎng 那:nà 生:shēng 极:jí 自:zì 作:zuò 命:mìng 血:xuè 病:bìng"
+   },
+   {
+    "seq": 28,
+    "t_start": 1488.868,
+    "t_end": 1489.368,
+    "text": "向我家来说道，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "向:xiàng 我:wǒ 家:jiā 来:lái 说:shuō 道:dào"
+   },
+   {
+    "seq": 29,
+    "t_start": 1489.368,
+    "t_end": 1489.868,
+    "text": "从西温魂，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "从:cóng 西:xī 温:wēn 魂:hún"
+   },
+   {
+    "seq": 30,
+    "t_start": 1489.868,
+    "t_end": 1490.368,
+    "text": "很依情不顾而终生大死，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "很:hěn 依:yī 情:qíng 不:bù 顾:gù 而:ér 终:zhōng 生:shēng 大:dà 死:sǐ"
+   },
+   {
+    "seq": 31,
+    "t_start": 1490.368,
+    "t_end": 1920.171,
+    "text": "他这故乎乃哭传言。",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "他:tā 这:zhè 故:gù 乎:hū 乃:nǎi 哭:kū 传:chuán 言:yán"
+   },
+   {
+    "seq": 32,
+    "t_start": 1920.171,
+    "t_end": 2587.949,
+    "text": "心雄王文君人爲，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "心:xīn 雄:xióng 王:wáng 文:wén 君:jūn 人:rén 爲:wèi"
+   },
+   {
+    "seq": 33,
+    "t_start": 1920.171,
+    "t_end": 2587.949,
+    "text": "自以我外不信，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "自:zì 以:yǐ 我:wǒ 外:wài 不:bù 信:xìn"
+   },
+   {
+    "seq": 34,
+    "t_start": 2587.949,
+    "t_end": 2588.449,
+    "text": "我听见不病人都破造医学",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "我:wǒ 听:tīng 见:jiàn 不:bù 病:bìng 人:rén 都:dōu 破:pò 造:zào 医:yī 学:xué"
+   },
+   {
+    "seq": 35,
+    "t_start": 2587.949,
+    "t_end": 2588.449,
+    "text": "到底是哪干个啥",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "到:dào 底:dǐ 是:shì 哪:nǎ 干:gàn 个:gè 啥:shá"
+   },
+   {
+    "seq": 36,
+    "t_start": 2587.949,
+    "t_end": 2588.449,
+    "text": "个性疼",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "个:gè 性:xìng 疼:téng"
+   },
+   {
+    "seq": 37,
+    "t_start": 2587.949,
+    "t_end": 2588.449,
+    "text": "一个对外打出来",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "一:yī 个:gè 对:duì 外:wài 打:dǎ 出:chū 来:lái"
+   },
+   {
+    "seq": 38,
+    "t_start": 2588.449,
+    "t_end": 2588.949,
+    "text": "有一个叫刚一个",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "有:yǒu 一:yī 个:gè 叫:jiào 刚:gāng 一:yī 个:gè"
+   },
+   {
+    "seq": 39,
+    "t_start": 2588.949,
+    "t_end": 2589.449,
+    "text": "打外打是叫",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "打:dǎ 外:wài 打:dǎ 是:shì 叫:jiào"
+   },
+   {
+    "seq": 40,
+    "t_start": 2589.449,
+    "t_end": 2589.949,
+    "text": "老虎要扔各种种伤来去",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "老:lǎo 虎:hǔ 要:yào 扔:rēng 各:gè 种:zhǒng 种:zhǒng 伤:shāng 来:lái 去:qù"
+   },
+   {
+    "seq": 41,
+    "t_start": 2589.949,
+    "t_end": 2590.449,
+    "text": "做到这一种武力",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "做:zuò 到:dào 这:zhè 一:yī 种:zhǒng 武:wǔ 力:lì"
+   },
+   {
+    "seq": 42,
+    "t_start": 2590.449,
+    "t_end": 2590.949,
+    "text": "武力是",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "武:wǔ 力:lì 是:shì"
+   },
+   {
+    "seq": 43,
+    "t_start": 2590.949,
+    "t_end": 2591.449,
+    "text": "你不够请我啊",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "你:nǐ 不:bù 够:gòu 请:qǐng 我:wǒ 啊:a"
+   },
+   {
+    "seq": 44,
+    "t_start": 2591.449,
+    "t_end": 2591.949,
+    "text": "听了呀",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "听:tīng 了:le 呀:ya"
+   },
+   {
+    "seq": 45,
+    "t_start": 2591.949,
+    "t_end": 2592.449,
+    "text": "唱我这种伤给得了",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "唱:chàng 我:wǒ 这:zhè 种:zhǒng 伤:shāng 给:gěi 得:dé 了:le"
+   },
+   {
+    "seq": 46,
+    "t_start": 2592.449,
+    "t_end": 2592.949,
+    "text": "这是破武力的，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "这:zhè 是:shì 破:pò 武:wǔ 力:lì 的:de"
+   },
+   {
+    "seq": 47,
+    "t_start": 2592.949,
+    "t_end": 2593.449,
+    "text": "这些你打完个底盆放外红体里，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "这:zhè 些:xiē 你:nǐ 打:dǎ 完:wán 个:gè 底:dǐ 盆:pén 放:fàng 外:wài 红:hóng 体:tǐ 里:lǐ"
+   },
+   {
+    "seq": 48,
+    "t_start": 2593.449,
+    "t_end": 2593.949,
+    "text": "大快感个兵嘛，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "大:dà 快:kuài 感:gǎn 个:gè 兵:bīng 嘛:ma"
+   },
+   {
+    "seq": 49,
+    "t_start": 2593.949,
+    "t_end": 2661.393,
+    "text": "有一波感感到，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "有:yǒu 一:yī 波:bō 感:gǎn 感:gǎn 到:dào"
+   },
+   {
+    "seq": 50,
+    "t_start": 2661.393,
+    "t_end": 2661.893,
+    "text": "所以不比你们破造医生嘛，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "所:suǒ 以:yǐ 不:bù 比:bǐ 你:nǐ 们:men 破:pò 造:zào 医:yī 生:shēng 嘛:ma"
+   },
+   {
+    "seq": 51,
+    "t_start": 2661.893,
+    "t_end": 2665.893,
+    "text": "即是破打完个武器的兵嘛，",
+    "lang": "zh",
+    "verified": true,
+    "confidence": 0.97,
+    "track": "annotation",
+    "layer": "contemporary",
+    "phon": "即:jí 是:shì 破:pò 打:dǎ 完:wán 个:gè 武:wǔ 器:qì 的:de 兵:bīng 嘛:ma"
    }
   ],
-  "左传": [
+  "tgt_text": [
    {
-    "char": "左",
-    "py": "zuǒ"
+    "track": "tgt_text",
+    "seq": 1,
+    "t_start": 0.26,
+    "t_end": 0.573,
+    "text": "Zhao Yuanren's Changzhou chanting legacies, April 1971, at the University of Minnesota, USA; recorded by Professor Liu Junruo; the original tape is held in the University of Minnesota Libraries; compiled by Qin Dexiang, May 2008, Changzhou, Jiangsu.",
+    "lang": "en",
+    "sense_group": 1,
+    "audio": null
    },
    {
-    "char": "传",
-    "py": "chuán"
+    "track": "tgt_text",
+    "seq": 2,
+    "t_start": 0.26,
+    "t_end": 0.573,
+    "text": "Part One: Zhao Yuanren's chanting.",
+    "lang": "en",
+    "sense_group": 2,
+    "audio": null
+   },
+   {
+    "track": "tgt_text",
+    "seq": 4,
+    "t_start": 0.573,
+    "t_end": 0.922,
+    "text": "Classic: \"An Explanation of the Study.\" Miscellaneous Essays, One.",
+    "lang": "en",
+    "sense_group": 4,
+    "audio": null
+   },
+   {
+    "track": "tgt_text",
+    "seq": 6,
+    "t_start": 0.922,
+    "t_end": 1.47,
+    "text": "Zuo Zhuan: \"The Duke of Zheng Overcame Duan at Yan.\" \"And the Elder Brother ordered the western and northern border towns to pay allegiance also to himself.\" Gongzi Lü said: \"The state cannot bear two loyalties; what does Your Lordship intend to do?",
+    "lang": "en",
+    "sense_group": 6,
+    "audio": null
+   },
+   {
+    "track": "tgt_text",
+    "seq": 8,
+    "t_start": 1.47,
+    "t_end": 3.911,
+    "text": "If you wish to give it to the Elder Brother, let me beg leave to serve him; if you do not wish to give it to him, then pray let us get rid of him.",
+    "lang": "en",
+    "sense_group": 8,
+    "audio": null
+   },
+   {
+    "track": "tgt_text",
+    "seq": 12,
+    "t_start": 264.424,
+    "t_end": 409.156,
+    "text": "Only do not suffer the people's hearts to be unsettled.\" The Duke said: \"No need; he will come to it himself.\" The Elder Brother again collected the two [allegiances] and made them his own towns, extending as far as Linyan.",
+    "lang": "en",
+    "sense_group": 12,
+    "audio": null
+   },
+   {
+    "track": "tgt_text",
+    "seq": 34,
+    "t_start": 2587.949,
+    "t_end": 2588.449,
+    "text": "Zifeng said: \"Now is the time.",
+    "lang": "en",
+    "sense_group": 34,
+    "audio": null
+   },
+   {
+    "track": "tgt_text",
+    "seq": 37,
+    "t_start": 2587.949,
+    "t_end": 2588.449,
+    "text": "If he grows strong, he will win the multitude.\" The Duke said: \"If he is righteous but not loving, the thicker he grows the more surely will he fall.\" Mencius, the first paragraph of the chapter \"Lord Huan and Wen of Jin.\" Elementary-school reading tone.",
+    "lang": "en",
+    "sense_group": 37,
+    "audio": null
+   },
+   {
+    "track": "tgt_text",
+    "seq": 39,
+    "t_start": 2588.949,
+    "t_end": 2589.449,
+    "text": "\"Heaven and flower\" — this is just the intonation of Changzhou women telling stories in song.",
+    "lang": "en",
+    "sense_group": 39,
+    "audio": null
+   },
+   {
+    "track": "tgt_text",
+    "seq": 41,
+    "t_start": 2589.949,
+    "t_end": 2590.449,
+    "text": "And so again it does not come and fling itself outward; there are those who have their own to be born; since it ought to be laid up and left over, it is that one is going to tell men of ill favor.",
+    "lang": "en",
+    "sense_group": 41,
+    "audio": null
+   },
+   {
+    "track": "tgt_text",
+    "seq": 43,
+    "t_start": 2590.949,
+    "t_end": 2591.449,
+    "text": "Then it is strange that the hearers come to ask; there is more, a hundred li, by which one may be born on the road; if one takes it as strange, there are those who are men; so it is that men are men, made clear and plain.",
+    "lang": "en",
+    "sense_group": 43,
+    "audio": null
+   },
+   {
+    "track": "tgt_text",
+    "seq": 45,
+    "t_start": 2591.949,
+    "t_end": 2592.449,
+    "text": "Following on in speech, the saying runs: the sons and daughters of the clear, bright gate of the southeast; there is a home country, very foolish, as if dying in the making of the shade.",
+    "lang": "en",
+    "sense_group": 45,
+    "audio": null
+   },
+   {
+    "track": "tgt_text",
+    "seq": 46,
+    "t_start": 2592.449,
+    "t_end": 2592.949,
+    "text": "From outside, hooking the name and passing day by day the colors of the clear dynasty; running, the balance already released, there is one tuning to zero; who comes, still the empty soul, is born at the gate — several times just now it has hidden men.",
+    "lang": "en",
+    "sense_group": 46,
+    "audio": null
+   },
+   {
+    "track": "tgt_text",
+    "seq": 50,
+    "t_start": 2661.393,
+    "t_end": 2661.893,
+    "text": "You, having no way not to go and save the life, again go to that birth, utterly making your own life out of sickness; come to my home and speak of it, from the west seeking the soul, very much leaning on feeling, heedless of it, and so bring on a great death for a whole life; in this his doing, then, it is a tale for weeping.",
+    "lang": "en",
+    "sense_group": 50,
+    "audio": null
    }
   ],
-  "天与花就是常州妇女说唱故事的音调": [
-   {
-    "char": "天",
-    "py": "tiān"
-   },
-   {
-    "char": "与",
-    "py": "yǔ"
-   },
-   {
-    "char": "花",
-    "py": "huā"
-   },
-   {
-    "char": "就",
-    "py": "jiù"
-   },
-   {
-    "char": "是",
-    "py": "shì"
-   },
-   {
-    "char": "常",
-    "py": "cháng"
-   },
-   {
-    "char": "州",
-    "py": "zhōu"
-   },
-   {
-    "char": "妇",
-    "py": "fù"
-   },
-   {
-    "char": "女",
-    "py": "nǚ"
-   },
-   {
-    "char": "说",
-    "py": "shuō"
-   },
-   {
-    "char": "唱",
-    "py": "chàng"
-   },
-   {
-    "char": "故",
-    "py": "gù"
-   },
-   {
-    "char": "事",
-    "py": "shì"
-   },
-   {
-    "char": "的",
-    "py": "de"
-   },
-   {
-    "char": "音",
-    "py": "yīn"
-   },
-   {
-    "char": "调",
-    "py": "diào"
-   }
-  ],
-  "有人有人的口饭,": [
-   {
-    "char": "有",
-    "py": "yǒu"
-   },
-   {
-    "char": "人",
-    "py": "rén"
-   },
-   {
-    "char": "有",
-    "py": "yǒu"
-   },
-   {
-    "char": "人",
-    "py": "rén"
-   },
-   {
-    "char": "的",
-    "py": "de"
-   },
-   {
-    "char": "口",
-    "py": "kǒu"
-   },
-   {
-    "char": "饭",
-    "py": "fàn"
-   },
-   {
-    "char": ",",
-    "py": null,
-    "punct": true
-   }
-  ],
-  "所说将人叫恶人,": [
-   {
-    "char": "所",
-    "py": "suǒ"
-   },
-   {
-    "char": "说",
-    "py": "shuō"
-   },
-   {
-    "char": "将",
-    "py": "jiāng"
-   },
-   {
-    "char": "人",
-    "py": "rén"
-   },
-   {
-    "char": "叫",
-    "py": "jiào"
-   },
-   {
-    "char": "恶",
-    "py": null
-   },
-   {
-    "char": "人",
-    "py": "rén"
-   },
-   {
-    "char": ",",
-    "py": null,
-    "punct": true
-   }
-  ],
-  "那乖听的人来恩,": [
-   {
-    "char": "那",
-    "py": "nà"
-   },
-   {
-    "char": "乖",
-    "py": "guāi"
-   },
-   {
-    "char": "听",
-    "py": "tīng"
-   },
-   {
-    "char": "的",
-    "py": "de"
-   },
-   {
-    "char": "人",
-    "py": "rén"
-   },
-   {
-    "char": "来",
-    "py": "lái"
-   },
-   {
-    "char": "恩",
-    "py": "ēn"
-   },
-   {
-    "char": ",",
-    "py": null,
-    "punct": true
-   }
-  ],
-  "更有百里可以徒生,": [
-   {
-    "char": "更",
-    "py": "gèng"
-   },
-   {
-    "char": "有",
-    "py": "yǒu"
-   },
-   {
-    "char": "百",
-    "py": "bǎi"
-   },
-   {
-    "char": "里",
-    "py": "lǐ"
-   },
-   {
-    "char": "可",
-    "py": "kě"
-   },
-   {
-    "char": "以",
-    "py": "yǐ"
-   },
-   {
-    "char": "徒",
-    "py": "tú"
-   },
-   {
-    "char": "生",
-    "py": "shēng"
-   },
-   {
-    "char": ",",
-    "py": null,
-    "punct": true
-   }
-  ],
-  "那女文今生人常往舍出,": [
-   {
-    "char": "那",
-    "py": "nà"
-   },
-   {
-    "char": "女",
-    "py": "nǚ"
-   },
-   {
-    "char": "文",
-    "py": "wén"
-   },
-   {
-    "char": "今",
-    "py": "jīn"
-   },
-   {
-    "char": "生",
-    "py": "shēng"
-   },
-   {
-    "char": "人",
-    "py": "rén"
-   },
-   {
-    "char": "常",
-    "py": "cháng"
-   },
-   {
-    "char": "往",
-    "py": "wǎng"
-   },
-   {
-    "char": "舍",
-    "py": "shě"
-   },
-   {
-    "char": "出",
-    "py": "chū"
-   },
-   {
-    "char": ",",
-    "py": null,
-    "punct": true
-   }
-  ],
-  "你这无不去救命,": [
-   {
-    "char": "你",
-    "py": "nǐ"
-   },
-   {
-    "char": "这",
-    "py": "zhè"
-   },
-   {
-    "char": "无",
-    "py": "wú"
-   },
-   {
-    "char": "不",
-    "py": "bù"
-   },
-   {
-    "char": "去",
-    "py": "qù"
-   },
-   {
-    "char": "救",
-    "py": "jiù"
-   },
-   {
-    "char": "命",
-    "py": "mìng"
-   },
-   {
-    "char": ",",
-    "py": null,
-    "punct": true
-   }
-  ],
-  "又往那生极自做性命寻病,": [
-   {
-    "char": "又",
-    "py": "yòu"
-   },
-   {
-    "char": "往",
-    "py": "wǎng"
-   },
-   {
-    "char": "那",
-    "py": "nà"
-   },
-   {
-    "char": "生",
-    "py": "shēng"
-   },
-   {
-    "char": "极",
-    "py": "jí"
-   },
-   {
-    "char": "自",
-    "py": "zì"
-   },
-   {
-    "char": "做",
-    "py": "zuò"
-   },
-   {
-    "char": "性",
-    "py": "xìng"
-   },
-   {
-    "char": "命",
-    "py": "mìng"
-   },
-   {
-    "char": "寻",
-    "py": "xún"
-   },
-   {
-    "char": "病",
-    "py": "bìng"
-   },
-   {
-    "char": ",",
-    "py": null,
-    "punct": true
-   }
-  ],
-  "向我家来说道,": [
-   {
-    "char": "向",
-    "py": "xiàng"
-   },
-   {
-    "char": "我",
-    "py": "wǒ"
-   },
-   {
-    "char": "家",
-    "py": "jiā"
-   },
-   {
-    "char": "来",
-    "py": "lái"
-   },
-   {
-    "char": "说",
-    "py": "shuō"
-   },
-   {
-    "char": "道",
-    "py": "dào"
-   },
-   {
-    "char": ",",
-    "py": null,
-    "punct": true
-   }
-  ],
-  "从西温魂,": [
-   {
-    "char": "从",
-    "py": "cóng"
-   },
-   {
-    "char": "西",
-    "py": "xī"
-   },
-   {
-    "char": "温",
-    "py": "wēn"
-   },
-   {
-    "char": "魂",
-    "py": "hún"
-   },
-   {
-    "char": ",",
-    "py": null,
-    "punct": true
-   }
-  ],
-  "很依情不顾而终生大死,": [
-   {
-    "char": "很",
-    "py": "hěn"
-   },
-   {
-    "char": "依",
-    "py": "yī"
-   },
-   {
-    "char": "情",
-    "py": "qíng"
-   },
-   {
-    "char": "不",
-    "py": "bù"
-   },
-   {
-    "char": "顾",
-    "py": "gù"
-   },
-   {
-    "char": "而",
-    "py": "ér"
-   },
-   {
-    "char": "终",
-    "py": "zhōng"
-   },
-   {
-    "char": "生",
-    "py": "shēng"
-   },
-   {
-    "char": "大",
-    "py": "dà"
-   },
-   {
-    "char": "死",
-    "py": "sǐ"
-   },
-   {
-    "char": ",",
-    "py": null,
-    "punct": true
-   }
-  ],
-  "他这故乎乃哭传言。 , 。": [
-   {
-    "char": "他",
-    "py": "tā"
-   },
-   {
-    "char": "这",
-    "py": "zhè"
-   },
-   {
-    "char": "故",
-    "py": "gù"
-   },
-   {
-    "char": "乎",
-    "py": "hū"
-   },
-   {
-    "char": "乃",
-    "py": "nǎi"
-   },
-   {
-    "char": "哭",
-    "py": "kū"
-   },
-   {
-    "char": "传",
-    "py": "chuán"
-   },
-   {
-    "char": "言",
-    "py": "yán"
-   },
-   {
-    "char": "。",
-    "py": null,
-    "punct": true
-   },
-   {
-    "char": " ",
-    "py": null,
-    "punct": true
-   },
-   {
-    "char": ",",
-    "py": null,
-    "punct": true
-   },
-   {
-    "char": " ",
-    "py": null,
-    "punct": true
-   },
-   {
-    "char": "。",
-    "py": null,
-    "punct": true
-   }
-  ],
-  "用口语说狐假虎威故事": [
-   {
-    "char": "用",
-    "py": "yòng"
-   },
-   {
-    "char": "口",
-    "py": "kǒu"
-   },
-   {
-    "char": "语",
-    "py": "yǔ"
-   },
-   {
-    "char": "说",
-    "py": "shuō"
-   },
-   {
-    "char": "狐",
-    "py": "hú"
-   },
-   {
-    "char": "假",
-    "py": "jiǎ"
-   },
-   {
-    "char": "虎",
-    "py": "hǔ"
-   },
-   {
-    "char": "威",
-    "py": "wēi"
-   },
-   {
-    "char": "故",
-    "py": "gù"
-   },
-   {
-    "char": "事",
-    "py": "shì"
-   }
-  ],
-  "你如果相信我,": [
-   {
-    "char": "你",
-    "py": "nǐ"
-   },
-   {
-    "char": "如",
-    "py": "rú"
-   },
-   {
-    "char": "果",
-    "py": "guǒ"
-   },
-   {
-    "char": "相",
-    "py": "xiāng"
-   },
-   {
-    "char": "信",
-    "py": "xìn"
-   },
-   {
-    "char": "我",
-    "py": "wǒ"
-   },
-   {
-    "char": ",",
-    "py": null,
-    "punct": true
-   }
-  ],
-  "你跟着我去的,": [
-   {
-    "char": "你",
-    "py": "nǐ"
-   },
-   {
-    "char": "跟",
-    "py": "gēn"
-   },
-   {
-    "char": "着",
-    "py": "zhe"
-   },
-   {
-    "char": "我",
-    "py": "wǒ"
-   },
-   {
-    "char": "去",
-    "py": "qù"
-   },
-   {
-    "char": "的",
-    "py": "de"
-   },
-   {
-    "char": ",",
-    "py": null,
-    "punct": true
-   }
-  ],
-  "老虎": [
-   {
-    "char": "老",
-    "py": "lǎo"
-   },
-   {
-    "char": "虎",
-    "py": "hǔ"
-   }
-  ],
-  "小子在这,": [
-   {
-    "char": "小",
-    "py": "xiǎo"
-   },
-   {
-    "char": "子",
-    "py": "zi"
-   },
-   {
-    "char": "在",
-    "py": "zài"
-   },
-   {
-    "char": "这",
-    "py": "zhè"
-   },
-   {
-    "char": ",",
-    "py": null,
-    "punct": true
-   }
-  ],
-  "老虎不晓得中心是破了日过的道,": [
-   {
-    "char": "老",
-    "py": "lǎo"
-   },
-   {
-    "char": "虎",
-    "py": "hǔ"
-   },
-   {
-    "char": "不",
-    "py": "bù"
-   },
-   {
-    "char": "晓",
-    "py": "xiǎo"
-   },
-   {
-    "char": "得",
-    "py": "dé"
-   },
-   {
-    "char": "中",
-    "py": "zhōng"
-   },
-   {
-    "char": "心",
-    "py": "xīn"
-   },
-   {
-    "char": "是",
-    "py": "shì"
-   },
-   {
-    "char": "破",
-    "py": "pò"
-   },
-   {
-    "char": "了",
-    "py": "le"
-   },
-   {
-    "char": "日",
-    "py": "rì"
-   },
-   {
-    "char": "过",
-    "py": "guò"
-   },
-   {
-    "char": "的",
-    "py": "de"
-   },
-   {
-    "char": "道",
-    "py": "dào"
-   },
-   {
-    "char": ",",
-    "py": null,
-    "punct": true
-   }
-  ],
-  "这是破武力的,": [
-   {
-    "char": "这",
-    "py": "zhè"
-   },
-   {
-    "char": "是",
-    "py": "shì"
-   },
-   {
-    "char": "破",
-    "py": "pò"
-   },
-   {
-    "char": "武",
-    "py": "wǔ"
-   },
-   {
-    "char": "力",
-    "py": "lì"
-   },
-   {
-    "char": "的",
-    "py": "de"
-   },
-   {
-    "char": ",",
-    "py": null,
-    "punct": true
-   }
-  ],
-  "这些你打完个底盆放外红体里,": [
-   {
-    "char": "这",
-    "py": "zhè"
-   },
-   {
-    "char": "些",
-    "py": "xiē"
-   },
-   {
-    "char": "你",
-    "py": "nǐ"
-   },
-   {
-    "char": "打",
-    "py": "dǎ"
-   },
-   {
-    "char": "完",
-    "py": "wán"
-   },
-   {
-    "char": "个",
-    "py": "gè"
-   },
-   {
-    "char": "底",
-    "py": "dǐ"
-   },
-   {
-    "char": "盆",
-    "py": "pén"
-   },
-   {
-    "char": "放",
-    "py": "fàng"
-   },
-   {
-    "char": "外",
-    "py": "wài"
-   },
-   {
-    "char": "红",
-    "py": "hóng"
-   },
-   {
-    "char": "体",
-    "py": "tǐ"
-   },
-   {
-    "char": "里",
-    "py": "lǐ"
-   },
-   {
-    "char": ",",
-    "py": null,
-    "punct": true
-   }
-  ],
-  "大快感个兵嘛,": [
-   {
-    "char": "大",
-    "py": "dà"
-   },
-   {
-    "char": "快",
-    "py": "kuài"
-   },
-   {
-    "char": "感",
-    "py": "gǎn"
-   },
-   {
-    "char": "个",
-    "py": "gè"
-   },
-   {
-    "char": "兵",
-    "py": "bīng"
-   },
-   {
-    "char": "嘛",
-    "py": "ma"
-   },
-   {
-    "char": ",",
-    "py": null,
-    "punct": true
-   }
-  ],
-  "有一波感感到,": [
-   {
-    "char": "有",
-    "py": "yǒu"
-   },
-   {
-    "char": "一",
-    "py": "yī"
-   },
-   {
-    "char": "波",
-    "py": "bō"
-   },
-   {
-    "char": "感",
-    "py": "gǎn"
-   },
-   {
-    "char": "感",
-    "py": "gǎn"
-   },
-   {
-    "char": "到",
-    "py": "dào"
-   },
-   {
-    "char": ",",
-    "py": null,
-    "punct": true
-   }
-  ],
-  "所以不比你们破造医生嘛,": [
-   {
-    "char": "所",
-    "py": "suǒ"
-   },
-   {
-    "char": "以",
-    "py": "yǐ"
-   },
-   {
-    "char": "不",
-    "py": "bù"
-   },
-   {
-    "char": "比",
-    "py": "bǐ"
-   },
-   {
-    "char": "你",
-    "py": "nǐ"
-   },
-   {
-    "char": "们",
-    "py": "men"
-   },
-   {
-    "char": "破",
-    "py": "pò"
-   },
-   {
-    "char": "造",
-    "py": "zào"
-   },
-   {
-    "char": "医",
-    "py": "yī"
-   },
-   {
-    "char": "生",
-    "py": "shēng"
-   },
-   {
-    "char": "嘛",
-    "py": "ma"
-   },
-   {
-    "char": ",",
-    "py": null,
-    "punct": true
-   }
-  ],
-  "即是破打完个武器的兵嘛,": [
-   {
-    "char": "即",
-    "py": "jí"
-   },
-   {
-    "char": "是",
-    "py": "shì"
-   },
-   {
-    "char": "破",
-    "py": "pò"
-   },
-   {
-    "char": "打",
-    "py": "dǎ"
-   },
-   {
-    "char": "完",
-    "py": "wán"
-   },
-   {
-    "char": "个",
-    "py": "gè"
-   },
-   {
-    "char": "武",
-    "py": "wǔ"
-   },
-   {
-    "char": "器",
-    "py": "qì"
-   },
-   {
-    "char": "的",
-    "py": "de"
-   },
-   {
-    "char": "兵",
-    "py": "bīng"
-   },
-   {
-    "char": "嘛",
-    "py": "ma"
-   },
-   {
-    "char": ",",
-    "py": null,
-    "punct": true
+  "annotation_historical": [
+   {
+    "track": "annotation",
+    "seq": 1,
+    "t_start": 0.26,
+    "t_end": 0.573,
+    "text": "常",
+    "lang": "zh-CN",
+    "layer": "historical",
+    "phon": "cháng",
+    "fanqie": "市羊切",
+    "fanqie_alt": "时羊切",
+    "韵书来源": "广韵 上平 阳韵（小韵 869）",
+    "声韵地位": "禅母 · 齿音 · 全浊 · 常开3",
+    "拟音": [
+     {
+      "scheme": "wangli",
+      "value": "dʑiaŋ",
+      "note": "通说骨架，待核定"
+     },
+     {
+      "scheme": "pulleyblank",
+      "value": "ɟaŋ",
+      "note": "参考位，待核定"
+     }
+    ],
+    "出处": "广韵代表字数据集（shikeda/sbgy-data-tools）",
+    "gate": "快闸词表命中；慢闸未否决"
+   },
+   {
+    "track": "annotation",
+    "seq": 4,
+    "t_start": 0.573,
+    "t_end": 0.922,
+    "text": "书",
+    "lang": "zh-CN",
+    "layer": "historical",
+    "phon": "shū",
+    "fanqie": "伤鱼切",
+    "fanqie_alt": "伤鱼（同）",
+    "韵书来源": "广韵 上平 鱼韵（小韵 236）",
+    "声韵地位": "审三 · 齿音 · 全清 · 书3",
+    "拟音": [
+     {
+      "scheme": "wangli",
+      "value": "ɕĭo",
+      "note": "通说骨架，待核定"
+     },
+     {
+      "scheme": "pulleyblank",
+      "value": "ɕʰĭo",
+      "note": "参考位，待核定"
+     }
+    ],
+    "出处": "广韵代表字数据集（shikeda/sbgy-data-tools）",
+    "gate": "快闸词表命中；慢闸未否决"
+   },
+   {
+    "track": "annotation",
+    "seq": 6,
+    "t_start": 0.922,
+    "t_end": 1.47,
+    "text": "常",
+    "lang": "zh-CN",
+    "layer": "historical",
+    "phon": "cháng",
+    "fanqie": "市羊切",
+    "fanqie_alt": "时羊切",
+    "韵书来源": "广韵 上平 阳韵（小韵 869）",
+    "声韵地位": "禅母 · 齿音 · 全浊 · 常开3",
+    "拟音": [
+     {
+      "scheme": "wangli",
+      "value": "dʑiaŋ",
+      "note": "通说骨架，待核定"
+     },
+     {
+      "scheme": "pulleyblank",
+      "value": "ɟaŋ",
+      "note": "参考位，待核定"
+     }
+    ],
+    "出处": "广韵代表字数据集（shikeda/sbgy-data-tools）",
+    "gate": "快闸词表命中；慢闸未否决"
+   },
+   {
+    "track": "annotation",
+    "seq": 10,
+    "t_start": 28.215,
+    "t_end": 264.424,
+    "text": "传",
+    "lang": "zh-CN",
+    "layer": "historical",
+    "phon": "chuán / zhuàn（破读）",
+    "fanqie": "直恋切（去声，传释位）",
+    "fanqie_alt": "平声流传之读待数据集补核",
+    "韵书来源": "广韵 去声 线韵（小韵 2793）",
+    "声韵地位": "澄母 · 舌音 · 全浊 · 定合3（去声）",
+    "拟音": [
+     {
+      "scheme": "wangli",
+      "value": "ḏĭwɑns",
+      "note": "去声通说骨架，待核定"
+     },
+     {
+      "scheme": "pulleyblank",
+      "value": "ʈiwas",
+      "note": "参考位，待核定"
+     }
+    ],
+    "出处": "广韵代表字数据集（shikeda/sbgy-data-tools）",
+    "gate": "快闸词表命中；慢闸未否决"
+   },
+   {
+    "track": "annotation",
+    "seq": 13,
+    "t_start": 264.424,
+    "t_end": 409.156,
+    "text": "书",
+    "lang": "zh-CN",
+    "layer": "historical",
+    "phon": "shū",
+    "fanqie": "伤鱼切",
+    "fanqie_alt": "伤鱼（同）",
+    "韵书来源": "广韵 上平 鱼韵（小韵 236）",
+    "声韵地位": "审三 · 齿音 · 全清 · 书3",
+    "拟音": [
+     {
+      "scheme": "wangli",
+      "value": "ɕĭo",
+      "note": "通说骨架，待核定"
+     },
+     {
+      "scheme": "pulleyblank",
+      "value": "ɕʰĭo",
+      "note": "参考位，待核定"
+     }
+    ],
+    "出处": "广韵代表字数据集（shikeda/sbgy-data-tools）",
+    "gate": "快闸词表命中；慢闸未否决"
+   },
+   {
+    "track": "annotation",
+    "seq": 13,
+    "t_start": 264.424,
+    "t_end": 409.156,
+    "text": "生",
+    "lang": "zh-CN",
+    "layer": "historical",
+    "phon": "shēng",
+    "fanqie": "所庚切",
+    "fanqie_alt": "所敬切（去声，破读位）",
+    "韵书来源": "广韵 上平 庚韵（小韵 927）；去声映韵另有所敬切（小韵 3042，四声别义位）",
+    "声韵地位": "审二 · 齿音 · 全清 · 生开2",
+    "拟音": [
+     {
+      "scheme": "wangli",
+      "value": "ʃaŋ",
+      "note": "通说骨架，待核定"
+     },
+     {
+      "scheme": "pulleyblank",
+      "value": "ʂaŋ",
+      "note": "参考位，待核定"
+     }
+    ],
+    "出处": "广韵代表字数据集（shikeda/sbgy-data-tools）",
+    "gate": "快闸词表命中；慢闸未否决"
+   },
+   {
+    "track": "annotation",
+    "seq": 15,
+    "t_start": 409.156,
+    "t_end": 589.377,
+    "text": "常",
+    "lang": "zh-CN",
+    "layer": "historical",
+    "phon": "cháng",
+    "fanqie": "市羊切",
+    "fanqie_alt": "时羊切",
+    "韵书来源": "广韵 上平 阳韵（小韵 869）",
+    "声韵地位": "禅母 · 齿音 · 全浊 · 常开3",
+    "拟音": [
+     {
+      "scheme": "wangli",
+      "value": "dʑiaŋ",
+      "note": "通说骨架，待核定"
+     },
+     {
+      "scheme": "pulleyblank",
+      "value": "ɟaŋ",
+      "note": "参考位，待核定"
+     }
+    ],
+    "出处": "广韵代表字数据集（shikeda/sbgy-data-tools）",
+    "gate": "快闸词表命中；慢闸未否决"
+   },
+   {
+    "track": "annotation",
+    "seq": 17,
+    "t_start": 589.377,
+    "t_end": 727.579,
+    "text": "生",
+    "lang": "zh-CN",
+    "layer": "historical",
+    "phon": "shēng",
+    "fanqie": "所庚切",
+    "fanqie_alt": "所敬切（去声，破读位）",
+    "韵书来源": "广韵 上平 庚韵（小韵 927）；去声映韵另有所敬切（小韵 3042，四声别义位）",
+    "声韵地位": "审二 · 齿音 · 全清 · 生开2",
+    "拟音": [
+     {
+      "scheme": "wangli",
+      "value": "ʃaŋ",
+      "note": "通说骨架，待核定"
+     },
+     {
+      "scheme": "pulleyblank",
+      "value": "ʂaŋ",
+      "note": "参考位，待核定"
+     }
+    ],
+    "出处": "广韵代表字数据集（shikeda/sbgy-data-tools）",
+    "gate": "快闸词表命中；慢闸未否决"
+   },
+   {
+    "track": "annotation",
+    "seq": 21,
+    "t_start": 728.579,
+    "t_end": 729.079,
+    "text": "生",
+    "lang": "zh-CN",
+    "layer": "historical",
+    "phon": "shēng",
+    "fanqie": "所庚切",
+    "fanqie_alt": "所敬切（去声，破读位）",
+    "韵书来源": "广韵 上平 庚韵（小韵 927）；去声映韵另有所敬切（小韵 3042，四声别义位）",
+    "声韵地位": "审二 · 齿音 · 全清 · 生开2",
+    "拟音": [
+     {
+      "scheme": "wangli",
+      "value": "ʃaŋ",
+      "note": "通说骨架，待核定"
+     },
+     {
+      "scheme": "pulleyblank",
+      "value": "ʂaŋ",
+      "note": "参考位，待核定"
+     }
+    ],
+    "出处": "广韵代表字数据集（shikeda/sbgy-data-tools）",
+    "gate": "快闸词表命中；慢闸未否决"
+   },
+   {
+    "track": "annotation",
+    "seq": 27,
+    "t_start": 1488.368,
+    "t_end": 1488.868,
+    "text": "生",
+    "lang": "zh-CN",
+    "layer": "historical",
+    "phon": "shēng",
+    "fanqie": "所庚切",
+    "fanqie_alt": "所敬切（去声，破读位）",
+    "韵书来源": "广韵 上平 庚韵（小韵 927）；去声映韵另有所敬切（小韵 3042，四声别义位）",
+    "声韵地位": "审二 · 齿音 · 全清 · 生开2",
+    "拟音": [
+     {
+      "scheme": "wangli",
+      "value": "ʃaŋ",
+      "note": "通说骨架，待核定"
+     },
+     {
+      "scheme": "pulleyblank",
+      "value": "ʂaŋ",
+      "note": "参考位，待核定"
+     }
+    ],
+    "出处": "广韵代表字数据集（shikeda/sbgy-data-tools）",
+    "gate": "快闸词表命中；慢闸未否决"
+   },
+   {
+    "track": "annotation",
+    "seq": 30,
+    "t_start": 1489.868,
+    "t_end": 1490.368,
+    "text": "生",
+    "lang": "zh-CN",
+    "layer": "historical",
+    "phon": "shēng",
+    "fanqie": "所庚切",
+    "fanqie_alt": "所敬切（去声，破读位）",
+    "韵书来源": "广韵 上平 庚韵（小韵 927）；去声映韵另有所敬切（小韵 3042，四声别义位）",
+    "声韵地位": "审二 · 齿音 · 全清 · 生开2",
+    "拟音": [
+     {
+      "scheme": "wangli",
+      "value": "ʃaŋ",
+      "note": "通说骨架，待核定"
+     },
+     {
+      "scheme": "pulleyblank",
+      "value": "ʂaŋ",
+      "note": "参考位，待核定"
+     }
+    ],
+    "出处": "广韵代表字数据集（shikeda/sbgy-data-tools）",
+    "gate": "快闸词表命中；慢闸未否决"
+   },
+   {
+    "track": "annotation",
+    "seq": 31,
+    "t_start": 1490.368,
+    "t_end": 1920.171,
+    "text": "传",
+    "lang": "zh-CN",
+    "layer": "historical",
+    "phon": "chuán / zhuàn（破读）",
+    "fanqie": "直恋切（去声，传释位）",
+    "fanqie_alt": "平声流传之读待数据集补核",
+    "韵书来源": "广韵 去声 线韵（小韵 2793）",
+    "声韵地位": "澄母 · 舌音 · 全浊 · 定合3（去声）",
+    "拟音": [
+     {
+      "scheme": "wangli",
+      "value": "ḏĭwɑns",
+      "note": "去声通说骨架，待核定"
+     },
+     {
+      "scheme": "pulleyblank",
+      "value": "ʈiwas",
+      "note": "参考位，待核定"
+     }
+    ],
+    "出处": "广韵代表字数据集（shikeda/sbgy-data-tools）",
+    "gate": "快闸词表命中；慢闸未否决"
+   },
+   {
+    "track": "annotation",
+    "seq": 50,
+    "t_start": 2661.393,
+    "t_end": 2661.893,
+    "text": "生",
+    "lang": "zh-CN",
+    "layer": "historical",
+    "phon": "shēng",
+    "fanqie": "所庚切",
+    "fanqie_alt": "所敬切（去声，破读位）",
+    "韵书来源": "广韵 上平 庚韵（小韵 927）；去声映韵另有所敬切（小韵 3042，四声别义位）",
+    "声韵地位": "审二 · 齿音 · 全清 · 生开2",
+    "拟音": [
+     {
+      "scheme": "wangli",
+      "value": "ʃaŋ",
+      "note": "通说骨架，待核定"
+     },
+     {
+      "scheme": "pulleyblank",
+      "value": "ʂaŋ",
+      "note": "参考位，待核定"
+     }
+    ],
+    "出处": "广韵代表字数据集（shikeda/sbgy-data-tools）",
+    "gate": "快闸词表命中；慢闸未否决"
    }
   ]
  },
+ "select_gate": {
+  "快闸候选": [
+   "中",
+   "书",
+   "常",
+   "生",
+   "传"
+  ],
+  "慢闸选注": [],
+  "慢闸否决": []
+ },
  "vtt": {
-  "text": "WEBVTT\n\n1\n00:00:00.348 --> 00:00:04.372\n赵元任常州吟诵遗音1971年4月于美国明尼苏达大学柳诒徵教授录音原录音带存于美国明尼苏达大学图书馆秦德祥编制2008年5月于江苏常州第一部分赵元任吟诵经官居\n\n2\n00:00:04.372 --> 00:14:21.826\n杂说一 ...\n\n6\n00:00:22.815 --> 00:14:21.826\n左传\n\n115\n00:04:24.028 --> 00:14:21.826\n天与花就是常州妇女说唱故事的音调\n\n117\n00:06:00.252 --> 00:14:21.826\n有人有人的口饭,\n\n119\n00:07:01.693 --> 00:10:23.493\n所说将人叫恶人,\n\n120\n00:10:23.493 --> 00:10:24.493\n那乖听的人来恩,\n\n121\n00:06:10.560 --> 00:14:21.826\n更有百里可以徒生,\n\n124\n00:06:33.955 --> 00:08:09.775\n那女文今生人常往舍出,\n\n125\n00:08:09.775 --> 00:08:46.256\n你这无不去救命,\n\n126\n00:08:46.256 --> 00:08:47.256\n又往那生极自做性命寻病,\n\n127\n00:08:46.256 --> 00:08:47.256\n向我家来说道,\n\n128\n00:08:46.256 --> 00:08:57.846\n从西温魂,\n\n129\n00:08:57.846 --> 00:08:58.846\n很依情不顾而终生大死,\n\n130\n00:08:46.256 --> 00:11:20.280\n他这故乎乃哭传言。 , 。\n\n131\n00:11:20.280 --> 00:14:05.847\n用口语说狐假虎威故事\n\n132\n00:14:05.847 --> 00:14:21.826\n你如果相信我,\n\n134\n00:12:44.199 --> 00:14:21.826\n你跟着我去的,\n\n137\n00:11:48.662 --> 00:14:21.826\n老虎\n\n139\n00:14:05.847 --> 00:14:21.826\n小子在这,\n\n142\n00:12:57.385 --> 00:13:48.913\n老虎不晓得中心是破了日过的道,\n\n143\n00:13:48.913 --> 00:13:49.913\n这是破武力的,\n\n144\n00:13:23.996 --> 00:13:48.913\n这些你打完个底盆放外红体里,\n\n145\n00:13:48.913 --> 00:13:49.913\n大快感个兵嘛,\n\n146\n00:13:48.913 --> 00:14:21.826\n有一波感感到,\n\n147\n00:14:21.826 --> 00:14:22.826\n所以不比你们破造医生嘛,\n\n148\n00:14:05.847 --> 00:14:21.826\n即是破打完个武器的兵嘛,\n",
-  "phonetic": "WEBVTT\n\n1\n00:00:00.348 --> 00:00:04.372\n赵(zhào) 元(yuán) 任(rèn) 常(cháng) 州(zhōu) 吟(yín) 诵(sòng) 遗(yí) 音(yīn) 年(nián) 月(yuè) 于(yú) 美(měi) 国(guó) 明(míng) 尼(ní) 苏(sū) 达(dá) 大(dà) 学(xué) 柳(liǔ) 诒(yí) 徵(zhēng) 教(jiào) 授(shòu) 录(lù) 音(yīn) 原(yuán) 录(lù) 音(yīn) 带(dài) 存(cún) 于(yú) 美(měi) 国(guó) 明(míng) 尼(ní) 苏(sū) 达(dá) 大(dà) 学(xué) 图(tú) 书(shū) 馆(guǎn) 秦(qín) 德(dé) 祥(xiáng) 编(biān) 制(zhì) 年(nián) 月(yuè) 于(yú) 江(jiāng) 苏(sū) 常(cháng) 州(zhōu) 第(dì) 一(yī) 部(bù) 分(fēn) 赵(zhào) 元(yuán) 任(rèn) 吟(yín) 诵(sòng) 经(jīng) 官(guān) 居(jū)\n\n2\n00:00:04.372 --> 00:14:21.826\n杂(zá) 说(shuō) 一(yī)\n\n6\n00:00:22.815 --> 00:14:21.826\n左(zuǒ) 传(chuán)\n\n115\n00:04:24.028 --> 00:14:21.826\n天(tiān) 与(yǔ) 花(huā) 就(jiù) 是(shì) 常(cháng) 州(zhōu) 妇(fù) 女(nǚ) 说(shuō) 唱(chàng) 故(gù) 事(shì) 的(de) 音(yīn) 调(diào)\n\n117\n00:06:00.252 --> 00:14:21.826\n有(yǒu) 人(rén) 有(yǒu) 人(rén) 的(de) 口(kǒu) 饭(fàn)\n\n119\n00:07:01.693 --> 00:10:23.493\n所(suǒ) 说(shuō) 将(jiāng) 人(rén) 叫(jiào) 恶(待定音) 人(rén)\n\n120\n00:10:23.493 --> 00:10:24.493\n那(nà) 乖(guāi) 听(tīng) 的(de) 人(rén) 来(lái) 恩(ēn)\n\n121\n00:06:10.560 --> 00:14:21.826\n更(gèng) 有(yǒu) 百(bǎi) 里(lǐ) 可(kě) 以(yǐ) 徒(tú) 生(shēng)\n\n124\n00:06:33.955 --> 00:08:09.775\n那(nà) 女(nǚ) 文(wén) 今(jīn) 生(shēng) 人(rén) 常(cháng) 往(wǎng) 舍(shě) 出(chū)\n\n125\n00:08:09.775 --> 00:08:46.256\n你(nǐ) 这(zhè) 无(wú) 不(bù) 去(qù) 救(jiù) 命(mìng)\n\n126\n00:08:46.256 --> 00:08:47.256\n又(yòu) 往(wǎng) 那(nà) 生(shēng) 极(jí) 自(zì) 做(zuò) 性(xìng) 命(mìng) 寻(xún) 病(bìng)\n\n127\n00:08:46.256 --> 00:08:47.256\n向(xiàng) 我(wǒ) 家(jiā) 来(lái) 说(shuō) 道(dào)\n\n128\n00:08:46.256 --> 00:08:57.846\n从(cóng) 西(xī) 温(wēn) 魂(hún)\n\n129\n00:08:57.846 --> 00:08:58.846\n很(hěn) 依(yī) 情(qíng) 不(bù) 顾(gù) 而(ér) 终(zhōng) 生(shēng) 大(dà) 死(sǐ)\n\n130\n00:08:46.256 --> 00:11:20.280\n他(tā) 这(zhè) 故(gù) 乎(hū) 乃(nǎi) 哭(kū) 传(chuán) 言(yán)\n\n131\n00:11:20.280 --> 00:14:05.847\n用(yòng) 口(kǒu) 语(yǔ) 说(shuō) 狐(hú) 假(jiǎ) 虎(hǔ) 威(wēi) 故(gù) 事(shì)\n\n132\n00:14:05.847 --> 00:14:21.826\n你(nǐ) 如(rú) 果(guǒ) 相(xiāng) 信(xìn) 我(wǒ)\n\n134\n00:12:44.199 --> 00:14:21.826\n你(nǐ) 跟(gēn) 着(zhe) 我(wǒ) 去(qù) 的(de)\n\n137\n00:11:48.662 --> 00:14:21.826\n老(lǎo) 虎(hǔ)\n\n139\n00:14:05.847 --> 00:14:21.826\n小(xiǎo) 子(zi) 在(zài) 这(zhè)\n\n142\n00:12:57.385 --> 00:13:48.913\n老(lǎo) 虎(hǔ) 不(bù) 晓(xiǎo) 得(dé) 中(zhōng) 心(xīn) 是(shì) 破(pò) 了(le) 日(rì) 过(guò) 的(de) 道(dào)\n\n143\n00:13:48.913 --> 00:13:49.913\n这(zhè) 是(shì) 破(pò) 武(wǔ) 力(lì) 的(de)\n\n144\n00:13:23.996 --> 00:13:48.913\n这(zhè) 些(xiē) 你(nǐ) 打(dǎ) 完(wán) 个(gè) 底(dǐ) 盆(pén) 放(fàng) 外(wài) 红(hóng) 体(tǐ) 里(lǐ)\n\n145\n00:13:48.913 --> 00:13:49.913\n大(dà) 快(kuài) 感(gǎn) 个(gè) 兵(bīng) 嘛(ma)\n\n146\n00:13:48.913 --> 00:14:21.826\n有(yǒu) 一(yī) 波(bō) 感(gǎn) 感(gǎn) 到(dào)\n\n147\n00:14:21.826 --> 00:14:22.826\n所(suǒ) 以(yǐ) 不(bù) 比(bǐ) 你(nǐ) 们(men) 破(pò) 造(zào) 医(yī) 生(shēng) 嘛(ma)\n\n148\n00:14:05.847 --> 00:14:21.826\n即(jí) 是(shì) 破(pò) 打(dǎ) 完(wán) 个(gè) 武(wǔ) 器(qì) 的(de) 兵(bīng) 嘛(ma)\n"
+  "text": "WEBVTT\n\n1\n00:00:00.260 --> 00:00:00.573\n赵元任常州吟诵遗音\n\n2\n00:00:00.260 --> 00:00:00.573\n1971年4月于美国明尼苏达大学\n\n3\n00:00:00.573 --> 00:00:00.922\n刘军若教授录音\n\n4\n00:00:00.573 --> 00:00:00.922\n原录音带存于美国明尼苏达大学图书馆\n\n5\n00:00:00.922 --> 00:00:01.470\n秦德祥编制\n\n6\n00:00:00.922 --> 00:00:01.470\n2008年5月于江苏常州\n\n7\n00:00:01.470 --> 00:00:03.911\n第一部分\n\n8\n00:00:01.470 --> 00:00:03.911\n赵元任吟诵\n\n9\n00:00:03.911 --> 00:00:28.215\n杂说一 《\n\n10\n00:00:28.215 --> 00:04:24.424\n左传》\n\n11\n00:04:24.424 --> 00:06:49.156\n孟子》\n\n12\n00:04:24.424 --> 00:06:49.156\n第一段\n\n13\n00:04:24.424 --> 00:06:49.156\n小学生读书腔\n\n14\n00:06:49.156 --> 00:09:49.377\n天与花\n\n15\n00:06:49.156 --> 00:09:49.377\n就是常州妇女说唱故事的音调\n\n16\n00:09:49.377 --> 00:12:07.579\n因而又不来外甩，\n\n17\n00:09:49.377 --> 00:12:07.579\n有人有人的可生，\n\n18\n00:09:49.377 --> 00:12:07.579\n既然应当存余，\n\n19\n00:12:07.579 --> 00:12:08.079\n所是将人告恶恩。\n\n20\n00:12:08.079 --> 00:12:08.579\n那怪听的人来问，\n\n21\n00:12:08.579 --> 00:12:09.079\n更有百里可以途生，\n\n22\n00:12:09.079 --> 00:12:09.579\n要自怪事有人是，\n\n23\n00:12:09.579 --> 00:24:46.868\n所人是是表分明。\n\n24\n00:24:46.868 --> 00:24:47.368\n东南清明门子女，\n\n25\n00:24:47.368 --> 00:24:47.868\n有家乡很傻如死在作阴。\n\n26\n00:24:47.868 --> 00:24:48.368\n你这无不去救命，\n\n27\n00:24:48.368 --> 00:24:48.868\n又往那生极自作命血病，\n\n28\n00:24:48.868 --> 00:24:49.368\n向我家来说道，\n\n29\n00:24:49.368 --> 00:24:49.868\n从西温魂，\n\n30\n00:24:49.868 --> 00:24:50.368\n很依情不顾而终生大死，\n\n31\n00:24:50.368 --> 00:32:00.171\n他这故乎乃哭传言。\n\n32\n00:32:00.171 --> 00:43:07.949\n心雄王文君人爲，\n\n33\n00:32:00.171 --> 00:43:07.949\n自以我外不信，\n\n34\n00:43:07.949 --> 00:43:08.449\n我听见不病人都破造医学\n\n35\n00:43:07.949 --> 00:43:08.449\n到底是哪干个啥\n\n36\n00:43:07.949 --> 00:43:08.449\n个性疼\n\n37\n00:43:07.949 --> 00:43:08.449\n一个对外打出来\n\n38\n00:43:08.449 --> 00:43:08.949\n有一个叫刚一个\n\n39\n00:43:08.949 --> 00:43:09.449\n打外打是叫\n\n40\n00:43:09.449 --> 00:43:09.949\n老虎要扔各种种伤来去\n\n41\n00:43:09.949 --> 00:43:10.449\n做到这一种武力\n\n42\n00:43:10.449 --> 00:43:10.949\n武力是\n\n43\n00:43:10.949 --> 00:43:11.449\n你不够请我啊\n\n44\n00:43:11.449 --> 00:43:11.949\n听了呀\n\n45\n00:43:11.949 --> 00:43:12.449\n唱我这种伤给得了\n\n46\n00:43:12.449 --> 00:43:12.949\n这是破武力的，\n\n47\n00:43:12.949 --> 00:43:13.449\n这些你打完个底盆放外红体里，\n\n48\n00:43:13.449 --> 00:43:13.949\n大快感个兵嘛，\n\n49\n00:43:13.949 --> 00:44:21.393\n有一波感感到，\n\n50\n00:44:21.393 --> 00:44:21.893\n所以不比你们破造医生嘛，\n\n51\n00:44:21.893 --> 00:44:25.893\n即是破打完个武器的兵嘛，\n",
+  "tgt": "WEBVTT\n\n1\n00:00:00.260 --> 00:00:00.573\nZhao Yuanren's Changzhou chanting legacies, April 1971, at the University of Minnesota, USA; recorded by Professor Liu Junruo; the original tape is held in the University of Minnesota Libraries; compiled by Qin Dexiang, May 2008, Changzhou, Jiangsu.\n\n2\n00:00:00.260 --> 00:00:00.573\nPart One: Zhao Yuanren's chanting.\n\n4\n00:00:00.573 --> 00:00:00.922\nClassic: \"An Explanation of the Study.\" Miscellaneous Essays, One.\n\n6\n00:00:00.922 --> 00:00:01.470\nZuo Zhuan: \"The Duke of Zheng Overcame Duan at Yan.\" \"And the Elder Brother ordered the western and northern border towns to pay allegiance also to himself.\" Gongzi Lü said: \"The state cannot bear two loyalties; what does Your Lordship intend to do?\n\n8\n00:00:01.470 --> 00:00:03.911\nIf you wish to give it to the Elder Brother, let me beg leave to serve him; if you do not wish to give it to him, then pray let us get rid of him.\n\n12\n00:04:24.424 --> 00:06:49.156\nOnly do not suffer the people's hearts to be unsettled.\" The Duke said: \"No need; he will come to it himself.\" The Elder Brother again collected the two [allegiances] and made them his own towns, extending as far as Linyan.\n\n34\n00:43:07.949 --> 00:43:08.449\nZifeng said: \"Now is the time.\n\n37\n00:43:07.949 --> 00:43:08.449\nIf he grows strong, he will win the multitude.\" The Duke said: \"If he is righteous but not loving, the thicker he grows the more surely will he fall.\" Mencius, the first paragraph of the chapter \"Lord Huan and Wen of Jin.\" Elementary-school reading tone.\n\n39\n00:43:08.949 --> 00:43:09.449\n\"Heaven and flower\" — this is just the intonation of Changzhou women telling stories in song.\n\n41\n00:43:09.949 --> 00:43:10.449\nAnd so again it does not come and fling itself outward; there are those who have their own to be born; since it ought to be laid up and left over, it is that one is going to tell men of ill favor.\n\n43\n00:43:10.949 --> 00:43:11.449\nThen it is strange that the hearers come to ask; there is more, a hundred li, by which one may be born on the road; if one takes it as strange, there are those who are men; so it is that men are men, made clear and plain.\n\n45\n00:43:11.949 --> 00:43:12.449\nFollowing on in speech, the saying runs: the sons and daughters of the clear, bright gate of the southeast; there is a home country, very foolish, as if dying in the making of the shade.\n\n46\n00:43:12.449 --> 00:43:12.949\nFrom outside, hooking the name and passing day by day the colors of the clear dynasty; running, the balance already released, there is one tuning to zero; who comes, still the empty soul, is born at the gate — several times just now it has hidden men.\n\n50\n00:44:21.393 --> 00:44:21.893\nYou, having no way not to go and save the life, again go to that birth, utterly making your own life out of sickness; come to my home and speak of it, from the west seeking the soul, very much leaning on feeling, heedless of it, and so bring on a great death for a whole life; in this his doing, then, it is a tale for weeping.\n",
+  "phonetic": "WEBVTT\n\n1\n00:00:00.260 --> 00:00:00.573\n赵:zhào 元:yuán 任:rèn 常:cháng 州:zhōu 吟:yín 诵:sòng 遗:yí 音:yīn\n\n2\n00:00:00.260 --> 00:00:00.573\n年:nián 月:yuè 于:yú 美:měi 国:guó 明:míng 尼:ní 苏:sū 达:dá 大:dà 学:xué\n\n3\n00:00:00.573 --> 00:00:00.922\n刘:liú 军:jūn 若:ruò 教:jiào 授:shòu 录:lù 音:yīn\n\n4\n00:00:00.573 --> 00:00:00.922\n原:yuán 录:lù 音:yīn 带:dài 存:cún 于:yú 美:měi 国:guó 明:míng 尼:ní 苏:sū 达:dá 大:dà 学:xué 图:tú 书:shū 馆:guǎn\n\n5\n00:00:00.922 --> 00:00:01.470\n秦:qín 德:dé 祥:xiáng 编:biān 制:zhì\n\n6\n00:00:00.922 --> 00:00:01.470\n年:nián 月:yuè 于:yú 江:jiāng 苏:sū 常:cháng 州:zhōu\n\n7\n00:00:01.470 --> 00:00:03.911\n第:dì 一:yī 部:bù 分:fēn\n\n8\n00:00:01.470 --> 00:00:03.911\n赵:zhào 元:yuán 任:rèn 吟:yín 诵:sòng\n\n9\n00:00:03.911 --> 00:00:28.215\n杂:zá 说:shuō 一:yī\n\n10\n00:00:28.215 --> 00:04:24.424\n左:zuǒ 传:chuán\n\n11\n00:04:24.424 --> 00:06:49.156\n孟:mèng 子:zi\n\n12\n00:04:24.424 --> 00:06:49.156\n第:dì 一:yī 段:duàn\n\n13\n00:04:24.424 --> 00:06:49.156\n小:xiǎo 学:xué 生:shēng 读:dú 书:shū 腔:qiāng\n\n14\n00:06:49.156 --> 00:09:49.377\n天:tiān 与:yǔ 花:huā\n\n15\n00:06:49.156 --> 00:09:49.377\n就:jiù 是:shì 常:cháng 州:zhōu 妇:fù 女:nǚ 说:shuō 唱:chàng 故:gù 事:shì 的:de 音:yīn 调:diào\n\n16\n00:09:49.377 --> 00:12:07.579\n因:yīn 而:ér 又:yòu 不:bù 来:lái 外:wài 甩:shuǎi\n\n17\n00:09:49.377 --> 00:12:07.579\n有:yǒu 人:rén 有:yǒu 人:rén 的:de 可:kě 生:shēng\n\n18\n00:09:49.377 --> 00:12:07.579\n既:jì 然:rán 应:yīng 当:dāng 存:cún 余:yú\n\n19\n00:12:07.579 --> 00:12:08.079\n所:suǒ 是:shì 将:jiāng 人:rén 告:gào 恶:待定音 恩:ēn\n\n20\n00:12:08.079 --> 00:12:08.579\n那:nà 怪:guài 听:tīng 的:de 人:rén 来:lái 问:wèn\n\n21\n00:12:08.579 --> 00:12:09.079\n更:gèng 有:yǒu 百:bǎi 里:lǐ 可:kě 以:yǐ 途:tú 生:shēng\n\n22\n00:12:09.079 --> 00:12:09.579\n要:yào 自:zì 怪:guài 事:shì 有:yǒu 人:rén 是:shì\n\n23\n00:12:09.579 --> 00:24:46.868\n所:suǒ 人:rén 是:shì 是:shì 表:biǎo 分:fēn 明:míng\n\n24\n00:24:46.868 --> 00:24:47.368\n东:dōng 南:nán 清:qīng 明:míng 门:mén 子:zi 女:nǚ\n\n25\n00:24:47.368 --> 00:24:47.868\n有:yǒu 家:jiā 乡:xiāng 很:hěn 傻:shǎ 如:rú 死:sǐ 在:zài 作:zuò 阴:yīn\n\n26\n00:24:47.868 --> 00:24:48.368\n你:nǐ 这:zhè 无:wú 不:bù 去:qù 救:jiù 命:mìng\n\n27\n00:24:48.368 --> 00:24:48.868\n又:yòu 往:wǎng 那:nà 生:shēng 极:jí 自:zì 作:zuò 命:mìng 血:xuè 病:bìng\n\n28\n00:24:48.868 --> 00:24:49.368\n向:xiàng 我:wǒ 家:jiā 来:lái 说:shuō 道:dào\n\n29\n00:24:49.368 --> 00:24:49.868\n从:cóng 西:xī 温:wēn 魂:hún\n\n30\n00:24:49.868 --> 00:24:50.368\n很:hěn 依:yī 情:qíng 不:bù 顾:gù 而:ér 终:zhōng 生:shēng 大:dà 死:sǐ\n\n31\n00:24:50.368 --> 00:32:00.171\n他:tā 这:zhè 故:gù 乎:hū 乃:nǎi 哭:kū 传:chuán 言:yán\n\n32\n00:32:00.171 --> 00:43:07.949\n心:xīn 雄:xióng 王:wáng 文:wén 君:jūn 人:rén 爲:wèi\n\n33\n00:32:00.171 --> 00:43:07.949\n自:zì 以:yǐ 我:wǒ 外:wài 不:bù 信:xìn\n\n34\n00:43:07.949 --> 00:43:08.449\n我:wǒ 听:tīng 见:jiàn 不:bù 病:bìng 人:rén 都:dōu 破:pò 造:zào 医:yī 学:xué\n\n35\n00:43:07.949 --> 00:43:08.449\n到:dào 底:dǐ 是:shì 哪:nǎ 干:gàn 个:gè 啥:shá\n\n36\n00:43:07.949 --> 00:43:08.449\n个:gè 性:xìng 疼:téng\n\n37\n00:43:07.949 --> 00:43:08.449\n一:yī 个:gè 对:duì 外:wài 打:dǎ 出:chū 来:lái\n\n38\n00:43:08.449 --> 00:43:08.949\n有:yǒu 一:yī 个:gè 叫:jiào 刚:gāng 一:yī 个:gè\n\n39\n00:43:08.949 --> 00:43:09.449\n打:dǎ 外:wài 打:dǎ 是:shì 叫:jiào\n\n40\n00:43:09.449 --> 00:43:09.949\n老:lǎo 虎:hǔ 要:yào 扔:rēng 各:gè 种:zhǒng 种:zhǒng 伤:shāng 来:lái 去:qù\n\n41\n00:43:09.949 --> 00:43:10.449\n做:zuò 到:dào 这:zhè 一:yī 种:zhǒng 武:wǔ 力:lì\n\n42\n00:43:10.449 --> 00:43:10.949\n武:wǔ 力:lì 是:shì\n\n43\n00:43:10.949 --> 00:43:11.449\n你:nǐ 不:bù 够:gòu 请:qǐng 我:wǒ 啊:a\n\n44\n00:43:11.449 --> 00:43:11.949\n听:tīng 了:le 呀:ya\n\n45\n00:43:11.949 --> 00:43:12.449\n唱:chàng 我:wǒ 这:zhè 种:zhǒng 伤:shāng 给:gěi 得:dé 了:le\n\n46\n00:43:12.449 --> 00:43:12.949\n这:zhè 是:shì 破:pò 武:wǔ 力:lì 的:de\n\n47\n00:43:12.949 --> 00:43:13.449\n这:zhè 些:xiē 你:nǐ 打:dǎ 完:wán 个:gè 底:dǐ 盆:pén 放:fàng 外:wài 红:hóng 体:tǐ 里:lǐ\n\n48\n00:43:13.449 --> 00:43:13.949\n大:dà 快:kuài 感:gǎn 个:gè 兵:bīng 嘛:ma\n\n49\n00:43:13.949 --> 00:44:21.393\n有:yǒu 一:yī 波:bō 感:gǎn 感:gǎn 到:dào\n\n50\n00:44:21.393 --> 00:44:21.893\n所:suǒ 以:yǐ 不:bù 比:bǐ 你:nǐ 们:men 破:pò 造:zào 医:yī 生:shēng 嘛:ma\n\n51\n00:44:21.893 --> 00:44:25.893\n即:jí 是:shì 破:pò 打:dǎ 完:wán 个:gè 武:wǔ 器:qì 的:de 兵:bīng 嘛:ma\n",
+  "historical": "WEBVTT\n\n1\n00:00:00.260 --> 00:00:00.573\n常（cháng）：市羊切，广韵 上平 阳韵（小韵 869）\n\n4\n00:00:00.573 --> 00:00:00.922\n书（shū）：伤鱼切，广韵 上平 鱼韵（小韵 236）\n\n6\n00:00:00.922 --> 00:00:01.470\n常（cháng）：市羊切，广韵 上平 阳韵（小韵 869）\n\n10\n00:00:28.215 --> 00:04:24.424\n传（chuán / zhuàn（破读））：直恋切（去声，传释位），广韵 去声 线韵（小韵 2793）\n\n13\n00:04:24.424 --> 00:06:49.156\n书（shū）：伤鱼切，广韵 上平 鱼韵（小韵 236）\n\n13\n00:04:24.424 --> 00:06:49.156\n生（shēng）：所庚切，广韵 上平 庚韵（小韵 927）；去声映韵另有所敬切（小韵 3042，四声别义位）\n\n15\n00:06:49.156 --> 00:09:49.377\n常（cháng）：市羊切，广韵 上平 阳韵（小韵 869）\n\n17\n00:09:49.377 --> 00:12:07.579\n生（shēng）：所庚切，广韵 上平 庚韵（小韵 927）；去声映韵另有所敬切（小韵 3042，四声别义位）\n\n21\n00:12:08.579 --> 00:12:09.079\n生（shēng）：所庚切，广韵 上平 庚韵（小韵 927）；去声映韵另有所敬切（小韵 3042，四声别义位）\n\n27\n00:24:48.368 --> 00:24:48.868\n生（shēng）：所庚切，广韵 上平 庚韵（小韵 927）；去声映韵另有所敬切（小韵 3042，四声别义位）\n\n30\n00:24:49.868 --> 00:24:50.368\n生（shēng）：所庚切，广韵 上平 庚韵（小韵 927）；去声映韵另有所敬切（小韵 3042，四声别义位）\n\n31\n00:24:50.368 --> 00:32:00.171\n传（chuán / zhuàn（破读））：直恋切（去声，传释位），广韵 去声 线韵（小韵 2793）\n\n50\n00:44:21.393 --> 00:44:21.893\n生（shēng）：所庚切，广韵 上平 庚韵（小韵 927）；去声映韵另有所敬切（小韵 3042，四声别义位）\n"
  },
  "registry_hits": []
 }

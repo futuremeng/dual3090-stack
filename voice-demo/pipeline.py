@@ -45,6 +45,7 @@ import difflib
 import json
 import re
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -63,6 +64,7 @@ RECORDINGS = [
         "note": "1940 年代赵元任常州口音普通话；含以家乡调吟诵《静夜思》的「念书」示范（默认演示件）",
         "seconds": 248,
         "chunk_s": 4.0,
+        "lang": "zh-CN",
     },
     {
         "id": "dialects",
@@ -71,6 +73,7 @@ RECORDINGS = [
         "note": "248s 英文导语 + 多方言数字标签；苏州/厦门/广州音 ASR 有误，方言数字被归一成阿拉伯数字",
         "seconds": 248,
         "chunk_s": 4.0,
+        "lang": "zh-CN",
     },
     {
         "id": "yinsong-yiyinlu-1",
@@ -79,20 +82,30 @@ RECORDINGS = [
         "note": "1971 年明尼苏达大学录音，常州话吟诵；声学覆盖缺口典型（年代/方音）",
         "seconds": 835,
         "chunk_s": 8.0,
+        "lang": "zh",
     },
 ]
 
 POSTEDIT_SYSTEM = (
     "你是语音转写的后编辑员。输入是 8403 语音识别对一段中文录音的转写"
-    "（赵元任朗读，常州口音，含吟诵示范）。任务：按近音原则修正明显的"
-    "听写错误——专名、地名、诗句、人名、常用语。纪律三条：其一，只改"
-    "有上下文依据或近音依据的处，近音即声母、韵母相近而声调可异；"
-    "其二，无把握处保持原文，不改写不重排；其三，不增删内容、不改语序、"
-    "不加标点说明，输出即后编辑后的转写全文。"
+    "（赵元任朗读，常州口音，含吟诵示范）。同一跳双出两条产物："
+    "① 后编辑：按近音原则修正明显的听写错误——专名、地名、诗句、"
+    "人名、常用语。纪律三条：只改有上下文依据或近音依据的处（近音"
+    "即声母、韵母相近而声调可异）；无把握处保持原文；不增删内容不改"
+    "语序。② 英译：把后编辑后的全文译成英文，按义群完整处断句，"
+    "专名取通行英译（常州 Changzhou、中庸 The Doctrine of the Mean 类），"
+    "不加注不解释。输出严格 JSON（无其它文字、无代码围栏）："
+    "{\"postedit\": \"后编辑全文\", \"translation\": \"英文译文\"}"
 )
 
 PUNCT = re.compile(r"[，。！？；：、…·「」（）《》\s,\.!\?;:\"'()\-—~]+")
 CJK = re.compile(r"[\u4e00-\u9fff]")
+# 置信度 fixture 取值（契约 11.3 段级置信度一期埋点未上线的替身，
+# 真源＝8403 partial 帧 confidence 字段；替身按核验状态映射，
+# 接口就绪时只换生产者不改消费端）
+CONF_PASSTHROUGH = 0.97
+CONF_VERIFIED = 0.92
+CONF_UNVERIFIED = 0.35
 
 
 # ---------------------------------------------------------------- HTTP
@@ -101,17 +114,35 @@ def _post_json(url: str, payload: dict, timeout: float) -> dict:
     data = json.dumps(payload, ensure_ascii=False).encode()
     req = urllib.request.Request(
         url, data=data, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read())
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            # 503＝侧车 on-demand 装载竞态（首问装载/驱逐窗口）：稍候重试
+            if e.code == 503 and attempt < 3:
+                time.sleep(5)
+                continue
+            raise
 
 
 def _post_sse(url: str, payload: dict, timeout: float):
-    """消费 8403 流式端点的 SSE：产出 (event, data, 到达时刻偏移秒)。"""
+    """消费 8403 流式端点的 SSE：产出 (event, data, 到达时刻偏移秒)。
+    首帧前遇 503（on-demand 装载竞态）同样重试。"""
     data = json.dumps(payload, ensure_ascii=False).encode()
     req = urllib.request.Request(
         url, data=data, headers={"Content-Type": "application/json"})
+    for attempt in range(4):
+        try:
+            resp = urllib.request.urlopen(req, timeout=timeout)
+            break
+        except urllib.error.HTTPError as e:
+            if e.code == 503 and attempt < 3:
+                time.sleep(5)
+                continue
+            raise
     t0 = time.perf_counter()
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with resp as r:
         event = None
         for raw in r:
             line = raw.decode("utf-8", "replace").rstrip("\n")
@@ -292,7 +323,7 @@ def annotate(text: str) -> list[dict]:
     return out
 
 
-# ------------------------------------------------------------ 时间轴（WebVTT 用）
+# ------------------------------------------------------------ 时间轴与帧
 
 def _fmt_vtt_time(s: float) -> str:
     h, rest = int(s // 3600), s % 3600
@@ -311,56 +342,173 @@ def build_timeline(final_text: str, partials: list, total_ms: float) -> list[dic
     for seg in segs:
         seg["start"] = None
         seg["end"] = None
-    n = len(segs)
     for kind, data, arrived in partials:
         cum = _norm(data.get("text") or "")
-        for i, seg in enumerate(segs):
+        for seg in segs:
             if seg["start"] is not None or len(seg["norm"]) < 2:
                 continue
             if seg["norm"][:4] in cum:
                 seg["start"] = arrived
-        # 已出现的段，其结束时刻是下一段出现之时
+    # 单调化：出现顺序以文本序为准——某段首次出现时刻不得早于
+    # 前段（累计文本里短段/高频字串会迟到，按文本序拉回）
+    prev = None
+    for seg in segs:
+        if seg["start"] is None:
+            continue
+        if prev is not None and seg["start"] < prev:
+            seg["start"] = prev + 0.5
+        prev = seg["start"]
+    # 结束：下一已对齐段的开始时刻；后无段者取 +4s 保守窗（不超
+    # 总时长）
     for i, seg in enumerate(segs):
         if seg["start"] is None:
             continue
-        if i + 1 < n and segs[i + 1]["start"] is not None:
-            seg["end"] = segs[i + 1]["start"]
+        nxt = next((s2["start"] for s2 in segs[i + 1:]
+                    if s2["start"] is not None and s2["start"] > seg["start"]),
+                   None)
+        if nxt is not None:
+            seg["end"] = nxt
         else:
-            seg["end"] = max(s["start"] for s in segs if s["start"] is not None) \
-                if any(s["start"] is not None for s in segs) else total_ms / 1000
+            seg["end"] = min(seg["start"] + 4.0,
+                             max(total_ms / 1000, seg["start"] + 4.0))
     return segs
 
 
-def to_vtt(segs: list[dict], annotate_fn=None) -> str:
-    """段列表 → WebVTT 文本（文字轨；annotate_fn 给出时出音标轨）。"""
-    lines = ["WEBVTT", ""]
-    for i, seg in enumerate(segs):
+# ------------------------------------------------------------ 帧（契约 11.3）
+
+def build_frames(timeline: list[dict], changes: list[dict],
+                 hits: list[dict], postedit_text: str, lang: str,
+                 translation: str = "", phonology: dict | None = None,
+                 slow_veto: list | None = None) -> dict:
+    """把已对齐段组装为多轨帧——帧公共字段照设计正典 11.3 定稿：
+    {track, seq, t_start, t_end, text, lang, phon?, verified?}。
+
+    四轨（§10.2，同源同轴，切轨不重算）：
+    - src_text  源文字幕（后编辑文本，逐段）；
+    - tgt_text  译文字幕（义群级，sense_group 义群 id；义群边界为
+      批式替身，真源＝334 断句器的提交边界）；
+    - annotation 音标轨当代层（逐段查表定音，layer=contemporary）；
+    - annotation 历史层（选注式：layer=historical，触到字词才下发）。
+
+    verified 为回环核验结论（§2.3）：后编辑段带标记，false 即
+    核验未过 / 核定表在案而未修（静夜思误纠即 verified=false 的
+    展示件）。confidence 为契约 11.3 段级置信度字段的 fixture
+    替身（真源＝8403 partial 帧埋点，按核验状态映射）。
+
+    选注双闸（§9.2.1）：快闸＝音系词表命中近似（LOP3 零显存分类器
+    待 338 阶段③落装）；慢闸＝8100 的 LLM 选注（⟦annotate⟧ 标记
+    流程的批式替身，真源＝8405 在 delta 流中拦截标注请求）。合流：
+    快闸命中且慢闸未否决 → 下发 layer=historical 选注帧；两闸都
+    未命中 → 不选注。历史层数据＝小音系词表（phonology.json）。
+
+    phon 记法：逐字「字:拼音」以空格分隔（GB/T 16159 带调）；查不到
+    读音的标「字:待定音」，不静默吞。session_scope 属会话层字段，
+    批式演示无会话，省略（会话级纠正由 8406 服务的会话表在渲染
+    时覆盖，接口形状照 11.4）。
+    """
+    blob_b = _norm(postedit_text)
+
+    def overlap(seg_norm: str, span: str) -> bool:
+        if not span:
+            return False
+        if len(span) < 2 or len(seg_norm) < 2:
+            return span in seg_norm
+        return any(seg_norm[k:k + 2] == span[m:m + 2]
+                   for k in range(len(seg_norm) - 1)
+                   for m in range(len(span) - 1))
+
+    # 核定表在案而未修的段：match_asr 命中该段且正解关键未到位
+    unrepaired_segs = []
+    for c in hits:
+        if not str(c.get("本跑状态", "")).startswith("未修"):
+            continue
+        for term in c.get("match_asr", []):
+            tn = _norm(term)
+            unrepaired_segs.append(tn)
+
+    # 译文义群分配（义群级字幕的批式替身：义群数与段数一致则 1:1，
+    # 不一致按段序均摊——真源＝334 断句器的义群提交边界）
+    tgt_by_seq: dict[int, list[str]] = {}
+    sents = [s.strip() for s in
+              re.split(r"(?<=[.?!])\s+", translation or "") if s.strip()]
+    aligned_idx = [i for i, s in enumerate(timeline)
+                   if s.get("start") is not None]
+    if sents and aligned_idx:
+        for j, sent in enumerate(sents):
+            k = min(j * len(aligned_idx) // len(sents), len(aligned_idx) - 1)
+            tgt_by_seq.setdefault(aligned_idx[k] + 1, []).append(sent)
+
+    frames_text, frames_phon, frames_hist, frames_tgt = [], [], [], []
+    seq = 0
+    for seg in timeline:
         if seg.get("start") is None:
             continue
-        start, end = seg["start"], seg.get("end") or seg["start"] + 2.0
-        if end <= start:
-            end = start + 1.0
-        if annotate_fn:
-            body = annotate_fn(seg["raw"])
+        seq += 1
+        sn = seg["norm"]
+        # 核验结论（§2.3）：待核改动区间碰该段，或核定在案未修碰
+        # 该段 → verified=false（静夜思误纠即此类展示件）；否则 true
+        #（直通段核验平凡通过）。confidence 为契约 11.3 段级置信度
+        # 字段的 fixture 替身（真源＝8403 partial 帧埋点）：按核验
+        # 状态映射，接口就绪时只换生产者不改消费端。
+        touched = any(c["status"] == UNVERIFIED and
+                      (overlap(sn, c["asr_span"]) or
+                       overlap(sn, c["postedit_span"])) for c in changes)
+        reg_unrepaired = any(overlap(sn, t) for t in unrepaired_segs)
+        bad = touched or reg_unrepaired
+        verified = not bad
+        if bad:
+            confidence = CONF_VERIFIED if verified else CONF_UNVERIFIED
         else:
-            body = seg["raw"]
-        lines.append(f"{i + 1}")
-        lines.append(f"{_fmt_vtt_time(start)} --> {_fmt_vtt_time(end)}")
-        lines.append(body)
-        lines.append("")
-    return "\n".join(lines)
-
-
-def phonetic_vtt_line(raw: str, annotations: dict) -> str:
-    """音标轨的一行字幕：汉字（带调拼音）；查不到读音标「待定音」。"""
-    parts = []
-    for item in annotations:
-        ch = item["char"]
-        if item.get("punct"):
-            continue
-        py = item.get("py")
-        parts.append(f"{ch}({py})" if py else f"{ch}(待定音)")
-    return " ".join(parts) if parts else _norm(raw)
+            confidence = CONF_PASSTHROUGH
+        ann = annotate(seg["raw"])
+        phon = " ".join(
+            f"{it['char']}:{it['py'] or '待定音'}"
+            for it in ann if not it.get("punct")) or _norm(seg["raw"])
+        base = {"seq": seq,
+                "t_start": round(seg["start"], 3),
+                "t_end": round(seg.get("end") or seg["start"] + 2.0, 3),
+                "text": seg["raw"].strip(),
+                "lang": lang,
+                "verified": verified,
+                "confidence": confidence}
+        frames_text.append({**base, "track": "src_text"})
+        frames_phon.append({**base, "track": "annotation",
+                            "layer": "contemporary", "phon": phon})
+        # 译文字幕（义群级）；译文语音位 fixture：真源＝8404
+        # lang/voice 参数（多语音色未定，先纯文本）
+        if seq in tgt_by_seq:
+            frames_tgt.append({
+                "track": "tgt_text", "seq": seq,
+                "t_start": base["t_start"], "t_end": base["t_end"],
+                "text": " ".join(tgt_by_seq[seq]),
+                "lang": "en", "sense_group": seq,
+                "audio": None,
+            })
+        # 历史层选注（§9.2.1 双闸合流）：快闸词表命中 且 慢闸未否决
+        if phonology:
+            for entry in phonology.get("entries", []):
+                ch = entry["字"]
+                fast_hit = ch in sn or entry.get("繁", ch) in sn
+                if not fast_hit:
+                    continue
+                if slow_veto is not None and ch in slow_veto:
+                    continue
+                frames_hist.append({
+                    "track": "annotation", "seq": seq,
+                    "t_start": base["t_start"], "t_end": base["t_end"],
+                    "text": ch, "lang": "zh-CN",
+                    "layer": "historical",
+                    "phon": entry.get("现代"),
+                    "fanqie": entry.get("反切"),
+                    "fanqie_alt": entry.get("反切异读"),
+                    "韵书来源": entry.get("韵书来源"),
+                    "声韵地位": entry.get("声韵地位"),
+                    "拟音": entry.get("拟音", []),
+                    "出处": "广韵代表字数据集（shikeda/sbgy-data-tools）",
+                    "gate": "快闸词表命中；慢闸未否决",
+                })
+    return {"src_text": frames_text, "annotation": frames_phon,
+            "tgt_text": frames_tgt, "annotation_historical": frames_hist}
 
 
 # ------------------------------------------------------------ 核定表
@@ -387,6 +535,51 @@ def match_registry(reg: dict, asr_text: str, postedit_text: str,
                     else "未修——漏纠待核（耳听抽查位）")
             hits.append(hit)
     return hits
+
+
+def _parse_dual_output(raw: str) -> tuple[str, str]:
+    """双出 JSON 解析（容错：剥代码围栏；解不开则全文作后编辑、
+    译文空——不编造）。"""
+    s = raw.strip()
+    if s.startswith("```"):
+        s = re.sub(r"^```\w*\n|\n```$", "", s)
+    try:
+        obj = json.loads(s)
+        return (str(obj.get("postedit") or "").strip(),
+                str(obj.get("translation") or "").strip())
+    except Exception:
+        return raw.strip(), ""
+
+
+def _slow_gate_select(llm_base: str, model: str, text: str,
+                      candidates: list[str], timeout: float = 120) -> dict:
+    """慢闸：8100 的 LLM 选注（§9.2.1）。语义级判「此处是否值得
+    历史层选注」，⟦annotate⟧ 标记流程的批式替身（真源＝8405 在
+    delta 流中拦截标注请求）。返回 {选注: [], 否决: []}；调用失败
+    返回空双列表＝未否决（慢闸缺席不阻快闸，两闸都未命中才不选注）。"""
+    if not candidates:
+        return {"sel": [], "veto": []}
+    prompt = (
+        "以下是录音转写的后编辑文本。候选字词表来自小音系词表。"
+        "逐字判定：文本中该字词出现处是否属于发音、词源、破读"
+        "讨论语境（值得历史层选注：反切/拟音/韵图位随帧下发）？"
+        "只判语境价值，不拼拼音。输出严格 JSON："
+        '{"sel": [值得选注的字], "veto": [不选注的字]}\n\n文本：\n<<<'
+        + text[:4000] + ">>>\n\n候选字：" + "、".join(candidates))
+    try:
+        r = _post_json(f"{llm_base}/v1/chat/completions", {
+            "model": model,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0, "max_tokens": 400,
+            "chat_template_kwargs": {"enable_thinking": False},
+        }, timeout=timeout)
+        raw = (r["choices"][0]["message"].get("content") or "").strip()
+        raw = re.sub(r"^```\w*\n|\n```$", "", raw)
+        obj = json.loads(raw)
+        return {"sel": list(obj.get("sel") or []),
+                "veto": list(obj.get("veto") or [])}
+    except Exception:
+        return {"sel": [], "veto": []}  # 未否决：慢闸缺席不阻快闸
 
 
 # ------------------------------------------------------------ 单录音管道
@@ -418,7 +611,8 @@ def run_recording(rec: dict, data_dir: Path, asr_base: str, llm_base: str,
     timings["asr_stream_ms"] = stream_ms
     timings["asr_partial_count"] = len(partials)
 
-    # 3) 8100 后编辑（关思考——2026-12-18 工程约定）
+    # 3) 8100 后编辑（关思考——2026-12-18 工程约定）；同一跳双出
+    # （§10.1 单推理双消费者：纠正后原文 + 英译）
     t0 = time.perf_counter()
     r = _post_json(f"{llm_base}/v1/chat/completions", {
         "model": model,
@@ -427,10 +621,11 @@ def run_recording(rec: dict, data_dir: Path, asr_base: str, llm_base: str,
             {"role": "user", "content": asr_text},
         ],
         "temperature": 0,
-        "max_tokens": 1600,
+        "max_tokens": 2600,
         "chat_template_kwargs": {"enable_thinking": False},
     }, timeout=300)
-    postedit_text = (r["choices"][0]["message"].get("content") or "").strip()
+    raw_out = (r["choices"][0]["message"].get("content") or "").strip()
+    postedit_text, translation = _parse_dual_output(raw_out)
     timings["postedit_ms"] = round((time.perf_counter() - t0) * 1000, 1)
     if not postedit_text:
         postedit_text = asr_text  # 后编辑空转如实标注，不编造
@@ -440,20 +635,52 @@ def run_recording(rec: dict, data_dir: Path, asr_base: str, llm_base: str,
     v = verify(asr_text, postedit_text)
     timings["verify_ms"] = round((time.perf_counter() - t0) * 1000, 1)
 
-    # 双轨字幕：文字轨段列表 + 音标轨注音
+    # 多轨帧（契约 11.3 公共字段）：源文/译文/音标当代/历史选注
     final_text = postedit_text or asr_text
     timeline = build_timeline(final_text, partials,
                               timings.get("asr_stream_ms") or 0)
-    ann_map = {}
-    for seg in timeline:
-        if seg.get("start") is not None:
-            ann_map[seg["raw"]] = annotate(seg["raw"])
-    vtt_text = to_vtt(timeline)
-    vtt_phonetic = to_vtt(
-        timeline,
-        annotate_fn=lambda raw: phonetic_vtt_line(raw, ann_map.get(raw, [])))
-
     hits = match_registry(registry, asr_text, postedit_text, rec["id"])
+    # 选注双闸（§9.2.1）：快闸候选＝词表字命中后编辑全文
+    phonology = None
+    phono_path = HERE / "phonology.json"
+    if phono_path.exists():
+        phonology = json.loads(phono_path.read_text(encoding="utf-8"))
+    fast_cands = [e["字"] for e in (phonology or {}).get("entries", [])
+                  if e["字"] in _norm(postedit_text) or
+                  e.get("繁", e["字"]) in _norm(postedit_text)]
+    slow = _slow_gate_select(llm_base, model, postedit_text, fast_cands)
+    frames = build_frames(timeline, v["changes"], hits, postedit_text,
+                          rec.get("lang", "zh-CN"),
+                          translation=translation, phonology=phonology,
+                          slow_veto=slow["veto"])
+    timings["select_gate_ms"] = None  # 慢闸耗时并入 postedit 收据口径
+
+    # WebVTT 导出（页面下载位同源）：四轨各一份
+    def frames_to_vtt(frames: list[dict], phonetic: bool = False,
+                      historical: bool = False) -> str:
+        lines = ["WEBVTT", ""]
+        for fr in frames:
+            if historical:
+                body = (f"{fr['text']}（{fr.get('phon') or ''}）："
+                        f"{fr.get('fanqie') or ''}，{fr.get('韵书来源') or ''}")
+            elif phonetic:
+                body = fr.get("phon", fr["text"])
+            else:
+                body = fr["text"]
+            lines.append(str(fr["seq"]))
+            lines.append(f"{_fmt_vtt_time(fr['t_start'])} --> "
+                         f"{_fmt_vtt_time(fr['t_end'])}")
+            lines.append(body)
+            lines.append("")
+        return "\n".join(lines)
+
+    vtt = {
+        "text": frames_to_vtt(frames["src_text"]),
+        "tgt": frames_to_vtt(frames["tgt_text"]),
+        "phonetic": frames_to_vtt(frames["annotation"], phonetic=True),
+        "historical": frames_to_vtt(frames["annotation_historical"],
+                                    historical=True),
+    }
 
     return {
         "recording": rec,
@@ -462,11 +689,13 @@ def run_recording(rec: dict, data_dir: Path, asr_base: str, llm_base: str,
         "timings": timings,
         "asr_text": asr_text,
         "postedit_text": postedit_text,
+        "translation": translation,
         "verify": v,
-        "timeline": [{k: s[k] for k in ("raw", "norm", "start", "end")}
-                     for s in timeline],
-        "annotations": {k: v for k, v in ann_map.items()},
-        "vtt": {"text": vtt_text, "phonetic": vtt_phonetic},
+        "frames": frames,
+        "select_gate": {"快闸候选": fast_cands,
+                        "慢闸选注": slow["sel"],
+                        "慢闸否决": slow["veto"]},
+        "vtt": vtt,
         "registry_hits": hits,
     }
 
@@ -506,13 +735,12 @@ def main():
         out_path = args.out / f"{rec['id']}.json"
         out_path.write_text(json.dumps(result, ensure_ascii=False, indent=1),
                             encoding="utf-8")
-        # WebVTT 双份导出（页面下载位同源）
+        # WebVTT 导出（页面下载位同源）：四轨各一份
         vtt_dir = args.out / "vtt"
         vtt_dir.mkdir(exist_ok=True)
-        (vtt_dir / f"{rec['id']}-text.vtt").write_text(
-            result["vtt"]["text"], encoding="utf-8")
-        (vtt_dir / f"{rec['id']}-phonetic.vtt").write_text(
-            result["vtt"]["phonetic"], encoding="utf-8")
+        for track, body in result["vtt"].items():
+            (vtt_dir / f"{rec['id']}-{track}.vtt").write_text(
+                body, encoding="utf-8")
         s = result["verify"]["summary"]
         print(f"[done] {rec['id']}: 批式 {result['timings'].get('asr_batch_ms')}ms"
               f" · 流式 {result['timings'].get('asr_stream_ms')}ms"

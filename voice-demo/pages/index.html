@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>纠错回路演示 · 赵元任录音实演</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22><rect x=%229%22 y=%2211%22 width=%228%22 height=%2226%22 rx=%223%22 fill=%22%23303030%22/><rect x=%2231%22 y=%2211%22 width=%228%22 height=%2226%22 rx=%223%22 fill=%22%23303030%22/><rect x=%2221%22 y=%227%22 width=%226%22 height=%2234%22 rx=%223%22 fill=%22%2310b981%22/></svg>">
+<link rel="stylesheet" href="/assets/demo.css">
+</head>
+<body>
+<header class="top">
+  <div class="nav">
+    <span class="brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="11" width="8" height="26" rx="3" fill="currentColor"/><rect x="31" y="11" width="8" height="26" rx="3" fill="currentColor"/><rect x="21" y="7" width="6" height="34" rx="3" fill="var(--accent)"/></svg>
+      narrative-stack · 纠错回路演示<small>item 341（100 · 8406）</small>
+    </span>
+    <nav>
+      <a href="http://192.168.1.100:8301" target="_blank" rel="noopener">8301 studio ↗</a>
+      <a href="http://192.168.1.100:8300" target="_blank" rel="noopener">8300 监控 ↗</a>
+    </nav>
+    <span class="ext meta" id="genline">结果登记：读取中…</span>
+  </div>
+</header>
+
+<main>
+  <h1>纠错回路全流程实演：赵元任《国语入门》第 22 课「念书」</h1>
+  <p class="lede">
+    管道：录音 → 8403 批式转写（ASR 原文）→ 8403 流式（时间轴）→ 8100 后编辑
+    （关思考）→ 回环核验（近音比对，改动段标核）。设计依据：语音纠错回路设计
+    正典 §2 检出、§3.1 在线纠正、§9 双轨字幕；实测收据：2026-12-18 赵元任录音
+    ASR 测试（静夜思误纠首例入册，本页并排给出正解）。
+  </p>
+
+  <div class="card" id="card-audio">
+    <h2>一、音频回放<span class="tag">三个录音可切换，念书课默认；点时间轴小格跳播</span></h2>
+    <div class="row" id="recbtns"></div>
+    <p class="meta" id="recnote"></p>
+    <audio id="player" controls preload="metadata"></audio>
+    <div class="tl" id="timeline" title="段级时间轴（近似轴：以部分结果帧到达时刻对齐）"></div>
+    <p class="meta">红格＝改动段且近音核验待核（低置信代位标注）；绿格＝核验通过或未改动。</p>
+  </div>
+
+  <div class="card" id="card-captions">
+    <h2>二、双轨字幕<span class="tag">文字轨 / 音标轨同源同轴，切轨不重算（设计 §9.1）</span></h2>
+    <div class="row">
+      <div class="segctl" id="trackctl">
+        <button class="btn" data-track="text" aria-pressed="true">文字轨</button>
+        <button class="btn" data-track="phonetic" aria-pressed="false">音标轨（拼音标注）</button>
+      </div>
+      <span class="meta" id="trackmeta"></span>
+      <span style="margin-left:auto" class="row">
+        <a id="dl-text" href="#" download>下载文字轨 WebVTT</a>
+        <a id="dl-phon" href="#" download>下载音标轨 WebVTT</a>
+      </span>
+    </div>
+    <div class="cuebox" id="cuebox" style="margin-top:12px">
+      <span class="meta">播放录音后，此处按时间轴显示字幕窗口（当前段高亮）。</span>
+    </div>
+  </div>
+
+  <div class="card" id="card-misfire">
+    <h2>三、回环核验：误纠首例<span class="tag">2026-12-18 主人耳听指正入册</span></h2>
+    <div id="misfirebox"><span class="meta">读取核定表命中…</span></div>
+  </div>
+
+  <div class="card" id="card-compare">
+    <h2>四、三段对照<span class="tag">ASR 原文 / 后编辑 / 核验状态；改动段高亮</span></h2>
+    <table class="compare">
+      <thead><tr><th style="width:36px">段</th><th style="width:34%">ASR 原文</th><th style="width:34%">后编辑</th><th>核验状态</th></tr></thead>
+      <tbody id="cmpbody"><tr><td colspan="4" class="meta">读取结果…</td></tr></tbody>
+    </table>
+    <p class="meta">
+      近音核验规则：改动区间取两侧拼音音节序列的归一化编辑距离为近音度，
+      ≥ 0.70 标「近音核验通过」，否则标「待核」（edit.unverified，即耳听抽查位）。
+      8403 段级置信度埋点上线前，待核段代位低置信标注。
+    </p>
+  </div>
+
+  <div class="card" id="card-receipts">
+    <h2>五、管道收据<span class="tag">各段耗时如实登记</span></h2>
+    <table class="receipts"><tbody id="rcpt"><tr><td class="meta">读取中…</td></tr></tbody></table>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" id="rerun">重跑本录音管道</button>
+      <span class="meta" id="runstate"></span>
+    </div>
+  </div>
+</main>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g,
+  (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let RESULTS = {};      // id → 结果 JSON
+let RECS = [];         // 登记元数据（结果里带）
+let CUR = null;        // 当前录音 id
+let TRACK = "text";    // 文字轨 | 音标轨
+
+/* ---------- 拉取全部已归档结果 ---------- */
+async function boot() {
+  const st = await fetch("/api/results").then(r => r.json());
+  for (const meta of st.results) {
+    if (!meta.id) continue;
+    try {
+      const r = await fetch(`/results/${meta.id}.json`).then(r => r.json());
+      RESULTS[meta.id] = r;
+    } catch (e) { /* 探不通如实留空 */ }
+  }
+  const order = ["guoyu-lesson22", "dialects", "yinsong-yiyinlu-1"];
+  RECS = order.filter(id => RESULTS[id]);
+  if (!RECS.length) {
+    $("#cmpbody").innerHTML =
+      `<tr><td colspan="4" class="meta">尚无归档结果——跑 voice-demo/pipeline.py 后刷新。</td></tr>`;
+    return;
+  }
+  renderRecBtns();
+  select(RECS.includes(CUR) ? CUR : RECS[0]);
+}
+
+function renderRecBtns() {
+  $("#recbtns").innerHTML = RECS.map(id => {
+    const r = RESULTS[id];
+    return `<button class="btn" data-id="${id}" aria-pressed="${id===CUR}">` +
+      `${esc(r.recording.label)}</button>`;
+  }).join("");
+  $("#recbtns").querySelectorAll("button").forEach(b =>
+    b.onclick = () => select(b.dataset.id));
+}
+
+/* ---------- 选片渲染 ---------- */
+function select(id) {
+  CUR = id;
+  const r = RESULTS[id];
+  renderRecBtns();
+  $("#recnote").textContent =
+    `${r.recording.note}（wav：${r.recording.wav}，` +
+    `${Math.round(r.wav_bytes / 1048576 * 10) / 10} MiB，归档于 ${r.generated_at}）`;
+  $("#genline").textContent = `结果登记：${r.generated_at}`;
+  const player = $("#player");
+  player.src = `/audio/${r.recording.wav}`;
+  $("#dl-text").href = `/vtt/${id}-text.vtt`;
+  $("#dl-phon").href = `/vtt/${id}-phonetic.vtt`;
+  renderTimeline(r);
+  renderMisfire(r);
+  renderCompare(r);
+  renderReceipts(r);
+  renderCues();
+}
+
+/* ---------- 时间轴 ---------- */
+function segStatusAt(r, i) {
+  const rep = r.verify.segments[i];
+  return rep ? rep.status : "passthrough";
+}
+function renderTimeline(r) {
+  const tl = $("#timeline");
+  tl.innerHTML = r.timeline.map((s, i) => {
+    const st = segStatusAt(r, i);
+    const cls = st === "edit.unverified" ? "seg unverified" : "seg";
+    const t = s.start != null ? `${s.start.toFixed(1)}s` : "未对齐";
+    return `<span class="${cls}" data-i="${i}" title="段 ${i + 1}：${esc(s.raw)}（约 ${t}）" ` +
+      `data-start="${s.start ?? 0}"></span>`;
+  }).join("");
+  tl.querySelectorAll(".seg").forEach(el => el.onclick = () => {
+    $("#player").currentTime = parseFloat(el.dataset.start) || 0;
+    $("#player").play();
+  });
+}
+
+/* ---------- 字幕窗口（播放联动，借 WebVTT 逐 cue 高亮惯例） ---------- */
+const player = $("#player");
+player.addEventListener("timeupdate", renderCues);
+document.querySelectorAll("#trackctl .btn").forEach(b => b.onclick = () => {
+  TRACK = b.dataset.track;
+  document.querySelectorAll("#trackctl .btn").forEach(x =>
+    x.setAttribute("aria-pressed", x === b));
+  renderCues();
+});
+
+function phoneticLine(raw) {
+  const r = RESULTS[CUR];
+  const ann = r.annotations[raw];
+  if (!ann) return esc(raw);
+  return ann.map(it => {
+    if (it.punct) return esc(it.char);
+    return it.py
+      ? `<ruby>${esc(it.char)}<rt>${esc(it.py)}</rt></ruby>`
+      : `${esc(it.char)}<span class="undetermined">待定音</span>`;
+  }).join("");
+}
+
+function renderCues() {
+  if (!CUR || !RESULTS[CUR]) return;
+  const r = RESULTS[CUR];
+  const t = player.currentTime;
+  const segs = r.timeline;
+  const box = $("#cuebox");
+  let curIdx = -1;
+  segs.forEach((s, i) => {
+    if (s.start != null && t >= s.start && t < (s.end ?? Infinity)) curIdx = i;
+  });
+  // 时间轴高亮
+  document.querySelectorAll("#timeline .seg").forEach(el => {
+    el.classList.toggle("now", +el.dataset.i === curIdx);
+    el.classList.toggle("playing", +el.dataset.i === curIdx);
+  });
+  if (curIdx < 0) {
+    box.innerHTML = `<span class="meta">${t.toFixed(1)}s——该时刻尚无段对齐` +
+      `（近似轴以部分结果帧为准，帧间为盲区）。</span>`;
+    return;
+  }
+  const lo = Math.max(0, curIdx - 2), hi = Math.min(segs.length, curIdx + 3);
+  box.innerHTML = segs.slice(lo, hi).map((s, k) => {
+    const i = lo + k;
+    const body = TRACK === "phonetic" ? phoneticLine(s.raw) : esc(s.raw);
+    const badge = i === curIdx
+      ? ` <span class="badge ok">当前段</span>` : "";
+    return `<div class="cue${i === curIdx ? " active" : ""}">` +
+      `<span class="meta">${s.start != null ? s.start.toFixed(1) + "s" : "—"} · ` +
+      `段 ${i + 1}</span><br>${body}${badge}</div>`;
+  }).join("");
+  $("#trackmeta").textContent = TRACK === "text"
+    ? "文字轨：后编辑文本（ASR 成果，逐段对齐）"
+    : "音标轨：同段文本 + 查表定音（GB/T 16159 带调拼音）；查不到读音标「待定音」";
+}
+
+/* ---------- 误纠案（核定表命中并排） ---------- */
+function renderMisfire(r) {
+  const hits = r.registry_hits || [];
+  const hit = hits.find(c => c.kind && c.kind.includes("误纠"));
+  const box = $("#misfirebox");
+  const stateBadge = (s) => !s ? ""
+    : (s.startsWith("已修")
+      ? ` <span class="badge ok">${esc(s)}</span>`
+      : ` <span class="badge warn">${esc(s)}</span>`);
+  if (!hit) {
+    box.innerHTML = `<span class="meta">本录音无核定表命中` +
+      `（静夜思案与三例近音更正在「念书」课录音内）。</span>`;
+    return;
+  }
+  box.innerHTML = `
+    <div class="misfire">
+      <h3>误纠首例 · ${esc(hit.id)}（${esc(hit.kind)}）——${esc(hit.段)}${stateBadge(hit["本跑状态"])}</h3>
+      <div class="pair">
+        <div class="side">
+          <h4>后编辑误纠（收据跑，不得直通）</h4>
+          <div>${esc(hit.后编辑)}</div>
+          <p class="meta">ASR 原文：${esc(hit.asr原文)}</p>
+        </div>
+        <div class="side right">
+          <h4>正解（核定）</h4>
+          <div><strong>${esc(hit.正解)}</strong></div>
+          <p class="meta">近音依据：${esc(hit.近音依据)}</p>
+        </div>
+      </div>
+      <p class="meta" style="margin-bottom:0">裁定：${esc(hit.裁定)} · 状态：${esc(hit.状态)}</p>
+    </div>` +
+    hits.filter(c => c !== hit).map(c =>
+      `<p class="meta"><span class="badge ok">已核定</span> ${esc(c.段)}——` +
+      `ASR「${esc(c.asr原文)}」→ 正解「${esc(c.正解)}」${stateBadge(c["本跑状态"])}；` +
+      `近音依据：${esc(c.近音依据)}</p>`).join("");
+}
+
+/* ---------- 三段对照 ---------- */
+function markSpan(text, span, cls) {
+  if (!span || !text.includes(span)) return esc(text);
+  const i = text.indexOf(span);
+  return esc(text.slice(0, i)) + `<mark class="${cls}">` + esc(span) +
+    `</mark>` + esc(text.slice(i + span.length));
+}
+function renderCompare(r) {
+  const changes = r.verify.changes;
+  const hits = r.registry_hits || [];
+  const regNote = (s) => {
+    for (const c of hits) {
+      for (const t of (c.match_asr || [])) {
+        if (t && s.asr.includes(t)) {
+          return ` <span class="badge info" title="${esc(c.段)}：` +
+            `${esc(c.正解 || c.后编辑)}——${esc(c.状态)}">核定表在案</span>`;
+        }
+      }
+    }
+    return "";
+  };
+  $("#cmpbody").innerHTML = r.verify.segments.map((s) => {
+    const changed = changes.some(c => c.asr_span && c.asr_span.slice(0, 2) &&
+      (s.asr.includes(c.asr_span.slice(0, 2)) ||
+       (s.postedit && c.postedit_span && s.postedit.includes(c.postedit_span.slice(0, 2)))));
+    const rel = changes.filter(c => (c.asr_span && s.asr.includes(c.asr_span)) ||
+      (c.postedit_span && s.postedit && s.postedit.includes(c.postedit_span)));
+    let asrHtml = esc(s.asr), postHtml = s.postedit != null ? esc(s.postedit) : "—";
+    for (const c of rel) {
+      asrHtml = markSpan(s.asr, c.asr_span, "del");
+      if (s.postedit != null) postHtml = markSpan(s.postedit, c.postedit_span, "add");
+    }
+    const badge = s.status === "passthrough"
+      ? `<span class="badge passthru">直通</span>`
+      : s.status === "verified"
+      ? `<span class="badge ok">近音核验通过</span>`
+      : `<span class="badge bad">待核 edit.unverified</span>`;
+    const reg = regNote(s);
+    const sims = rel.map(c => `近音度 ${c.sim}（${c.asr_span || "∅"} → ${c.postedit_span || "∅"}）`).join("；");
+    const cls = s.status === "edit.unverified" ? "unverified"
+      : (rel.length ? "changed" : "");
+    return `<tr class="${cls}"><td>${s.idx + 1}</td><td>${asrHtml}</td>` +
+      `<td>${postHtml}</td><td>${badge}${reg}${sims ? `<div class="sim">${esc(sims)}</div>` : ""}</td></tr>`;
+  }).join("");
+}
+
+/* ---------- 收据 ---------- */
+function renderReceipts(r) {
+  const t = r.timings;
+  const rows = [
+    ["8403 批式转写（ASR 原文）", t.asr_batch_ms, "426 字级 / 实时 64× 同口径"],
+    ["8403 流式转写（时间轴）", t.asr_stream_ms, `${t.asr_partial_count} 部分结果帧，累计文本前缀对齐`],
+    ["8100 后编辑（关思考）", t.postedit_ms, "qwen4-35b-a3b · temperature 0 · enable_thinking=false"],
+    ["回环核验（本地）", t.verify_ms, "近音比对 + 改动段核验"],
+    ["管道合计", t.total_ms, "含音频读取与 WebVTT 导出"],
+  ];
+  $("#rcpt").innerHTML = rows.map(([k, v, note]) =>
+    `<tr><td>${esc(k)}</td><td class="mono">${v != null ? v + " ms" : "—"}</td>` +
+    `<td class="meta">${esc(note)}</td></tr>`).join("");
+}
+
+$("#rerun").onclick = async () => {
+  $("#runstate").innerHTML = `<span class="spin">◐</span> 管道运行中（约数分钟，流式段占大头）…`;
+  $("#rerun").disabled = true;
+  try {
+    const r = await fetch("/api/run", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({recording: CUR}),
+    }).then(r => r.json());
+    $("#runstate").textContent = r.ok
+      ? "重跑完成——刷新读取"
+      : `重跑未成：${r.error || (r.log_tail || []).join(" / ")}`;
+    if (r.ok) {
+      const fresh = await fetch(`/results/${CUR}.json`).then(r => r.json());
+      RESULTS[CUR] = fresh;
+      select(CUR);
+    }
+  } catch (e) {
+    $("#runstate").textContent = `重跑请求失败：${e}`;
+  }
+  $("#rerun").disabled = false;
+};
+
+boot();
+</script>
+</body>
+</html>

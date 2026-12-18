@@ -1,0 +1,6745 @@
+{
+ "recording": {
+  "id": "dialects",
+  "wav": "dialects-16k.wav",
+  "label": "赵元任读 1-10 多方言（含英文导语）",
+  "note": "248s 英文导语 + 多方言数字标签；苏州/厦门/广州音 ASR 有误，方言数字被归一成阿拉伯数字",
+  "seconds": 248,
+  "chunk_s": 4.0
+ },
+ "generated_at": "2026-12-18 10:41:30",
+ "wav_bytes": 7938702,
+ "timings": {
+  "asr_batch_ms": 5015.7,
+  "asr_stream_ms": 75919.5,
+  "asr_partial_count": 24,
+  "postedit_ms": 23327.4,
+  "verify_ms": 9.4,
+  "total_ms": 104525.6
+ },
+ "asr_text": "You may be interested in some representative Chinese dialects. We'll introduce some of them to you. First, Cantonese is common and influential in Guangdong Province, Hong Kong and Macau, as well as numerous Cantonese-speaking overseas communities. In many countries' Chinatowns, there are many Cantonese emigrants, ,  is widely spoken in Fujian Province, Taiwan Island and some countries in Southeast Asia, such as Singapore, Malaysia and Indonesia. The Hakka people are believed to be a subgroup of the Han Chinese of Northern China. In Taiwan, Hakka Chinese is named by the government as one of the official languages.  Since the 1990s, as Shanghai continues to become an economic and commercial center in East Asia, Shanghaiese has been very popular with people who want to work and live in Shanghai. As a result, many Chinese people can understand some daily expressions in Shanghaiese.  In the South of China, it is said that the accent is different from town to town and from village to village. Chinese is an Asian language and has a large population of native speakers. The country has a vast territory which have given rise to a large number of minority languages and dialects. The numerous dialects of China, while maybe causing a few minor",
+ "postedit_text": "You may be interested in some representative Chinese dialects. We'll introduce some of them to you. First, Cantonese is common and influential in Guangdong Province, Hong Kong and Macau, as well as numerous Cantonese-speaking overseas communities. In many countries' Chinatowns, there are many Cantonese emigrants, , is widely spoken in Fujian Province, Tai Island and some countries in Southeast Asia, such as Singapore, Malaysia and Indonesia. The Hakka people are believed to be a subgroup of the Han Chinese of Northern China. In Tai, Hakka Chinese is named by the government as one of the official languages. Since the 1990s, as Shanghai continues to become an economic and commercial center in East Asia, Shanghaiese has been very popular with people who want to work and live in Shanghai. As a result, many Chinese people can understand some daily expressions in Shanghaiese. In the South of China, it is said that the accent is different from town to town and from village to village. Chinese is an Asian language and has a large population of native speakers. The country has a vast territory which have given rise to a large number of minority languages and dialects. The numerous dialects of China, while maybe causing a few minor",
+ "verify": {
+  "changes": [
+   {
+    "tag": "delete",
+    "asr_span": "wan",
+    "postedit_span": "",
+    "sim": 1.0,
+    "status": "verified"
+   },
+   {
+    "tag": "delete",
+    "asr_span": "wan",
+    "postedit_span": "",
+    "sim": 1.0,
+    "status": "verified"
+   }
+  ],
+  "segments": [
+   {
+    "idx": 0,
+    "asr": "You",
+    "postedit": "You",
+    "status": "passthrough"
+   },
+   {
+    "idx": 1,
+    "asr": "may",
+    "postedit": "may",
+    "status": "passthrough"
+   },
+   {
+    "idx": 2,
+    "asr": "be",
+    "postedit": "be",
+    "status": "passthrough"
+   },
+   {
+    "idx": 3,
+    "asr": "interested",
+    "postedit": "interested",
+    "status": "passthrough"
+   },
+   {
+    "idx": 4,
+    "asr": "in",
+    "postedit": "in",
+    "status": "passthrough"
+   },
+   {
+    "idx": 5,
+    "asr": "some",
+    "postedit": "some",
+    "status": "passthrough"
+   },
+   {
+    "idx": 6,
+    "asr": "representative",
+    "postedit": "representative",
+    "status": "passthrough"
+   },
+   {
+    "idx": 7,
+    "asr": "Chinese",
+    "postedit": "Chinese",
+    "status": "passthrough"
+   },
+   {
+    "idx": 8,
+    "asr": "dialects.",
+    "postedit": "dialects.",
+    "status": "passthrough"
+   },
+   {
+    "idx": 9,
+    "asr": "We'",
+    "postedit": "We'",
+    "status": "passthrough"
+   },
+   {
+    "idx": 10,
+    "asr": "ll",
+    "postedit": "ll",
+    "status": "passthrough"
+   },
+   {
+    "idx": 11,
+    "asr": "introduce",
+    "postedit": "introduce",
+    "status": "passthrough"
+   },
+   {
+    "idx": 12,
+    "asr": "some",
+    "postedit": "some",
+    "status": "passthrough"
+   },
+   {
+    "idx": 13,
+    "asr": "of",
+    "postedit": "of",
+    "status": "passthrough"
+   },
+   {
+    "idx": 14,
+    "asr": "them",
+    "postedit": "them",
+    "status": "passthrough"
+   },
+   {
+    "idx": 15,
+    "asr": "to",
+    "postedit": "to",
+    "status": "passthrough"
+   },
+   {
+    "idx": 16,
+    "asr": "you.",
+    "postedit": "you.",
+    "status": "passthrough"
+   },
+   {
+    "idx": 17,
+    "asr": "First,",
+    "postedit": "First,",
+    "status": "passthrough"
+   },
+   {
+    "idx": 18,
+    "asr": "Cantonese",
+    "postedit": "Cantonese",
+    "status": "verified"
+   },
+   {
+    "idx": 19,
+    "asr": "is",
+    "postedit": "is",
+    "status": "passthrough"
+   },
+   {
+    "idx": 20,
+    "asr": "common",
+    "postedit": "common",
+    "status": "passthrough"
+   },
+   {
+    "idx": 21,
+    "asr": "and",
+    "postedit": "and",
+    "status": "verified"
+   },
+   {
+    "idx": 22,
+    "asr": "influential",
+    "postedit": "influential",
+    "status": "passthrough"
+   },
+   {
+    "idx": 23,
+    "asr": "in",
+    "postedit": "in",
+    "status": "passthrough"
+   },
+   {
+    "idx": 24,
+    "asr": "Guangdong",
+    "postedit": "Guangdong",
+    "status": "verified"
+   },
+   {
+    "idx": 25,
+    "asr": "Province,",
+    "postedit": "Province,",
+    "status": "passthrough"
+   },
+   {
+    "idx": 26,
+    "asr": "Hong",
+    "postedit": "Hong",
+    "status": "passthrough"
+   },
+   {
+    "idx": 27,
+    "asr": "Kong",
+    "postedit": "Kong",
+    "status": "passthrough"
+   },
+   {
+    "idx": 28,
+    "asr": "and",
+    "postedit": "and",
+    "status": "verified"
+   },
+   {
+    "idx": 29,
+    "asr": "Macau,",
+    "postedit": "Macau,",
+    "status": "passthrough"
+   },
+   {
+    "idx": 30,
+    "asr": "as",
+    "postedit": "as",
+    "status": "passthrough"
+   },
+   {
+    "idx": 31,
+    "asr": "well",
+    "postedit": "well",
+    "status": "passthrough"
+   },
+   {
+    "idx": 32,
+    "asr": "as",
+    "postedit": "as",
+    "status": "passthrough"
+   },
+   {
+    "idx": 33,
+    "asr": "numerous",
+    "postedit": "numerous",
+    "status": "passthrough"
+   },
+   {
+    "idx": 34,
+    "asr": "Cantonese-",
+    "postedit": "Cantonese-",
+    "status": "verified"
+   },
+   {
+    "idx": 35,
+    "asr": "speaking",
+    "postedit": "speaking",
+    "status": "passthrough"
+   },
+   {
+    "idx": 36,
+    "asr": "overseas",
+    "postedit": "overseas",
+    "status": "passthrough"
+   },
+   {
+    "idx": 37,
+    "asr": "communities.",
+    "postedit": "communities.",
+    "status": "passthrough"
+   },
+   {
+    "idx": 38,
+    "asr": "In",
+    "postedit": "In",
+    "status": "passthrough"
+   },
+   {
+    "idx": 39,
+    "asr": "many",
+    "postedit": "many",
+    "status": "verified"
+   },
+   {
+    "idx": 40,
+    "asr": "countries'",
+    "postedit": "countries'",
+    "status": "passthrough"
+   },
+   {
+    "idx": 41,
+    "asr": "Chinatowns,",
+    "postedit": "Chinatowns,",
+    "status": "passthrough"
+   },
+   {
+    "idx": 42,
+    "asr": "there",
+    "postedit": "there",
+    "status": "passthrough"
+   },
+   {
+    "idx": 43,
+    "asr": "are",
+    "postedit": "are",
+    "status": "passthrough"
+   },
+   {
+    "idx": 44,
+    "asr": "many",
+    "postedit": "many",
+    "status": "verified"
+   },
+   {
+    "idx": 45,
+    "asr": "Cantonese",
+    "postedit": "Cantonese",
+    "status": "verified"
+   },
+   {
+    "idx": 46,
+    "asr": "emigrants, ,",
+    "postedit": "emigrants, ,",
+    "status": "verified"
+   },
+   {
+    "idx": 47,
+    "asr": "is",
+    "postedit": "is",
+    "status": "passthrough"
+   },
+   {
+    "idx": 48,
+    "asr": "widely",
+    "postedit": "widely",
+    "status": "passthrough"
+   },
+   {
+    "idx": 49,
+    "asr": "spoken",
+    "postedit": "spoken",
+    "status": "passthrough"
+   },
+   {
+    "idx": 50,
+    "asr": "in",
+    "postedit": "in",
+    "status": "passthrough"
+   },
+   {
+    "idx": 51,
+    "asr": "Fujian",
+    "postedit": "Fujian",
+    "status": "verified"
+   },
+   {
+    "idx": 52,
+    "asr": "Province,",
+    "postedit": "Province,",
+    "status": "passthrough"
+   },
+   {
+    "idx": 53,
+    "asr": "Taiwan",
+    "postedit": "Tai",
+    "status": "verified"
+   },
+   {
+    "idx": 54,
+    "asr": "Island",
+    "postedit": "Island",
+    "status": "verified"
+   },
+   {
+    "idx": 55,
+    "asr": "and",
+    "postedit": "and",
+    "status": "verified"
+   },
+   {
+    "idx": 56,
+    "asr": "some",
+    "postedit": "some",
+    "status": "passthrough"
+   },
+   {
+    "idx": 57,
+    "asr": "countries",
+    "postedit": "countries",
+    "status": "passthrough"
+   },
+   {
+    "idx": 58,
+    "asr": "in",
+    "postedit": "in",
+    "status": "passthrough"
+   },
+   {
+    "idx": 59,
+    "asr": "Southeast",
+    "postedit": "Southeast",
+    "status": "passthrough"
+   },
+   {
+    "idx": 60,
+    "asr": "Asia,",
+    "postedit": "Asia,",
+    "status": "passthrough"
+   },
+   {
+    "idx": 61,
+    "asr": "such",
+    "postedit": "such",
+    "status": "passthrough"
+   },
+   {
+    "idx": 62,
+    "asr": "as",
+    "postedit": "as",
+    "status": "passthrough"
+   },
+   {
+    "idx": 63,
+    "asr": "Singapore,",
+    "postedit": "Singapore,",
+    "status": "passthrough"
+   },
+   {
+    "idx": 64,
+    "asr": "Malaysia",
+    "postedit": "Malaysia",
+    "status": "passthrough"
+   },
+   {
+    "idx": 65,
+    "asr": "and",
+    "postedit": "and",
+    "status": "verified"
+   },
+   {
+    "idx": 66,
+    "asr": "Indonesia.",
+    "postedit": "Indonesia.",
+    "status": "passthrough"
+   },
+   {
+    "idx": 67,
+    "asr": "The",
+    "postedit": "The",
+    "status": "passthrough"
+   },
+   {
+    "idx": 68,
+    "asr": "Hakka",
+    "postedit": "Hakka",
+    "status": "passthrough"
+   },
+   {
+    "idx": 69,
+    "asr": "people",
+    "postedit": "people",
+    "status": "passthrough"
+   },
+   {
+    "idx": 70,
+    "asr": "are",
+    "postedit": "are",
+    "status": "passthrough"
+   },
+   {
+    "idx": 71,
+    "asr": "believed",
+    "postedit": "believed",
+    "status": "passthrough"
+   },
+   {
+    "idx": 72,
+    "asr": "to",
+    "postedit": "to",
+    "status": "passthrough"
+   },
+   {
+    "idx": 73,
+    "asr": "be",
+    "postedit": "be",
+    "status": "passthrough"
+   },
+   {
+    "idx": 74,
+    "asr": "a",
+    "postedit": "a",
+    "status": "passthrough"
+   },
+   {
+    "idx": 75,
+    "asr": "subgroup",
+    "postedit": "subgroup",
+    "status": "passthrough"
+   },
+   {
+    "idx": 76,
+    "asr": "of",
+    "postedit": "of",
+    "status": "passthrough"
+   },
+   {
+    "idx": 77,
+    "asr": "the",
+    "postedit": "the",
+    "status": "passthrough"
+   },
+   {
+    "idx": 78,
+    "asr": "Han",
+    "postedit": "Han",
+    "status": "verified"
+   },
+   {
+    "idx": 79,
+    "asr": "Chinese",
+    "postedit": "Chinese",
+    "status": "passthrough"
+   },
+   {
+    "idx": 80,
+    "asr": "of",
+    "postedit": "of",
+    "status": "passthrough"
+   },
+   {
+    "idx": 81,
+    "asr": "Northern",
+    "postedit": "Northern",
+    "status": "passthrough"
+   },
+   {
+    "idx": 82,
+    "asr": "China.",
+    "postedit": "China.",
+    "status": "passthrough"
+   },
+   {
+    "idx": 83,
+    "asr": "In",
+    "postedit": "In",
+    "status": "passthrough"
+   },
+   {
+    "idx": 84,
+    "asr": "Taiwan,",
+    "postedit": "Tai,",
+    "status": "verified"
+   },
+   {
+    "idx": 85,
+    "asr": "Hakka",
+    "postedit": "Hakka",
+    "status": "passthrough"
+   },
+   {
+    "idx": 86,
+    "asr": "Chinese",
+    "postedit": "Chinese",
+    "status": "passthrough"
+   },
+   {
+    "idx": 87,
+    "asr": "is",
+    "postedit": "is",
+    "status": "passthrough"
+   },
+   {
+    "idx": 88,
+    "asr": "named",
+    "postedit": "named",
+    "status": "passthrough"
+   },
+   {
+    "idx": 89,
+    "asr": "by",
+    "postedit": "by",
+    "status": "passthrough"
+   },
+   {
+    "idx": 90,
+    "asr": "the",
+    "postedit": "the",
+    "status": "passthrough"
+   },
+   {
+    "idx": 91,
+    "asr": "government",
+    "postedit": "government",
+    "status": "passthrough"
+   },
+   {
+    "idx": 92,
+    "asr": "as",
+    "postedit": "as",
+    "status": "passthrough"
+   },
+   {
+    "idx": 93,
+    "asr": "one",
+    "postedit": "one",
+    "status": "passthrough"
+   },
+   {
+    "idx": 94,
+    "asr": "of",
+    "postedit": "of",
+    "status": "passthrough"
+   },
+   {
+    "idx": 95,
+    "asr": "the",
+    "postedit": "the",
+    "status": "passthrough"
+   },
+   {
+    "idx": 96,
+    "asr": "official",
+    "postedit": "official",
+    "status": "passthrough"
+   },
+   {
+    "idx": 97,
+    "asr": "languages.",
+    "postedit": "languages.",
+    "status": "verified"
+   },
+   {
+    "idx": 98,
+    "asr": "Since",
+    "postedit": "Since",
+    "status": "passthrough"
+   },
+   {
+    "idx": 99,
+    "asr": "the",
+    "postedit": "the",
+    "status": "passthrough"
+   },
+   {
+    "idx": 100,
+    "asr": "1990s,",
+    "postedit": "1990s,",
+    "status": "passthrough"
+   },
+   {
+    "idx": 101,
+    "asr": "as",
+    "postedit": "as",
+    "status": "passthrough"
+   },
+   {
+    "idx": 102,
+    "asr": "Shanghai",
+    "postedit": "Shanghai",
+    "status": "verified"
+   },
+   {
+    "idx": 103,
+    "asr": "continues",
+    "postedit": "continues",
+    "status": "passthrough"
+   },
+   {
+    "idx": 104,
+    "asr": "to",
+    "postedit": "to",
+    "status": "passthrough"
+   },
+   {
+    "idx": 105,
+    "asr": "become",
+    "postedit": "become",
+    "status": "passthrough"
+   },
+   {
+    "idx": 106,
+    "asr": "an",
+    "postedit": "an",
+    "status": "verified"
+   },
+   {
+    "idx": 107,
+    "asr": "economic",
+    "postedit": "economic",
+    "status": "passthrough"
+   },
+   {
+    "idx": 108,
+    "asr": "and",
+    "postedit": "and",
+    "status": "verified"
+   },
+   {
+    "idx": 109,
+    "asr": "commercial",
+    "postedit": "commercial",
+    "status": "passthrough"
+   },
+   {
+    "idx": 110,
+    "asr": "center",
+    "postedit": "center",
+    "status": "passthrough"
+   },
+   {
+    "idx": 111,
+    "asr": "in",
+    "postedit": "in",
+    "status": "passthrough"
+   },
+   {
+    "idx": 112,
+    "asr": "East",
+    "postedit": "East",
+    "status": "passthrough"
+   },
+   {
+    "idx": 113,
+    "asr": "Asia,",
+    "postedit": "Asia,",
+    "status": "passthrough"
+   },
+   {
+    "idx": 114,
+    "asr": "Shanghaiese",
+    "postedit": "Shanghaiese",
+    "status": "verified"
+   },
+   {
+    "idx": 115,
+    "asr": "has",
+    "postedit": "has",
+    "status": "passthrough"
+   },
+   {
+    "idx": 116,
+    "asr": "been",
+    "postedit": "been",
+    "status": "passthrough"
+   },
+   {
+    "idx": 117,
+    "asr": "very",
+    "postedit": "very",
+    "status": "passthrough"
+   },
+   {
+    "idx": 118,
+    "asr": "popular",
+    "postedit": "popular",
+    "status": "passthrough"
+   },
+   {
+    "idx": 119,
+    "asr": "with",
+    "postedit": "with",
+    "status": "passthrough"
+   },
+   {
+    "idx": 120,
+    "asr": "people",
+    "postedit": "people",
+    "status": "passthrough"
+   },
+   {
+    "idx": 121,
+    "asr": "who",
+    "postedit": "who",
+    "status": "passthrough"
+   },
+   {
+    "idx": 122,
+    "asr": "want",
+    "postedit": "want",
+    "status": "verified"
+   },
+   {
+    "idx": 123,
+    "asr": "to",
+    "postedit": "to",
+    "status": "passthrough"
+   },
+   {
+    "idx": 124,
+    "asr": "work",
+    "postedit": "work",
+    "status": "passthrough"
+   },
+   {
+    "idx": 125,
+    "asr": "and",
+    "postedit": "and",
+    "status": "verified"
+   },
+   {
+    "idx": 126,
+    "asr": "live",
+    "postedit": "live",
+    "status": "passthrough"
+   },
+   {
+    "idx": 127,
+    "asr": "in",
+    "postedit": "in",
+    "status": "passthrough"
+   },
+   {
+    "idx": 128,
+    "asr": "Shanghai.",
+    "postedit": "Shanghai.",
+    "status": "verified"
+   },
+   {
+    "idx": 129,
+    "asr": "As",
+    "postedit": "As",
+    "status": "passthrough"
+   },
+   {
+    "idx": 130,
+    "asr": "a",
+    "postedit": "a",
+    "status": "passthrough"
+   },
+   {
+    "idx": 131,
+    "asr": "result,",
+    "postedit": "result,",
+    "status": "passthrough"
+   },
+   {
+    "idx": 132,
+    "asr": "many",
+    "postedit": "many",
+    "status": "verified"
+   },
+   {
+    "idx": 133,
+    "asr": "Chinese",
+    "postedit": "Chinese",
+    "status": "passthrough"
+   },
+   {
+    "idx": 134,
+    "asr": "people",
+    "postedit": "people",
+    "status": "passthrough"
+   },
+   {
+    "idx": 135,
+    "asr": "can",
+    "postedit": "can",
+    "status": "verified"
+   },
+   {
+    "idx": 136,
+    "asr": "understand",
+    "postedit": "understand",
+    "status": "verified"
+   },
+   {
+    "idx": 137,
+    "asr": "some",
+    "postedit": "some",
+    "status": "passthrough"
+   },
+   {
+    "idx": 138,
+    "asr": "daily",
+    "postedit": "daily",
+    "status": "passthrough"
+   },
+   {
+    "idx": 139,
+    "asr": "expressions",
+    "postedit": "expressions",
+    "status": "passthrough"
+   },
+   {
+    "idx": 140,
+    "asr": "in",
+    "postedit": "in",
+    "status": "passthrough"
+   },
+   {
+    "idx": 141,
+    "asr": "Shanghaiese.",
+    "postedit": "Shanghaiese.",
+    "status": "verified"
+   },
+   {
+    "idx": 142,
+    "asr": "In",
+    "postedit": "In",
+    "status": "passthrough"
+   },
+   {
+    "idx": 143,
+    "asr": "the",
+    "postedit": "the",
+    "status": "passthrough"
+   },
+   {
+    "idx": 144,
+    "asr": "South",
+    "postedit": "South",
+    "status": "passthrough"
+   },
+   {
+    "idx": 145,
+    "asr": "of",
+    "postedit": "of",
+    "status": "passthrough"
+   },
+   {
+    "idx": 146,
+    "asr": "China,",
+    "postedit": "China,",
+    "status": "passthrough"
+   },
+   {
+    "idx": 147,
+    "asr": "it",
+    "postedit": "it",
+    "status": "passthrough"
+   },
+   {
+    "idx": 148,
+    "asr": "is",
+    "postedit": "is",
+    "status": "passthrough"
+   },
+   {
+    "idx": 149,
+    "asr": "said",
+    "postedit": "said",
+    "status": "passthrough"
+   },
+   {
+    "idx": 150,
+    "asr": "that",
+    "postedit": "that",
+    "status": "passthrough"
+   },
+   {
+    "idx": 151,
+    "asr": "the",
+    "postedit": "the",
+    "status": "passthrough"
+   },
+   {
+    "idx": 152,
+    "asr": "accent",
+    "postedit": "accent",
+    "status": "passthrough"
+   },
+   {
+    "idx": 153,
+    "asr": "is",
+    "postedit": "is",
+    "status": "passthrough"
+   },
+   {
+    "idx": 154,
+    "asr": "different",
+    "postedit": "different",
+    "status": "passthrough"
+   },
+   {
+    "idx": 155,
+    "asr": "from",
+    "postedit": "from",
+    "status": "passthrough"
+   },
+   {
+    "idx": 156,
+    "asr": "town",
+    "postedit": "town",
+    "status": "passthrough"
+   },
+   {
+    "idx": 157,
+    "asr": "to",
+    "postedit": "to",
+    "status": "passthrough"
+   },
+   {
+    "idx": 158,
+    "asr": "town",
+    "postedit": "town",
+    "status": "passthrough"
+   },
+   {
+    "idx": 159,
+    "asr": "and",
+    "postedit": "and",
+    "status": "verified"
+   },
+   {
+    "idx": 160,
+    "asr": "from",
+    "postedit": "from",
+    "status": "passthrough"
+   },
+   {
+    "idx": 161,
+    "asr": "village",
+    "postedit": "village",
+    "status": "passthrough"
+   },
+   {
+    "idx": 162,
+    "asr": "to",
+    "postedit": "to",
+    "status": "passthrough"
+   },
+   {
+    "idx": 163,
+    "asr": "village.",
+    "postedit": "village.",
+    "status": "passthrough"
+   },
+   {
+    "idx": 164,
+    "asr": "Chinese",
+    "postedit": "Chinese",
+    "status": "passthrough"
+   },
+   {
+    "idx": 165,
+    "asr": "is",
+    "postedit": "is",
+    "status": "passthrough"
+   },
+   {
+    "idx": 166,
+    "asr": "an",
+    "postedit": "an",
+    "status": "verified"
+   },
+   {
+    "idx": 167,
+    "asr": "Asian",
+    "postedit": "Asian",
+    "status": "verified"
+   },
+   {
+    "idx": 168,
+    "asr": "language",
+    "postedit": "language",
+    "status": "verified"
+   },
+   {
+    "idx": 169,
+    "asr": "and",
+    "postedit": "and",
+    "status": "verified"
+   },
+   {
+    "idx": 170,
+    "asr": "has",
+    "postedit": "has",
+    "status": "passthrough"
+   },
+   {
+    "idx": 171,
+    "asr": "a",
+    "postedit": "a",
+    "status": "passthrough"
+   },
+   {
+    "idx": 172,
+    "asr": "large",
+    "postedit": "large",
+    "status": "passthrough"
+   },
+   {
+    "idx": 173,
+    "asr": "population",
+    "postedit": "population",
+    "status": "passthrough"
+   },
+   {
+    "idx": 174,
+    "asr": "of",
+    "postedit": "of",
+    "status": "passthrough"
+   },
+   {
+    "idx": 175,
+    "asr": "native",
+    "postedit": "native",
+    "status": "passthrough"
+   },
+   {
+    "idx": 176,
+    "asr": "speakers.",
+    "postedit": "speakers.",
+    "status": "passthrough"
+   },
+   {
+    "idx": 177,
+    "asr": "The",
+    "postedit": "The",
+    "status": "passthrough"
+   },
+   {
+    "idx": 178,
+    "asr": "country",
+    "postedit": "country",
+    "status": "passthrough"
+   },
+   {
+    "idx": 179,
+    "asr": "has",
+    "postedit": "has",
+    "status": "passthrough"
+   },
+   {
+    "idx": 180,
+    "asr": "a",
+    "postedit": "a",
+    "status": "passthrough"
+   },
+   {
+    "idx": 181,
+    "asr": "vast",
+    "postedit": "vast",
+    "status": "passthrough"
+   },
+   {
+    "idx": 182,
+    "asr": "territory",
+    "postedit": "territory",
+    "status": "passthrough"
+   },
+   {
+    "idx": 183,
+    "asr": "which",
+    "postedit": "which",
+    "status": "passthrough"
+   },
+   {
+    "idx": 184,
+    "asr": "have",
+    "postedit": "have",
+    "status": "passthrough"
+   },
+   {
+    "idx": 185,
+    "asr": "given",
+    "postedit": "given",
+    "status": "passthrough"
+   },
+   {
+    "idx": 186,
+    "asr": "rise",
+    "postedit": "rise",
+    "status": "passthrough"
+   },
+   {
+    "idx": 187,
+    "asr": "to",
+    "postedit": "to",
+    "status": "passthrough"
+   },
+   {
+    "idx": 188,
+    "asr": "a",
+    "postedit": "a",
+    "status": "passthrough"
+   },
+   {
+    "idx": 189,
+    "asr": "large",
+    "postedit": "large",
+    "status": "passthrough"
+   },
+   {
+    "idx": 190,
+    "asr": "number",
+    "postedit": "number",
+    "status": "passthrough"
+   },
+   {
+    "idx": 191,
+    "asr": "of",
+    "postedit": "of",
+    "status": "passthrough"
+   },
+   {
+    "idx": 192,
+    "asr": "minority",
+    "postedit": "minority",
+    "status": "passthrough"
+   },
+   {
+    "idx": 193,
+    "asr": "languages",
+    "postedit": "languages",
+    "status": "verified"
+   },
+   {
+    "idx": 194,
+    "asr": "and",
+    "postedit": "and",
+    "status": "verified"
+   },
+   {
+    "idx": 195,
+    "asr": "dialects.",
+    "postedit": "dialects.",
+    "status": "passthrough"
+   },
+   {
+    "idx": 196,
+    "asr": "The",
+    "postedit": "The",
+    "status": "passthrough"
+   },
+   {
+    "idx": 197,
+    "asr": "numerous",
+    "postedit": "numerous",
+    "status": "passthrough"
+   },
+   {
+    "idx": 198,
+    "asr": "dialects",
+    "postedit": "dialects",
+    "status": "passthrough"
+   },
+   {
+    "idx": 199,
+    "asr": "of",
+    "postedit": "of",
+    "status": "passthrough"
+   },
+   {
+    "idx": 200,
+    "asr": "China,",
+    "postedit": "China,",
+    "status": "passthrough"
+   },
+   {
+    "idx": 201,
+    "asr": "while",
+    "postedit": "while",
+    "status": "passthrough"
+   },
+   {
+    "idx": 202,
+    "asr": "maybe",
+    "postedit": "maybe",
+    "status": "passthrough"
+   },
+   {
+    "idx": 203,
+    "asr": "causing",
+    "postedit": "causing",
+    "status": "passthrough"
+   },
+   {
+    "idx": 204,
+    "asr": "a",
+    "postedit": "a",
+    "status": "passthrough"
+   },
+   {
+    "idx": 205,
+    "asr": "few",
+    "postedit": "few",
+    "status": "passthrough"
+   },
+   {
+    "idx": 206,
+    "asr": "minor",
+    "postedit": "minor",
+    "status": "passthrough"
+   }
+  ],
+  "summary": {
+   "n_changes": 2,
+   "n_unverified": 0,
+   "threshold": 0.7
+  }
+ },
+ "timeline": [
+  {
+   "raw": "You",
+   "norm": "You",
+   "start": 0.6149160601198673,
+   "end": 0.6149160601198673
+  },
+  {
+   "raw": "may",
+   "norm": "may",
+   "start": 0.6149160601198673,
+   "end": 0.6149160601198673
+  },
+  {
+   "raw": "be",
+   "norm": "be",
+   "start": 0.6149160601198673,
+   "end": 0.6149160601198673
+  },
+  {
+   "raw": "interested",
+   "norm": "interested",
+   "start": 0.6149160601198673,
+   "end": 0.6149160601198673
+  },
+  {
+   "raw": "in",
+   "norm": "in",
+   "start": 0.6149160601198673,
+   "end": 0.6149160601198673
+  },
+  {
+   "raw": "some",
+   "norm": "some",
+   "start": 0.6149160601198673,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "representative",
+   "norm": "representative",
+   "start": 1.245127550093457,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "Chinese",
+   "norm": "Chinese",
+   "start": 1.245127550093457,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "dialects.",
+   "norm": "dialects",
+   "start": 1.245127550093457,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "We'",
+   "norm": "We",
+   "start": 1.245127550093457,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "ll",
+   "norm": "ll",
+   "start": 1.245127550093457,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "introduce",
+   "norm": "introduce",
+   "start": 1.245127550093457,
+   "end": 0.6149160601198673
+  },
+  {
+   "raw": "some",
+   "norm": "some",
+   "start": 0.6149160601198673,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "of",
+   "norm": "of",
+   "start": 1.245127550093457,
+   "end": 1.7566342731006444
+  },
+  {
+   "raw": "them",
+   "norm": "them",
+   "start": 1.7566342731006444,
+   "end": 1.7566342731006444
+  },
+  {
+   "raw": "to",
+   "norm": "to",
+   "start": 1.7566342731006444,
+   "end": 1.7566342731006444
+  },
+  {
+   "raw": "you.",
+   "norm": "you",
+   "start": 1.7566342731006444,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "First,",
+   "norm": "First",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "Cantonese",
+   "norm": "Cantonese",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "is",
+   "norm": "is",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "common",
+   "norm": "common",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "and",
+   "norm": "and",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "influential",
+   "norm": "influential",
+   "start": 2.5840984280221164,
+   "end": 0.6149160601198673
+  },
+  {
+   "raw": "in",
+   "norm": "in",
+   "start": 0.6149160601198673,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "Guangdong",
+   "norm": "Guangdong",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "Province,",
+   "norm": "Province",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "Hong",
+   "norm": "Hong",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "Kong",
+   "norm": "Kong",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "and",
+   "norm": "and",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "Macau,",
+   "norm": "Macau",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "as",
+   "norm": "as",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "well",
+   "norm": "well",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "as",
+   "norm": "as",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "numerous",
+   "norm": "numerous",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "Cantonese-",
+   "norm": "Cantonese",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "speaking",
+   "norm": "speaking",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "overseas",
+   "norm": "overseas",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "communities.",
+   "norm": "communities",
+   "start": 2.5840984280221164,
+   "end": 2.9142313189804554
+  },
+  {
+   "raw": "In",
+   "norm": "In",
+   "start": 2.9142313189804554,
+   "end": 2.9142313189804554
+  },
+  {
+   "raw": "many",
+   "norm": "many",
+   "start": 2.9142313189804554,
+   "end": 2.9142313189804554
+  },
+  {
+   "raw": "countries'",
+   "norm": "countries",
+   "start": 2.9142313189804554,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "Chinatowns,",
+   "norm": "Chinatowns",
+   "start": 1.245127550093457,
+   "end": 2.9142313189804554
+  },
+  {
+   "raw": "there",
+   "norm": "there",
+   "start": 2.9142313189804554,
+   "end": 2.9142313189804554
+  },
+  {
+   "raw": "are",
+   "norm": "are",
+   "start": 2.9142313189804554,
+   "end": 2.9142313189804554
+  },
+  {
+   "raw": "many",
+   "norm": "many",
+   "start": 2.9142313189804554,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "Cantonese",
+   "norm": "Cantonese",
+   "start": 2.5840984280221164,
+   "end": 2.9142313189804554
+  },
+  {
+   "raw": "emigrants, ,",
+   "norm": "emigrants",
+   "start": 2.9142313189804554,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "is",
+   "norm": "is",
+   "start": 2.5840984280221164,
+   "end": 7.834313831990585
+  },
+  {
+   "raw": "widely",
+   "norm": "widely",
+   "start": 7.834313831990585,
+   "end": 7.834313831990585
+  },
+  {
+   "raw": "spoken",
+   "norm": "spoken",
+   "start": 7.834313831990585,
+   "end": 0.6149160601198673
+  },
+  {
+   "raw": "in",
+   "norm": "in",
+   "start": 0.6149160601198673,
+   "end": 7.834313831990585
+  },
+  {
+   "raw": "Fujian",
+   "norm": "Fujian",
+   "start": 7.834313831990585,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "Province,",
+   "norm": "Province",
+   "start": 2.5840984280221164,
+   "end": 7.834313831990585
+  },
+  {
+   "raw": "Tai",
+   "norm": "Tai",
+   "start": 7.834313831990585,
+   "end": 7.834313831990585
+  },
+  {
+   "raw": "Island",
+   "norm": "Island",
+   "start": 7.834313831990585,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "and",
+   "norm": "and",
+   "start": 2.5840984280221164,
+   "end": 0.6149160601198673
+  },
+  {
+   "raw": "some",
+   "norm": "some",
+   "start": 0.6149160601198673,
+   "end": 2.9142313189804554
+  },
+  {
+   "raw": "countries",
+   "norm": "countries",
+   "start": 2.9142313189804554,
+   "end": 0.6149160601198673
+  },
+  {
+   "raw": "in",
+   "norm": "in",
+   "start": 0.6149160601198673,
+   "end": 8.518329167971388
+  },
+  {
+   "raw": "Southeast",
+   "norm": "Southeast",
+   "start": 8.518329167971388,
+   "end": 8.518329167971388
+  },
+  {
+   "raw": "Asia,",
+   "norm": "Asia",
+   "start": 8.518329167971388,
+   "end": 8.518329167971388
+  },
+  {
+   "raw": "such",
+   "norm": "such",
+   "start": 8.518329167971388,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "as",
+   "norm": "as",
+   "start": 2.5840984280221164,
+   "end": 9.22122539090924
+  },
+  {
+   "raw": "Singapore,",
+   "norm": "Singapore",
+   "start": 9.22122539090924,
+   "end": 9.22122539090924
+  },
+  {
+   "raw": "Malaysia",
+   "norm": "Malaysia",
+   "start": 9.22122539090924,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "and",
+   "norm": "and",
+   "start": 2.5840984280221164,
+   "end": 9.22122539090924
+  },
+  {
+   "raw": "Indonesia.",
+   "norm": "Indonesia",
+   "start": 9.22122539090924,
+   "end": 9.931795157957822
+  },
+  {
+   "raw": "The",
+   "norm": "The",
+   "start": 9.931795157957822,
+   "end": 10.655709760030732
+  },
+  {
+   "raw": "Hakka",
+   "norm": "Hakka",
+   "start": 10.655709760030732,
+   "end": 9.931795157957822
+  },
+  {
+   "raw": "people",
+   "norm": "people",
+   "start": 9.931795157957822,
+   "end": 2.9142313189804554
+  },
+  {
+   "raw": "are",
+   "norm": "are",
+   "start": 2.9142313189804554,
+   "end": 9.931795157957822
+  },
+  {
+   "raw": "believed",
+   "norm": "believed",
+   "start": 9.931795157957822,
+   "end": 1.7566342731006444
+  },
+  {
+   "raw": "to",
+   "norm": "to",
+   "start": 1.7566342731006444,
+   "end": 0.6149160601198673
+  },
+  {
+   "raw": "be",
+   "norm": "be",
+   "start": 0.6149160601198673,
+   "end": 69.79148276592605
+  },
+  {
+   "raw": "a",
+   "norm": "a",
+   "start": null,
+   "end": null
+  },
+  {
+   "raw": "subgroup",
+   "norm": "subgroup",
+   "start": 9.931795157957822,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "of",
+   "norm": "of",
+   "start": 1.245127550093457,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "the",
+   "norm": "the",
+   "start": 1.245127550093457,
+   "end": 10.655709760030732
+  },
+  {
+   "raw": "Han",
+   "norm": "Han",
+   "start": 10.655709760030732,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "Chinese",
+   "norm": "Chinese",
+   "start": 1.245127550093457,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "of",
+   "norm": "of",
+   "start": 1.245127550093457,
+   "end": 10.655709760030732
+  },
+  {
+   "raw": "Northern",
+   "norm": "Northern",
+   "start": 10.655709760030732,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "China.",
+   "norm": "China",
+   "start": 1.245127550093457,
+   "end": 2.9142313189804554
+  },
+  {
+   "raw": "In",
+   "norm": "In",
+   "start": 2.9142313189804554,
+   "end": 7.834313831990585
+  },
+  {
+   "raw": "Tai,",
+   "norm": "Tai",
+   "start": 7.834313831990585,
+   "end": 10.655709760030732
+  },
+  {
+   "raw": "Hakka",
+   "norm": "Hakka",
+   "start": 10.655709760030732,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "Chinese",
+   "norm": "Chinese",
+   "start": 1.245127550093457,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "is",
+   "norm": "is",
+   "start": 2.5840984280221164,
+   "end": 11.399688523961231
+  },
+  {
+   "raw": "named",
+   "norm": "named",
+   "start": 11.399688523961231,
+   "end": 11.399688523961231
+  },
+  {
+   "raw": "by",
+   "norm": "by",
+   "start": 11.399688523961231,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "the",
+   "norm": "the",
+   "start": 1.245127550093457,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "government",
+   "norm": "government",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "as",
+   "norm": "as",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "one",
+   "norm": "one",
+   "start": 2.5840984280221164,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "of",
+   "norm": "of",
+   "start": 1.245127550093457,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "the",
+   "norm": "the",
+   "start": 1.245127550093457,
+   "end": 12.14923295006156
+  },
+  {
+   "raw": "official",
+   "norm": "official",
+   "start": 12.14923295006156,
+   "end": 12.14923295006156
+  },
+  {
+   "raw": "languages.",
+   "norm": "languages",
+   "start": 12.14923295006156,
+   "end": 22.001041253097355
+  },
+  {
+   "raw": "Since",
+   "norm": "Since",
+   "start": 22.001041253097355,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "the",
+   "norm": "the",
+   "start": 1.245127550093457,
+   "end": 22.001041253097355
+  },
+  {
+   "raw": "1990s,",
+   "norm": "1990s",
+   "start": 22.001041253097355,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "as",
+   "norm": "as",
+   "start": 2.5840984280221164,
+   "end": 22.001041253097355
+  },
+  {
+   "raw": "Shanghai",
+   "norm": "Shanghai",
+   "start": 22.001041253097355,
+   "end": 22.001041253097355
+  },
+  {
+   "raw": "continues",
+   "norm": "continues",
+   "start": 22.001041253097355,
+   "end": 1.7566342731006444
+  },
+  {
+   "raw": "to",
+   "norm": "to",
+   "start": 1.7566342731006444,
+   "end": 22.001041253097355
+  },
+  {
+   "raw": "become",
+   "norm": "become",
+   "start": 22.001041253097355,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "an",
+   "norm": "an",
+   "start": 2.5840984280221164,
+   "end": 22.001041253097355
+  },
+  {
+   "raw": "economic",
+   "norm": "economic",
+   "start": 22.001041253097355,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "and",
+   "norm": "and",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "commercial",
+   "norm": "commercial",
+   "start": 2.5840984280221164,
+   "end": 23.10361278313212
+  },
+  {
+   "raw": "center",
+   "norm": "center",
+   "start": 23.10361278313212,
+   "end": 0.6149160601198673
+  },
+  {
+   "raw": "in",
+   "norm": "in",
+   "start": 0.6149160601198673,
+   "end": 23.10361278313212
+  },
+  {
+   "raw": "East",
+   "norm": "East",
+   "start": 23.10361278313212,
+   "end": 8.518329167971388
+  },
+  {
+   "raw": "Asia,",
+   "norm": "Asia",
+   "start": 8.518329167971388,
+   "end": 22.001041253097355
+  },
+  {
+   "raw": "Shanghaiese",
+   "norm": "Shanghaiese",
+   "start": 22.001041253097355,
+   "end": 8.518329167971388
+  },
+  {
+   "raw": "has",
+   "norm": "has",
+   "start": 8.518329167971388,
+   "end": 26.49510281905532
+  },
+  {
+   "raw": "been",
+   "norm": "been",
+   "start": 26.49510281905532,
+   "end": 26.49510281905532
+  },
+  {
+   "raw": "very",
+   "norm": "very",
+   "start": 26.49510281905532,
+   "end": 26.49510281905532
+  },
+  {
+   "raw": "popular",
+   "norm": "popular",
+   "start": 26.49510281905532,
+   "end": 26.49510281905532
+  },
+  {
+   "raw": "with",
+   "norm": "with",
+   "start": 26.49510281905532,
+   "end": 9.931795157957822
+  },
+  {
+   "raw": "people",
+   "norm": "people",
+   "start": 9.931795157957822,
+   "end": 26.49510281905532
+  },
+  {
+   "raw": "who",
+   "norm": "who",
+   "start": 26.49510281905532,
+   "end": 26.49510281905532
+  },
+  {
+   "raw": "want",
+   "norm": "want",
+   "start": 26.49510281905532,
+   "end": 1.7566342731006444
+  },
+  {
+   "raw": "to",
+   "norm": "to",
+   "start": 1.7566342731006444,
+   "end": 26.49510281905532
+  },
+  {
+   "raw": "work",
+   "norm": "work",
+   "start": 26.49510281905532,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "and",
+   "norm": "and",
+   "start": 2.5840984280221164,
+   "end": 26.49510281905532
+  },
+  {
+   "raw": "live",
+   "norm": "live",
+   "start": 26.49510281905532,
+   "end": 0.6149160601198673
+  },
+  {
+   "raw": "in",
+   "norm": "in",
+   "start": 0.6149160601198673,
+   "end": 22.001041253097355
+  },
+  {
+   "raw": "Shanghai.",
+   "norm": "Shanghai",
+   "start": 22.001041253097355,
+   "end": 8.518329167971388
+  },
+  {
+   "raw": "As",
+   "norm": "As",
+   "start": 8.518329167971388,
+   "end": 69.79148276592605
+  },
+  {
+   "raw": "a",
+   "norm": "a",
+   "start": null,
+   "end": null
+  },
+  {
+   "raw": "result,",
+   "norm": "result",
+   "start": 26.49510281905532,
+   "end": 2.9142313189804554
+  },
+  {
+   "raw": "many",
+   "norm": "many",
+   "start": 2.9142313189804554,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "Chinese",
+   "norm": "Chinese",
+   "start": 1.245127550093457,
+   "end": 9.931795157957822
+  },
+  {
+   "raw": "people",
+   "norm": "people",
+   "start": 9.931795157957822,
+   "end": 23.10361278313212
+  },
+  {
+   "raw": "can",
+   "norm": "can",
+   "start": 23.10361278313212,
+   "end": 26.49510281905532
+  },
+  {
+   "raw": "understand",
+   "norm": "understand",
+   "start": 26.49510281905532,
+   "end": 0.6149160601198673
+  },
+  {
+   "raw": "some",
+   "norm": "some",
+   "start": 0.6149160601198673,
+   "end": 26.49510281905532
+  },
+  {
+   "raw": "daily",
+   "norm": "daily",
+   "start": 26.49510281905532,
+   "end": 26.49510281905532
+  },
+  {
+   "raw": "expressions",
+   "norm": "expressions",
+   "start": 26.49510281905532,
+   "end": 0.6149160601198673
+  },
+  {
+   "raw": "in",
+   "norm": "in",
+   "start": 0.6149160601198673,
+   "end": 22.001041253097355
+  },
+  {
+   "raw": "Shanghaiese.",
+   "norm": "Shanghaiese",
+   "start": 22.001041253097355,
+   "end": 2.9142313189804554
+  },
+  {
+   "raw": "In",
+   "norm": "In",
+   "start": 2.9142313189804554,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "the",
+   "norm": "the",
+   "start": 1.245127550093457,
+   "end": 8.518329167971388
+  },
+  {
+   "raw": "South",
+   "norm": "South",
+   "start": 8.518329167971388,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "of",
+   "norm": "of",
+   "start": 1.245127550093457,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "China,",
+   "norm": "China",
+   "start": 1.245127550093457,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "it",
+   "norm": "it",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "is",
+   "norm": "is",
+   "start": 2.5840984280221164,
+   "end": 52.980558237060905
+  },
+  {
+   "raw": "said",
+   "norm": "said",
+   "start": 52.980558237060905,
+   "end": 52.980558237060905
+  },
+  {
+   "raw": "that",
+   "norm": "that",
+   "start": 52.980558237060905,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "the",
+   "norm": "the",
+   "start": 1.245127550093457,
+   "end": 52.980558237060905
+  },
+  {
+   "raw": "accent",
+   "norm": "accent",
+   "start": 52.980558237060905,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "is",
+   "norm": "is",
+   "start": 2.5840984280221164,
+   "end": 52.980558237060905
+  },
+  {
+   "raw": "different",
+   "norm": "different",
+   "start": 52.980558237060905,
+   "end": 52.980558237060905
+  },
+  {
+   "raw": "from",
+   "norm": "from",
+   "start": 52.980558237060905,
+   "end": 2.9142313189804554
+  },
+  {
+   "raw": "town",
+   "norm": "town",
+   "start": 2.9142313189804554,
+   "end": 1.7566342731006444
+  },
+  {
+   "raw": "to",
+   "norm": "to",
+   "start": 1.7566342731006444,
+   "end": 2.9142313189804554
+  },
+  {
+   "raw": "town",
+   "norm": "town",
+   "start": 2.9142313189804554,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "and",
+   "norm": "and",
+   "start": 2.5840984280221164,
+   "end": 52.980558237060905
+  },
+  {
+   "raw": "from",
+   "norm": "from",
+   "start": 52.980558237060905,
+   "end": 54.750396537128836
+  },
+  {
+   "raw": "village",
+   "norm": "village",
+   "start": 54.750396537128836,
+   "end": 1.7566342731006444
+  },
+  {
+   "raw": "to",
+   "norm": "to",
+   "start": 1.7566342731006444,
+   "end": 54.750396537128836
+  },
+  {
+   "raw": "village.",
+   "norm": "village",
+   "start": 54.750396537128836,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "Chinese",
+   "norm": "Chinese",
+   "start": 1.245127550093457,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "is",
+   "norm": "is",
+   "start": 2.5840984280221164,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "an",
+   "norm": "an",
+   "start": 2.5840984280221164,
+   "end": 8.518329167971388
+  },
+  {
+   "raw": "Asian",
+   "norm": "Asian",
+   "start": 8.518329167971388,
+   "end": 12.14923295006156
+  },
+  {
+   "raw": "language",
+   "norm": "language",
+   "start": 12.14923295006156,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "and",
+   "norm": "and",
+   "start": 2.5840984280221164,
+   "end": 8.518329167971388
+  },
+  {
+   "raw": "has",
+   "norm": "has",
+   "start": 8.518329167971388,
+   "end": 69.79148276592605
+  },
+  {
+   "raw": "a",
+   "norm": "a",
+   "start": null,
+   "end": null
+  },
+  {
+   "raw": "large",
+   "norm": "large",
+   "start": 58.1127401010599,
+   "end": 26.49510281905532
+  },
+  {
+   "raw": "population",
+   "norm": "population",
+   "start": 26.49510281905532,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "of",
+   "norm": "of",
+   "start": 1.245127550093457,
+   "end": 58.1127401010599
+  },
+  {
+   "raw": "native",
+   "norm": "native",
+   "start": 58.1127401010599,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "speakers.",
+   "norm": "speakers",
+   "start": 2.5840984280221164,
+   "end": 9.931795157957822
+  },
+  {
+   "raw": "The",
+   "norm": "The",
+   "start": 9.931795157957822,
+   "end": 2.9142313189804554
+  },
+  {
+   "raw": "country",
+   "norm": "country",
+   "start": 2.9142313189804554,
+   "end": 8.518329167971388
+  },
+  {
+   "raw": "has",
+   "norm": "has",
+   "start": 8.518329167971388,
+   "end": 69.79148276592605
+  },
+  {
+   "raw": "a",
+   "norm": "a",
+   "start": null,
+   "end": null
+  },
+  {
+   "raw": "vast",
+   "norm": "vast",
+   "start": 58.1127401010599,
+   "end": 58.1127401010599
+  },
+  {
+   "raw": "territory",
+   "norm": "territory",
+   "start": 58.1127401010599,
+   "end": 60.91282583400607
+  },
+  {
+   "raw": "which",
+   "norm": "which",
+   "start": 60.91282583400607,
+   "end": 60.91282583400607
+  },
+  {
+   "raw": "have",
+   "norm": "have",
+   "start": 60.91282583400607,
+   "end": 60.91282583400607
+  },
+  {
+   "raw": "given",
+   "norm": "given",
+   "start": 60.91282583400607,
+   "end": 60.91282583400607
+  },
+  {
+   "raw": "rise",
+   "norm": "rise",
+   "start": 60.91282583400607,
+   "end": 1.7566342731006444
+  },
+  {
+   "raw": "to",
+   "norm": "to",
+   "start": 1.7566342731006444,
+   "end": 69.79148276592605
+  },
+  {
+   "raw": "a",
+   "norm": "a",
+   "start": null,
+   "end": null
+  },
+  {
+   "raw": "large",
+   "norm": "large",
+   "start": 58.1127401010599,
+   "end": 60.91282583400607
+  },
+  {
+   "raw": "number",
+   "norm": "number",
+   "start": 60.91282583400607,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "of",
+   "norm": "of",
+   "start": 1.245127550093457,
+   "end": 60.91282583400607
+  },
+  {
+   "raw": "minority",
+   "norm": "minority",
+   "start": 60.91282583400607,
+   "end": 12.14923295006156
+  },
+  {
+   "raw": "languages",
+   "norm": "languages",
+   "start": 12.14923295006156,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "and",
+   "norm": "and",
+   "start": 2.5840984280221164,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "dialects.",
+   "norm": "dialects",
+   "start": 1.245127550093457,
+   "end": 9.931795157957822
+  },
+  {
+   "raw": "The",
+   "norm": "The",
+   "start": 9.931795157957822,
+   "end": 2.5840984280221164
+  },
+  {
+   "raw": "numerous",
+   "norm": "numerous",
+   "start": 2.5840984280221164,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "dialects",
+   "norm": "dialects",
+   "start": 1.245127550093457,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "of",
+   "norm": "of",
+   "start": 1.245127550093457,
+   "end": 1.245127550093457
+  },
+  {
+   "raw": "China,",
+   "norm": "China",
+   "start": 1.245127550093457,
+   "end": 69.79148276592605
+  },
+  {
+   "raw": "while",
+   "norm": "while",
+   "start": 69.79148276592605,
+   "end": 0.6149160601198673
+  },
+  {
+   "raw": "maybe",
+   "norm": "maybe",
+   "start": 0.6149160601198673,
+   "end": 69.79148276592605
+  },
+  {
+   "raw": "causing",
+   "norm": "causing",
+   "start": 69.79148276592605,
+   "end": 69.79148276592605
+  },
+  {
+   "raw": "a",
+   "norm": "a",
+   "start": null,
+   "end": null
+  },
+  {
+   "raw": "few",
+   "norm": "few",
+   "start": 69.79148276592605,
+   "end": 60.91282583400607
+  },
+  {
+   "raw": "minor",
+   "norm": "minor",
+   "start": 60.91282583400607,
+   "end": 69.79148276592605
+  }
+ ],
+ "annotations": {
+  "You": [
+   {
+    "char": "Y",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "may": [
+   {
+    "char": "m",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "y",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "be": [
+   {
+    "char": "b",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "interested": [
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "d",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "in": [
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "some": [
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "m",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "representative": [
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "p",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "v",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Chinese": [
+   {
+    "char": "C",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "dialects.": [
+   {
+    "char": "d",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ".",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "We'": [
+   {
+    "char": "W",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "'",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "ll": [
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "introduce": [
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "d",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "of": [
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "f",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "them": [
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "m",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "to": [
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "you.": [
+   {
+    "char": "y",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ".",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "First,": [
+   {
+    "char": "F",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ",",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Cantonese": [
+   {
+    "char": "C",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "is": [
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "common": [
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "m",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "m",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "and": [
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "d",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "influential": [
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "f",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Guangdong": [
+   {
+    "char": "G",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "d",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Province,": [
+   {
+    "char": "P",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "v",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ",",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Hong": [
+   {
+    "char": "H",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Kong": [
+   {
+    "char": "K",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Macau,": [
+   {
+    "char": "M",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ",",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "as": [
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "well": [
+   {
+    "char": "w",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "numerous": [
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "m",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Cantonese-": [
+   {
+    "char": "C",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "-",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "speaking": [
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "p",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "k",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "overseas": [
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "v",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "communities.": [
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "m",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "m",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ".",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "In": [
+   {
+    "char": "I",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "many": [
+   {
+    "char": "m",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "y",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "countries'": [
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "'",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Chinatowns,": [
+   {
+    "char": "C",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "w",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ",",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "there": [
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "are": [
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "emigrants, ,": [
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "m",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ",",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": " ",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ",",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "widely": [
+   {
+    "char": "w",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "d",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "y",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "spoken": [
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "p",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "k",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Fujian": [
+   {
+    "char": "F",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "j",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Tai": [
+   {
+    "char": "T",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Island": [
+   {
+    "char": "I",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "d",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "countries": [
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Southeast": [
+   {
+    "char": "S",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Asia,": [
+   {
+    "char": "A",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ",",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "such": [
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Singapore,": [
+   {
+    "char": "S",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "p",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ",",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Malaysia": [
+   {
+    "char": "M",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "y",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Indonesia.": [
+   {
+    "char": "I",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "d",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ".",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "The": [
+   {
+    "char": "T",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Hakka": [
+   {
+    "char": "H",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "k",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "k",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "people": [
+   {
+    "char": "p",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "p",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "believed": [
+   {
+    "char": "b",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "v",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "d",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "subgroup": [
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "b",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "p",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "the": [
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Han": [
+   {
+    "char": "H",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Northern": [
+   {
+    "char": "N",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "China.": [
+   {
+    "char": "C",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ".",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Tai,": [
+   {
+    "char": "T",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ",",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "named": [
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "m",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "d",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "by": [
+   {
+    "char": "b",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "y",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "government": [
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "v",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "m",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "one": [
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "official": [
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "f",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "f",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "languages.": [
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ".",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Since": [
+   {
+    "char": "S",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "1990s,": [
+   {
+    "char": "1",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "9",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "9",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "0",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ",",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Shanghai": [
+   {
+    "char": "S",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "continues": [
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "become": [
+   {
+    "char": "b",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "m",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "an": [
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "economic": [
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "m",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "commercial": [
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "m",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "m",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "center": [
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "East": [
+   {
+    "char": "E",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Shanghaiese": [
+   {
+    "char": "S",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "has": [
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "been": [
+   {
+    "char": "b",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "very": [
+   {
+    "char": "v",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "y",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "popular": [
+   {
+    "char": "p",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "p",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "with": [
+   {
+    "char": "w",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "who": [
+   {
+    "char": "w",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "want": [
+   {
+    "char": "w",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "work": [
+   {
+    "char": "w",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "k",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "live": [
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "v",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Shanghai.": [
+   {
+    "char": "S",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ".",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "As": [
+   {
+    "char": "A",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "result,": [
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ",",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "can": [
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "understand": [
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "d",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "d",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "daily": [
+   {
+    "char": "d",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "y",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "expressions": [
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "x",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "p",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Shanghaiese.": [
+   {
+    "char": "S",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ".",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "South": [
+   {
+    "char": "S",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "China,": [
+   {
+    "char": "C",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ",",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "it": [
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "said": [
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "d",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "that": [
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "accent": [
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "different": [
+   {
+    "char": "d",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "f",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "f",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "from": [
+   {
+    "char": "f",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "m",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "town": [
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "w",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "village": [
+   {
+    "char": "v",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "village.": [
+   {
+    "char": "v",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ".",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "Asian": [
+   {
+    "char": "A",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "language": [
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "large": [
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "population": [
+   {
+    "char": "p",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "p",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "native": [
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "v",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "speakers.": [
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "p",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "k",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": ".",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "country": [
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "y",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "vast": [
+   {
+    "char": "v",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "territory": [
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "y",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "which": [
+   {
+    "char": "w",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "have": [
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "v",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "given": [
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "v",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "rise": [
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "number": [
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "m",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "b",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "minority": [
+   {
+    "char": "m",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "y",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "languages": [
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "dialects": [
+   {
+    "char": "d",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "t",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "while": [
+   {
+    "char": "w",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "h",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "l",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "maybe": [
+   {
+    "char": "m",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "y",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "b",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "causing": [
+   {
+    "char": "c",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "a",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "u",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "s",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "g",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "few": [
+   {
+    "char": "f",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "e",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "w",
+    "py": null,
+    "punct": true
+   }
+  ],
+  "minor": [
+   {
+    "char": "m",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "i",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "n",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "o",
+    "py": null,
+    "punct": true
+   },
+   {
+    "char": "r",
+    "py": null,
+    "punct": true
+   }
+  ]
+ },
+ "vtt": {
+  "text": "WEBVTT\n\n1\n00:00:00.615 --> 00:00:01.615\nYou\n\n2\n00:00:00.615 --> 00:00:01.615\nmay\n\n3\n00:00:00.615 --> 00:00:01.615\nbe\n\n4\n00:00:00.615 --> 00:00:01.615\ninterested\n\n5\n00:00:00.615 --> 00:00:01.615\nin\n\n6\n00:00:00.615 --> 00:00:01.245\nsome\n\n7\n00:00:01.245 --> 00:00:02.245\nrepresentative\n\n8\n00:00:01.245 --> 00:00:02.245\nChinese\n\n9\n00:00:01.245 --> 00:00:02.245\ndialects.\n\n10\n00:00:01.245 --> 00:00:02.245\nWe'\n\n11\n00:00:01.245 --> 00:00:02.245\nll\n\n12\n00:00:01.245 --> 00:00:02.245\nintroduce\n\n13\n00:00:00.615 --> 00:00:01.245\nsome\n\n14\n00:00:01.245 --> 00:00:01.757\nof\n\n15\n00:00:01.757 --> 00:00:02.757\nthem\n\n16\n00:00:01.757 --> 00:00:02.757\nto\n\n17\n00:00:01.757 --> 00:00:02.584\nyou.\n\n18\n00:00:02.584 --> 00:00:03.584\nFirst,\n\n19\n00:00:02.584 --> 00:00:03.584\nCantonese\n\n20\n00:00:02.584 --> 00:00:03.584\nis\n\n21\n00:00:02.584 --> 00:00:03.584\ncommon\n\n22\n00:00:02.584 --> 00:00:03.584\nand\n\n23\n00:00:02.584 --> 00:00:03.584\ninfluential\n\n24\n00:00:00.615 --> 00:00:02.584\nin\n\n25\n00:00:02.584 --> 00:00:03.584\nGuangdong\n\n26\n00:00:02.584 --> 00:00:03.584\nProvince,\n\n27\n00:00:02.584 --> 00:00:03.584\nHong\n\n28\n00:00:02.584 --> 00:00:03.584\nKong\n\n29\n00:00:02.584 --> 00:00:03.584\nand\n\n30\n00:00:02.584 --> 00:00:03.584\nMacau,\n\n31\n00:00:02.584 --> 00:00:03.584\nas\n\n32\n00:00:02.584 --> 00:00:03.584\nwell\n\n33\n00:00:02.584 --> 00:00:03.584\nas\n\n34\n00:00:02.584 --> 00:00:03.584\nnumerous\n\n35\n00:00:02.584 --> 00:00:03.584\nCantonese-\n\n36\n00:00:02.584 --> 00:00:03.584\nspeaking\n\n37\n00:00:02.584 --> 00:00:03.584\noverseas\n\n38\n00:00:02.584 --> 00:00:02.914\ncommunities.\n\n39\n00:00:02.914 --> 00:00:03.914\nIn\n\n40\n00:00:02.914 --> 00:00:03.914\nmany\n\n41\n00:00:02.914 --> 00:00:03.914\ncountries'\n\n42\n00:00:01.245 --> 00:00:02.914\nChinatowns,\n\n43\n00:00:02.914 --> 00:00:03.914\nthere\n\n44\n00:00:02.914 --> 00:00:03.914\nare\n\n45\n00:00:02.914 --> 00:00:03.914\nmany\n\n46\n00:00:02.584 --> 00:00:02.914\nCantonese\n\n47\n00:00:02.914 --> 00:00:03.914\nemigrants, ,\n\n48\n00:00:02.584 --> 00:00:07.834\nis\n\n49\n00:00:07.834 --> 00:00:08.834\nwidely\n\n50\n00:00:07.834 --> 00:00:08.834\nspoken\n\n51\n00:00:00.615 --> 00:00:07.834\nin\n\n52\n00:00:07.834 --> 00:00:08.834\nFujian\n\n53\n00:00:02.584 --> 00:00:07.834\nProvince,\n\n54\n00:00:07.834 --> 00:00:08.834\nTai\n\n55\n00:00:07.834 --> 00:00:08.834\nIsland\n\n56\n00:00:02.584 --> 00:00:03.584\nand\n\n57\n00:00:00.615 --> 00:00:02.914\nsome\n\n58\n00:00:02.914 --> 00:00:03.914\ncountries\n\n59\n00:00:00.615 --> 00:00:08.518\nin\n\n60\n00:00:08.518 --> 00:00:09.518\nSoutheast\n\n61\n00:00:08.518 --> 00:00:09.518\nAsia,\n\n62\n00:00:08.518 --> 00:00:09.518\nsuch\n\n63\n00:00:02.584 --> 00:00:09.221\nas\n\n64\n00:00:09.221 --> 00:00:10.221\nSingapore,\n\n65\n00:00:09.221 --> 00:00:10.221\nMalaysia\n\n66\n00:00:02.584 --> 00:00:09.221\nand\n\n67\n00:00:09.221 --> 00:00:09.932\nIndonesia.\n\n68\n00:00:09.932 --> 00:00:10.656\nThe\n\n69\n00:00:10.656 --> 00:00:11.656\nHakka\n\n70\n00:00:09.932 --> 00:00:10.932\npeople\n\n71\n00:00:02.914 --> 00:00:09.932\nare\n\n72\n00:00:09.932 --> 00:00:10.932\nbelieved\n\n73\n00:00:01.757 --> 00:00:02.757\nto\n\n74\n00:00:00.615 --> 00:01:09.791\nbe\n\n76\n00:00:09.932 --> 00:00:10.932\nsubgroup\n\n77\n00:00:01.245 --> 00:00:02.245\nof\n\n78\n00:00:01.245 --> 00:00:10.656\nthe\n\n79\n00:00:10.656 --> 00:00:11.656\nHan\n\n80\n00:00:01.245 --> 00:00:02.245\nChinese\n\n81\n00:00:01.245 --> 00:00:10.656\nof\n\n82\n00:00:10.656 --> 00:00:11.656\nNorthern\n\n83\n00:00:01.245 --> 00:00:02.914\nChina.\n\n84\n00:00:02.914 --> 00:00:07.834\nIn\n\n85\n00:00:07.834 --> 00:00:10.656\nTai,\n\n86\n00:00:10.656 --> 00:00:11.656\nHakka\n\n87\n00:00:01.245 --> 00:00:02.584\nChinese\n\n88\n00:00:02.584 --> 00:00:11.400\nis\n\n89\n00:00:11.400 --> 00:00:12.400\nnamed\n\n90\n00:00:11.400 --> 00:00:12.400\nby\n\n91\n00:00:01.245 --> 00:00:02.584\nthe\n\n92\n00:00:02.584 --> 00:00:03.584\ngovernment\n\n93\n00:00:02.584 --> 00:00:03.584\nas\n\n94\n00:00:02.584 --> 00:00:03.584\none\n\n95\n00:00:01.245 --> 00:00:02.245\nof\n\n96\n00:00:01.245 --> 00:00:12.149\nthe\n\n97\n00:00:12.149 --> 00:00:13.149\nofficial\n\n98\n00:00:12.149 --> 00:00:22.001\nlanguages.\n\n99\n00:00:22.001 --> 00:00:23.001\nSince\n\n100\n00:00:01.245 --> 00:00:22.001\nthe\n\n101\n00:00:22.001 --> 00:00:23.001\n1990s,\n\n102\n00:00:02.584 --> 00:00:22.001\nas\n\n103\n00:00:22.001 --> 00:00:23.001\nShanghai\n\n104\n00:00:22.001 --> 00:00:23.001\ncontinues\n\n105\n00:00:01.757 --> 00:00:22.001\nto\n\n106\n00:00:22.001 --> 00:00:23.001\nbecome\n\n107\n00:00:02.584 --> 00:00:22.001\nan\n\n108\n00:00:22.001 --> 00:00:23.001\neconomic\n\n109\n00:00:02.584 --> 00:00:03.584\nand\n\n110\n00:00:02.584 --> 00:00:23.104\ncommercial\n\n111\n00:00:23.104 --> 00:00:24.104\ncenter\n\n112\n00:00:00.615 --> 00:00:23.104\nin\n\n113\n00:00:23.104 --> 00:00:24.104\nEast\n\n114\n00:00:08.518 --> 00:00:22.001\nAsia,\n\n115\n00:00:22.001 --> 00:00:23.001\nShanghaiese\n\n116\n00:00:08.518 --> 00:00:26.495\nhas\n\n117\n00:00:26.495 --> 00:00:27.495\nbeen\n\n118\n00:00:26.495 --> 00:00:27.495\nvery\n\n119\n00:00:26.495 --> 00:00:27.495\npopular\n\n120\n00:00:26.495 --> 00:00:27.495\nwith\n\n121\n00:00:09.932 --> 00:00:26.495\npeople\n\n122\n00:00:26.495 --> 00:00:27.495\nwho\n\n123\n00:00:26.495 --> 00:00:27.495\nwant\n\n124\n00:00:01.757 --> 00:00:26.495\nto\n\n125\n00:00:26.495 --> 00:00:27.495\nwork\n\n126\n00:00:02.584 --> 00:00:26.495\nand\n\n127\n00:00:26.495 --> 00:00:27.495\nlive\n\n128\n00:00:00.615 --> 00:00:22.001\nin\n\n129\n00:00:22.001 --> 00:00:23.001\nShanghai.\n\n130\n00:00:08.518 --> 00:01:09.791\nAs\n\n132\n00:00:26.495 --> 00:00:27.495\nresult,\n\n133\n00:00:02.914 --> 00:00:03.914\nmany\n\n134\n00:00:01.245 --> 00:00:09.932\nChinese\n\n135\n00:00:09.932 --> 00:00:23.104\npeople\n\n136\n00:00:23.104 --> 00:00:26.495\ncan\n\n137\n00:00:26.495 --> 00:00:27.495\nunderstand\n\n138\n00:00:00.615 --> 00:00:26.495\nsome\n\n139\n00:00:26.495 --> 00:00:27.495\ndaily\n\n140\n00:00:26.495 --> 00:00:27.495\nexpressions\n\n141\n00:00:00.615 --> 00:00:22.001\nin\n\n142\n00:00:22.001 --> 00:00:23.001\nShanghaiese.\n\n143\n00:00:02.914 --> 00:00:03.914\nIn\n\n144\n00:00:01.245 --> 00:00:08.518\nthe\n\n145\n00:00:08.518 --> 00:00:09.518\nSouth\n\n146\n00:00:01.245 --> 00:00:02.245\nof\n\n147\n00:00:01.245 --> 00:00:02.584\nChina,\n\n148\n00:00:02.584 --> 00:00:03.584\nit\n\n149\n00:00:02.584 --> 00:00:52.981\nis\n\n150\n00:00:52.981 --> 00:00:53.981\nsaid\n\n151\n00:00:52.981 --> 00:00:53.981\nthat\n\n152\n00:00:01.245 --> 00:00:52.981\nthe\n\n153\n00:00:52.981 --> 00:00:53.981\naccent\n\n154\n00:00:02.584 --> 00:00:52.981\nis\n\n155\n00:00:52.981 --> 00:00:53.981\ndifferent\n\n156\n00:00:52.981 --> 00:00:53.981\nfrom\n\n157\n00:00:02.914 --> 00:00:03.914\ntown\n\n158\n00:00:01.757 --> 00:00:02.914\nto\n\n159\n00:00:02.914 --> 00:00:03.914\ntown\n\n160\n00:00:02.584 --> 00:00:52.981\nand\n\n161\n00:00:52.981 --> 00:00:54.750\nfrom\n\n162\n00:00:54.750 --> 00:00:55.750\nvillage\n\n163\n00:00:01.757 --> 00:00:54.750\nto\n\n164\n00:00:54.750 --> 00:00:55.750\nvillage.\n\n165\n00:00:01.245 --> 00:00:02.584\nChinese\n\n166\n00:00:02.584 --> 00:00:03.584\nis\n\n167\n00:00:02.584 --> 00:00:08.518\nan\n\n168\n00:00:08.518 --> 00:00:12.149\nAsian\n\n169\n00:00:12.149 --> 00:00:13.149\nlanguage\n\n170\n00:00:02.584 --> 00:00:08.518\nand\n\n171\n00:00:08.518 --> 00:01:09.791\nhas\n\n173\n00:00:58.113 --> 00:00:59.113\nlarge\n\n174\n00:00:26.495 --> 00:00:27.495\npopulation\n\n175\n00:00:01.245 --> 00:00:58.113\nof\n\n176\n00:00:58.113 --> 00:00:59.113\nnative\n\n177\n00:00:02.584 --> 00:00:09.932\nspeakers.\n\n178\n00:00:09.932 --> 00:00:10.932\nThe\n\n179\n00:00:02.914 --> 00:00:08.518\ncountry\n\n180\n00:00:08.518 --> 00:01:09.791\nhas\n\n182\n00:00:58.113 --> 00:00:59.113\nvast\n\n183\n00:00:58.113 --> 00:01:00.913\nterritory\n\n184\n00:01:00.913 --> 00:01:01.913\nwhich\n\n185\n00:01:00.913 --> 00:01:01.913\nhave\n\n186\n00:01:00.913 --> 00:01:01.913\ngiven\n\n187\n00:01:00.913 --> 00:01:01.913\nrise\n\n188\n00:00:01.757 --> 00:01:09.791\nto\n\n190\n00:00:58.113 --> 00:01:00.913\nlarge\n\n191\n00:01:00.913 --> 00:01:01.913\nnumber\n\n192\n00:00:01.245 --> 00:01:00.913\nof\n\n193\n00:01:00.913 --> 00:01:01.913\nminority\n\n194\n00:00:12.149 --> 00:00:13.149\nlanguages\n\n195\n00:00:02.584 --> 00:00:03.584\nand\n\n196\n00:00:01.245 --> 00:00:09.932\ndialects.\n\n197\n00:00:09.932 --> 00:00:10.932\nThe\n\n198\n00:00:02.584 --> 00:00:03.584\nnumerous\n\n199\n00:00:01.245 --> 00:00:02.245\ndialects\n\n200\n00:00:01.245 --> 00:00:02.245\nof\n\n201\n00:00:01.245 --> 00:01:09.791\nChina,\n\n202\n00:01:09.791 --> 00:01:10.791\nwhile\n\n203\n00:00:00.615 --> 00:01:09.791\nmaybe\n\n204\n00:01:09.791 --> 00:01:10.791\ncausing\n\n206\n00:01:09.791 --> 00:01:10.791\nfew\n\n207\n00:01:00.913 --> 00:01:09.791\nminor\n",
+  "phonetic": "WEBVTT\n\n1\n00:00:00.615 --> 00:00:01.615\nYou\n\n2\n00:00:00.615 --> 00:00:01.615\nmay\n\n3\n00:00:00.615 --> 00:00:01.615\nbe\n\n4\n00:00:00.615 --> 00:00:01.615\ninterested\n\n5\n00:00:00.615 --> 00:00:01.615\nin\n\n6\n00:00:00.615 --> 00:00:01.245\nsome\n\n7\n00:00:01.245 --> 00:00:02.245\nrepresentative\n\n8\n00:00:01.245 --> 00:00:02.245\nChinese\n\n9\n00:00:01.245 --> 00:00:02.245\ndialects\n\n10\n00:00:01.245 --> 00:00:02.245\nWe\n\n11\n00:00:01.245 --> 00:00:02.245\nll\n\n12\n00:00:01.245 --> 00:00:02.245\nintroduce\n\n13\n00:00:00.615 --> 00:00:01.245\nsome\n\n14\n00:00:01.245 --> 00:00:01.757\nof\n\n15\n00:00:01.757 --> 00:00:02.757\nthem\n\n16\n00:00:01.757 --> 00:00:02.757\nto\n\n17\n00:00:01.757 --> 00:00:02.584\nyou\n\n18\n00:00:02.584 --> 00:00:03.584\nFirst\n\n19\n00:00:02.584 --> 00:00:03.584\nCantonese\n\n20\n00:00:02.584 --> 00:00:03.584\nis\n\n21\n00:00:02.584 --> 00:00:03.584\ncommon\n\n22\n00:00:02.584 --> 00:00:03.584\nand\n\n23\n00:00:02.584 --> 00:00:03.584\ninfluential\n\n24\n00:00:00.615 --> 00:00:02.584\nin\n\n25\n00:00:02.584 --> 00:00:03.584\nGuangdong\n\n26\n00:00:02.584 --> 00:00:03.584\nProvince\n\n27\n00:00:02.584 --> 00:00:03.584\nHong\n\n28\n00:00:02.584 --> 00:00:03.584\nKong\n\n29\n00:00:02.584 --> 00:00:03.584\nand\n\n30\n00:00:02.584 --> 00:00:03.584\nMacau\n\n31\n00:00:02.584 --> 00:00:03.584\nas\n\n32\n00:00:02.584 --> 00:00:03.584\nwell\n\n33\n00:00:02.584 --> 00:00:03.584\nas\n\n34\n00:00:02.584 --> 00:00:03.584\nnumerous\n\n35\n00:00:02.584 --> 00:00:03.584\nCantonese\n\n36\n00:00:02.584 --> 00:00:03.584\nspeaking\n\n37\n00:00:02.584 --> 00:00:03.584\noverseas\n\n38\n00:00:02.584 --> 00:00:02.914\ncommunities\n\n39\n00:00:02.914 --> 00:00:03.914\nIn\n\n40\n00:00:02.914 --> 00:00:03.914\nmany\n\n41\n00:00:02.914 --> 00:00:03.914\ncountries\n\n42\n00:00:01.245 --> 00:00:02.914\nChinatowns\n\n43\n00:00:02.914 --> 00:00:03.914\nthere\n\n44\n00:00:02.914 --> 00:00:03.914\nare\n\n45\n00:00:02.914 --> 00:00:03.914\nmany\n\n46\n00:00:02.584 --> 00:00:02.914\nCantonese\n\n47\n00:00:02.914 --> 00:00:03.914\nemigrants\n\n48\n00:00:02.584 --> 00:00:07.834\nis\n\n49\n00:00:07.834 --> 00:00:08.834\nwidely\n\n50\n00:00:07.834 --> 00:00:08.834\nspoken\n\n51\n00:00:00.615 --> 00:00:07.834\nin\n\n52\n00:00:07.834 --> 00:00:08.834\nFujian\n\n53\n00:00:02.584 --> 00:00:07.834\nProvince\n\n54\n00:00:07.834 --> 00:00:08.834\nTai\n\n55\n00:00:07.834 --> 00:00:08.834\nIsland\n\n56\n00:00:02.584 --> 00:00:03.584\nand\n\n57\n00:00:00.615 --> 00:00:02.914\nsome\n\n58\n00:00:02.914 --> 00:00:03.914\ncountries\n\n59\n00:00:00.615 --> 00:00:08.518\nin\n\n60\n00:00:08.518 --> 00:00:09.518\nSoutheast\n\n61\n00:00:08.518 --> 00:00:09.518\nAsia\n\n62\n00:00:08.518 --> 00:00:09.518\nsuch\n\n63\n00:00:02.584 --> 00:00:09.221\nas\n\n64\n00:00:09.221 --> 00:00:10.221\nSingapore\n\n65\n00:00:09.221 --> 00:00:10.221\nMalaysia\n\n66\n00:00:02.584 --> 00:00:09.221\nand\n\n67\n00:00:09.221 --> 00:00:09.932\nIndonesia\n\n68\n00:00:09.932 --> 00:00:10.656\nThe\n\n69\n00:00:10.656 --> 00:00:11.656\nHakka\n\n70\n00:00:09.932 --> 00:00:10.932\npeople\n\n71\n00:00:02.914 --> 00:00:09.932\nare\n\n72\n00:00:09.932 --> 00:00:10.932\nbelieved\n\n73\n00:00:01.757 --> 00:00:02.757\nto\n\n74\n00:00:00.615 --> 00:01:09.791\nbe\n\n76\n00:00:09.932 --> 00:00:10.932\nsubgroup\n\n77\n00:00:01.245 --> 00:00:02.245\nof\n\n78\n00:00:01.245 --> 00:00:10.656\nthe\n\n79\n00:00:10.656 --> 00:00:11.656\nHan\n\n80\n00:00:01.245 --> 00:00:02.245\nChinese\n\n81\n00:00:01.245 --> 00:00:10.656\nof\n\n82\n00:00:10.656 --> 00:00:11.656\nNorthern\n\n83\n00:00:01.245 --> 00:00:02.914\nChina\n\n84\n00:00:02.914 --> 00:00:07.834\nIn\n\n85\n00:00:07.834 --> 00:00:10.656\nTai\n\n86\n00:00:10.656 --> 00:00:11.656\nHakka\n\n87\n00:00:01.245 --> 00:00:02.584\nChinese\n\n88\n00:00:02.584 --> 00:00:11.400\nis\n\n89\n00:00:11.400 --> 00:00:12.400\nnamed\n\n90\n00:00:11.400 --> 00:00:12.400\nby\n\n91\n00:00:01.245 --> 00:00:02.584\nthe\n\n92\n00:00:02.584 --> 00:00:03.584\ngovernment\n\n93\n00:00:02.584 --> 00:00:03.584\nas\n\n94\n00:00:02.584 --> 00:00:03.584\none\n\n95\n00:00:01.245 --> 00:00:02.245\nof\n\n96\n00:00:01.245 --> 00:00:12.149\nthe\n\n97\n00:00:12.149 --> 00:00:13.149\nofficial\n\n98\n00:00:12.149 --> 00:00:22.001\nlanguages\n\n99\n00:00:22.001 --> 00:00:23.001\nSince\n\n100\n00:00:01.245 --> 00:00:22.001\nthe\n\n101\n00:00:22.001 --> 00:00:23.001\n1990s\n\n102\n00:00:02.584 --> 00:00:22.001\nas\n\n103\n00:00:22.001 --> 00:00:23.001\nShanghai\n\n104\n00:00:22.001 --> 00:00:23.001\ncontinues\n\n105\n00:00:01.757 --> 00:00:22.001\nto\n\n106\n00:00:22.001 --> 00:00:23.001\nbecome\n\n107\n00:00:02.584 --> 00:00:22.001\nan\n\n108\n00:00:22.001 --> 00:00:23.001\neconomic\n\n109\n00:00:02.584 --> 00:00:03.584\nand\n\n110\n00:00:02.584 --> 00:00:23.104\ncommercial\n\n111\n00:00:23.104 --> 00:00:24.104\ncenter\n\n112\n00:00:00.615 --> 00:00:23.104\nin\n\n113\n00:00:23.104 --> 00:00:24.104\nEast\n\n114\n00:00:08.518 --> 00:00:22.001\nAsia\n\n115\n00:00:22.001 --> 00:00:23.001\nShanghaiese\n\n116\n00:00:08.518 --> 00:00:26.495\nhas\n\n117\n00:00:26.495 --> 00:00:27.495\nbeen\n\n118\n00:00:26.495 --> 00:00:27.495\nvery\n\n119\n00:00:26.495 --> 00:00:27.495\npopular\n\n120\n00:00:26.495 --> 00:00:27.495\nwith\n\n121\n00:00:09.932 --> 00:00:26.495\npeople\n\n122\n00:00:26.495 --> 00:00:27.495\nwho\n\n123\n00:00:26.495 --> 00:00:27.495\nwant\n\n124\n00:00:01.757 --> 00:00:26.495\nto\n\n125\n00:00:26.495 --> 00:00:27.495\nwork\n\n126\n00:00:02.584 --> 00:00:26.495\nand\n\n127\n00:00:26.495 --> 00:00:27.495\nlive\n\n128\n00:00:00.615 --> 00:00:22.001\nin\n\n129\n00:00:22.001 --> 00:00:23.001\nShanghai\n\n130\n00:00:08.518 --> 00:01:09.791\nAs\n\n132\n00:00:26.495 --> 00:00:27.495\nresult\n\n133\n00:00:02.914 --> 00:00:03.914\nmany\n\n134\n00:00:01.245 --> 00:00:09.932\nChinese\n\n135\n00:00:09.932 --> 00:00:23.104\npeople\n\n136\n00:00:23.104 --> 00:00:26.495\ncan\n\n137\n00:00:26.495 --> 00:00:27.495\nunderstand\n\n138\n00:00:00.615 --> 00:00:26.495\nsome\n\n139\n00:00:26.495 --> 00:00:27.495\ndaily\n\n140\n00:00:26.495 --> 00:00:27.495\nexpressions\n\n141\n00:00:00.615 --> 00:00:22.001\nin\n\n142\n00:00:22.001 --> 00:00:23.001\nShanghaiese\n\n143\n00:00:02.914 --> 00:00:03.914\nIn\n\n144\n00:00:01.245 --> 00:00:08.518\nthe\n\n145\n00:00:08.518 --> 00:00:09.518\nSouth\n\n146\n00:00:01.245 --> 00:00:02.245\nof\n\n147\n00:00:01.245 --> 00:00:02.584\nChina\n\n148\n00:00:02.584 --> 00:00:03.584\nit\n\n149\n00:00:02.584 --> 00:00:52.981\nis\n\n150\n00:00:52.981 --> 00:00:53.981\nsaid\n\n151\n00:00:52.981 --> 00:00:53.981\nthat\n\n152\n00:00:01.245 --> 00:00:52.981\nthe\n\n153\n00:00:52.981 --> 00:00:53.981\naccent\n\n154\n00:00:02.584 --> 00:00:52.981\nis\n\n155\n00:00:52.981 --> 00:00:53.981\ndifferent\n\n156\n00:00:52.981 --> 00:00:53.981\nfrom\n\n157\n00:00:02.914 --> 00:00:03.914\ntown\n\n158\n00:00:01.757 --> 00:00:02.914\nto\n\n159\n00:00:02.914 --> 00:00:03.914\ntown\n\n160\n00:00:02.584 --> 00:00:52.981\nand\n\n161\n00:00:52.981 --> 00:00:54.750\nfrom\n\n162\n00:00:54.750 --> 00:00:55.750\nvillage\n\n163\n00:00:01.757 --> 00:00:54.750\nto\n\n164\n00:00:54.750 --> 00:00:55.750\nvillage\n\n165\n00:00:01.245 --> 00:00:02.584\nChinese\n\n166\n00:00:02.584 --> 00:00:03.584\nis\n\n167\n00:00:02.584 --> 00:00:08.518\nan\n\n168\n00:00:08.518 --> 00:00:12.149\nAsian\n\n169\n00:00:12.149 --> 00:00:13.149\nlanguage\n\n170\n00:00:02.584 --> 00:00:08.518\nand\n\n171\n00:00:08.518 --> 00:01:09.791\nhas\n\n173\n00:00:58.113 --> 00:00:59.113\nlarge\n\n174\n00:00:26.495 --> 00:00:27.495\npopulation\n\n175\n00:00:01.245 --> 00:00:58.113\nof\n\n176\n00:00:58.113 --> 00:00:59.113\nnative\n\n177\n00:00:02.584 --> 00:00:09.932\nspeakers\n\n178\n00:00:09.932 --> 00:00:10.932\nThe\n\n179\n00:00:02.914 --> 00:00:08.518\ncountry\n\n180\n00:00:08.518 --> 00:01:09.791\nhas\n\n182\n00:00:58.113 --> 00:00:59.113\nvast\n\n183\n00:00:58.113 --> 00:01:00.913\nterritory\n\n184\n00:01:00.913 --> 00:01:01.913\nwhich\n\n185\n00:01:00.913 --> 00:01:01.913\nhave\n\n186\n00:01:00.913 --> 00:01:01.913\ngiven\n\n187\n00:01:00.913 --> 00:01:01.913\nrise\n\n188\n00:00:01.757 --> 00:01:09.791\nto\n\n190\n00:00:58.113 --> 00:01:00.913\nlarge\n\n191\n00:01:00.913 --> 00:01:01.913\nnumber\n\n192\n00:00:01.245 --> 00:01:00.913\nof\n\n193\n00:01:00.913 --> 00:01:01.913\nminority\n\n194\n00:00:12.149 --> 00:00:13.149\nlanguages\n\n195\n00:00:02.584 --> 00:00:03.584\nand\n\n196\n00:00:01.245 --> 00:00:09.932\ndialects\n\n197\n00:00:09.932 --> 00:00:10.932\nThe\n\n198\n00:00:02.584 --> 00:00:03.584\nnumerous\n\n199\n00:00:01.245 --> 00:00:02.245\ndialects\n\n200\n00:00:01.245 --> 00:00:02.245\nof\n\n201\n00:00:01.245 --> 00:01:09.791\nChina\n\n202\n00:01:09.791 --> 00:01:10.791\nwhile\n\n203\n00:00:00.615 --> 00:01:09.791\nmaybe\n\n204\n00:01:09.791 --> 00:01:10.791\ncausing\n\n206\n00:01:09.791 --> 00:01:10.791\nfew\n\n207\n00:01:00.913 --> 00:01:09.791\nminor\n"
+ },
+ "registry_hits": []
+}

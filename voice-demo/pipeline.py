@@ -87,15 +87,20 @@ RECORDINGS = [
 ]
 
 POSTEDIT_SYSTEM = (
-    "你是语音转写的后编辑员。输入是 8403 语音识别对一段中文录音的转写"
-    "（赵元任朗读，常州口音，含吟诵示范）。同一跳双出两条产物："
-    "① 后编辑：按近音原则修正明显的听写错误——专名、地名、诗句、"
-    "人名、常用语。纪律三条：只改有上下文依据或近音依据的处（近音"
-    "即声母、韵母相近而声调可异）；无把握处保持原文；不增删内容不改"
-    "语序。② 英译：把后编辑后的全文译成英文，按义群完整处断句，"
-    "专名取通行英译（常州 Changzhou、中庸 The Doctrine of the Mean 类），"
-    "不加注不解释。输出严格 JSON（无其它文字、无代码围栏）："
-    "{\"postedit\": \"后编辑全文\", \"translation\": \"英文译文\"}"
+    "你是语音转写的后编辑员。输入是 8403 语音识别对一段录音的转写"
+    "（赵元任朗读，常州口音，含吟诵示范；录音可能含英文导语，输入"
+    "可能是中文、英文或混合）。按近音原则修正明显的听写错误——专名、"
+    "地名、诗句、人名、常用语。纪律三条：只改有上下文依据或近音依据"
+    "的处（近音即声母、韵母相近而声调可异）；无把握处保持原文；不增"
+    "删内容不改语序。输入已是通顺文本时原样保留。只输出后编辑后的"
+    "全文本身，不加任何标注、引语、翻译或解释。"
+)
+
+TRANSLATE_SYSTEM = (
+    "把输入译成英文：中文部分译出，已是英文的部分原样保留。按义群"
+    "完整处断句，专名取通行英译（常州 Changzhou、中庸 The Doctrine of"
+    " the Mean 类），不加注不解释。只输出英文译文本身，不加任何标注"
+    "或解释。"
 )
 
 PUNCT = re.compile(r"[，。！？；：、…·「」（）《》\s,\.!\?;:\"'()\-—~]+")
@@ -391,8 +396,12 @@ def build_timeline(asr_text: str, postedit_text: str, partials: list,
     for seg in segs:
         if seg["end"] and seg["end"] > last:
             last = seg["end"]
+    scale = 1.0
     if last > 0 and audio_dur > 0:
         scale = audio_dur / last
+        import sys as _sys
+        print(f"[timeline] n={len(segs)} last_end={last:.1f}s "
+              f"audio={audio_dur:.1f}s scale={scale:.4f}", file=_sys.stderr)
         for seg in segs:
             if seg["start"] is not None:
                 seg["start"] = round(seg["start"] * scale, 3)
@@ -564,25 +573,6 @@ def match_registry(reg: dict, asr_text: str, postedit_text: str,
     return hits
 
 
-def _parse_dual_output(raw: str) -> tuple[str, str]:
-    """双出 JSON 解析（容错：剥代码围栏；解不开时先抢救 postedit 字段
-    开头段——模型尾段退化为重复逗号/截断时纠正后原文仍可用；再退为
-    全文作后编辑、译文空——不编造）。"""
-    s = raw.strip()
-    if s.startswith("```"):
-        s = re.sub(r"^```\w*\n|\n```$", "", s)
-    try:
-        obj = json.loads(s)
-        return (str(obj.get("postedit") or "").strip(),
-                str(obj.get("translation") or "").strip())
-    except Exception:
-        pass
-    m = re.search(r'"postedit"\s*:\s*"([^"]*)"', s)
-    if m and len(m.group(1).strip()) > 20:
-        print(f"[postedit] 双出 JSON 破损，抢救 postedit 字段开头段 "
-              f"({len(m.group(1))} 字)，译文缺失", file=sys.stderr)
-        return m.group(1).strip(), ""
-    return raw.strip(), ""
 
 
 def _slow_gate_select(llm_base: str, model: str, text: str,
@@ -647,8 +637,11 @@ def run_recording(rec: dict, data_dir: Path, asr_base: str, llm_base: str,
     timings["asr_stream_ms"] = stream_ms
     timings["asr_partial_count"] = len(partials)
 
-    # 3) 8100 后编辑（关思考——2026-12-18 工程约定）；同一跳双出
-    # （§10.1 单推理双消费者：纠正后原文 + 英译）
+    # 3) 8100 后编辑（关思考——2026-12-18 工程约定）＋英译跳。
+    # 双出拆为两跳纯文本产出（§10.1 单推理双消费者的批式替身）：
+    # 单跳 JSON 在 4bit 量化下偶发退化为重复串/英文散文（方言跑
+    # 实测），拆跳后各跳只要求纯文本，无 JSON 可破；真源＝8405 的
+    # 单推理双消费者。
     t0 = time.perf_counter()
     r = _post_json(f"{llm_base}/v1/chat/completions", {
         "model": model,
@@ -660,11 +653,29 @@ def run_recording(rec: dict, data_dir: Path, asr_base: str, llm_base: str,
         "max_tokens": 2600,
         "chat_template_kwargs": {"enable_thinking": False},
     }, timeout=300)
-    raw_out = (r["choices"][0]["message"].get("content") or "").strip()
-    postedit_text, translation = _parse_dual_output(raw_out)
+    postedit_text = (r["choices"][0]["message"].get("content") or "").strip()
     timings["postedit_ms"] = round((time.perf_counter() - t0) * 1000, 1)
     if not postedit_text:
         postedit_text = asr_text  # 后编辑空转如实标注，不编造
+
+    # 3b) 英译跳（从后编辑文本译出，义群级断句）
+    t0 = time.perf_counter()
+    translation = ""
+    try:
+        r = _post_json(f"{llm_base}/v1/chat/completions", {
+            "model": model,
+            "messages": [
+                {"role": "system", "content": TRANSLATE_SYSTEM},
+                {"role": "user", "content": postedit_text},
+            ],
+            "temperature": 0,
+            "max_tokens": 2600,
+            "chat_template_kwargs": {"enable_thinking": False},
+        }, timeout=300)
+        translation = (r["choices"][0]["message"].get("content") or "").strip()
+    except Exception:
+        translation = ""  # 翻译缺失是缺憾，编造译文不是
+    timings["translate_ms"] = round((time.perf_counter() - t0) * 1000, 1)
 
     # 4) 回环核验
     t0 = time.perf_counter()
@@ -729,6 +740,9 @@ def run_recording(rec: dict, data_dir: Path, asr_base: str, llm_base: str,
         "postedit_text": postedit_text,
         "translation": translation,
         "verify": v,
+        "timeline": [{"asr_raw": s["asr_raw"], "raw": s["raw"],
+                      "start": s["start"], "end": s["end"]} for s in timeline],
+        "partial_arrivals": [round(a, 2) for _, _, a in partials],
         "frames": frames,
         "select_gate": {"快闸候选": fast_cands,
                         "慢闸选注": slow["sel"],

@@ -104,7 +104,7 @@ demo 在念书课录音上实演设计正典的全部能力（主人 12-18 范�
 |---|---|---|
 | 8405 帧流（契约 11.2 唯一南向入口） | 演示页直调 8403/8100 的管道自产 frames（demo 例外，生产惯例只调 8405） | 8405 帧流；页面零改接（数据层同契约 11.3 字段） |
 | 8403 段级置信度（契约 11.3 一期埋点） | 帧的 `confidence` 字段 fixture（按核验状态映射：直通 0.97 / 通过 0.92 / 待核 0.35） | 8403 partial 帧 confidence 字段 |
-| 8403 ASR 供给方（演示期） | 8407 侧车（与 8403 同形同模型，钉 GPU1；演示期 8403 被 8100 的 21GB 池挤在 GPU0 余量不足重载失败，8403 不重启不挪位） | 8403 生产侧车（GPU0 显存宽裕后改回） |
+| 8403 ASR 供给方（演示期） | 8407 侧车备用（asr_sidecar_start.sh，钉 GPU1，与 8403 同形同模型；GPU0 余量紧致 8403 重载失败时启用） | 8403 生产侧车（缺省位） |
 | 338 快闸（LOP3 零显存选注门） | 音系词表命中近似（phonology.json 字面命中） | 338 阶段③ LOP3 分类器（快判定层第二对口落点） |
 | 慢闸 LLM 选注（⟦annotate⟧ 标记） | 8100 一次性 JSON 选注判定（批式替身） | 8405 在 delta 流中拦截 ⟦annotate⟧ 标记请求 |
 | 8404 多语音色（§10.5 件 1） | 译文轨纯文本；帧的 `audio` 字段 fixture（null） | 8404 lang/voice 参数（多语音色/同说话人跨语保音色） |
@@ -133,16 +133,15 @@ demo 在念书课录音上实演设计正典的全部能力（主人 12-18 范�
 页面展示读归档 JSON，零依赖）。
 
 ```bash
-# 管道（三个录音全跑；结果登记进 results/）。演示期 ASR 走 8407 侧车
-#（GPU1；GPU0 余量紧时 8403 重载失败，8403 不重启不挪位），宽裕后
-# 改回 --asr http://127.0.0.1:8403。
+# 管道（三个录音全跑；结果登记进 results/）。ASR 缺省 8403 生产侧车；
+# 若 8403 被挤在 GPU0 重载失败，起 8407 侧车（asr_sidecar_start.sh，
+# 钉 GPU1）后加 --asr http://127.0.0.1:8407。
 cd /mnt/data/services/dual3090-stack
 /mnt/data/services/narrative-stack-voice/.venv/bin/python \
-  voice-demo/pipeline.py --asr http://127.0.0.1:8407
+  voice-demo/pipeline.py
 # 或只跑念书课： --only guoyu-lesson22
 
-# 演示页常跑服务（一条命令起，8406 占用则打印占用方，顺延自定；
-# VOICE_DEMO_ASR 缺省 8407 侧车）
+# 演示页常跑服务（一条命令起，8406 占用则打印占用方，顺延自定）
 bash voice-demo/scripts/demo_start.sh    # 首次起服缺归档时自动补跑管道
 bash voice-demo/scripts/demo_status.sh
 bash voice-demo/scripts/demo_stop.sh

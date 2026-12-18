@@ -331,23 +331,36 @@ def _fmt_vtt_time(s: float) -> str:
     return f"{h:02d}:{m:02d}:{sec:06.3f}"
 
 
-def build_timeline(final_text: str, partials: list, total_ms: float) -> list[dict]:
+def build_timeline(asr_text: str, postedit_text: str, partials: list,
+                   total_ms: float, audio_dur: float) -> list[dict]:
     """以部分结果的累计文本对齐出各段的近似时间窗。
 
     8403 的部分结果帧不带时间戳（§2.1 埋点未上线），此处以帧到达时刻
-    作近似轴：某段文字首次出现在某个累计文本里，该段即自此进入字幕。
-    轴是近似的，页面标注「近似时间轴」如实说明。
+    作近似轴。对齐探针用 ASR 侧段文本（部分结果累计文本是 ASR 口径，
+    后编辑改过的段在 ASR 累计文本里找不到）；帧展示文本用后编辑侧
+    同序号段（两侧段数不齐时回退 ASR 段）。轴是近似的，页面标注
+    「近似时间轴」如实说明。
     """
-    segs = split_segments(final_text)
-    for seg in segs:
-        seg["start"] = None
-        seg["end"] = None
+    asr_segs = split_segments(asr_text)
+    post_segs = split_segments(postedit_text)
+    segs = []
+    for i in range(max(len(asr_segs), len(post_segs))):
+        a = asr_segs[i] if i < len(asr_segs) else None
+        p = post_segs[i] if i < len(post_segs) else None
+        segs.append({
+            "asr_raw": a["raw"] if a else "",
+            "asr_norm": a["norm"] if a else "",
+            "raw": p["raw"] if p else (a["raw"] if a else ""),
+            "norm": p["norm"] if p else (a["norm"] if a else ""),
+            "start": None, "end": None,
+        })
     for kind, data, arrived in partials:
         cum = _norm(data.get("text") or "")
         for seg in segs:
-            if seg["start"] is not None or len(seg["norm"]) < 2:
+            if seg["start"] is not None:
                 continue
-            if seg["norm"][:4] in cum:
+            probe = seg["asr_norm"][:4] or seg["norm"][:4]
+            if len(probe) >= 2 and probe in cum:
                 seg["start"] = arrived
     # 单调化：出现顺序以文本序为准——某段首次出现时刻不得早于
     # 前段（累计文本里短段/高频字串会迟到，按文本序拉回）
@@ -371,6 +384,20 @@ def build_timeline(final_text: str, partials: list, total_ms: float) -> list[dic
         else:
             seg["end"] = min(seg["start"] + 4.0,
                              max(total_ms / 1000, seg["start"] + 4.0))
+    # 轴线性校位到音频时长：部分结果按顺序累计处理音频，到达时刻
+    # ∝ 音频位置；ASR 快于实时时轴短于音频、慢于实时时轴长于音频，
+    # 等比校位后帧落在音频范围内（页面标注「近似时间轴」如实说明）
+    last = 0.0
+    for seg in segs:
+        if seg["end"] and seg["end"] > last:
+            last = seg["end"]
+    if last > 0 and audio_dur > 0:
+        scale = audio_dur / last
+        for seg in segs:
+            if seg["start"] is not None:
+                seg["start"] = round(seg["start"] * scale, 3)
+            if seg["end"] is not None:
+                seg["end"] = round(seg["end"] * scale, 3)
     return segs
 
 
@@ -538,8 +565,9 @@ def match_registry(reg: dict, asr_text: str, postedit_text: str,
 
 
 def _parse_dual_output(raw: str) -> tuple[str, str]:
-    """双出 JSON 解析（容错：剥代码围栏；解不开则全文作后编辑、
-    译文空——不编造）。"""
+    """双出 JSON 解析（容错：剥代码围栏；解不开时先抢救 postedit 字段
+    开头段——模型尾段退化为重复逗号/截断时纠正后原文仍可用；再退为
+    全文作后编辑、译文空——不编造）。"""
     s = raw.strip()
     if s.startswith("```"):
         s = re.sub(r"^```\w*\n|\n```$", "", s)
@@ -548,7 +576,13 @@ def _parse_dual_output(raw: str) -> tuple[str, str]:
         return (str(obj.get("postedit") or "").strip(),
                 str(obj.get("translation") or "").strip())
     except Exception:
-        return raw.strip(), ""
+        pass
+    m = re.search(r'"postedit"\s*:\s*"([^"]*)"', s)
+    if m and len(m.group(1).strip()) > 20:
+        print(f"[postedit] 双出 JSON 破损，抢救 postedit 字段开头段 "
+              f"({len(m.group(1))} 字)，译文缺失", file=sys.stderr)
+        return m.group(1).strip(), ""
+    return raw.strip(), ""
 
 
 def _slow_gate_select(llm_base: str, model: str, text: str,
@@ -589,6 +623,8 @@ def run_recording(rec: dict, data_dir: Path, asr_base: str, llm_base: str,
     wav_path = data_dir / rec["wav"]
     wav_bytes = wav_path.read_bytes()
     audio_b64 = base64.b64encode(wav_bytes).decode()
+    # 16k 单声道 16bit 的帧时长（时间轴校位用）
+    wav_dur_s = max(0.0, (len(wav_bytes) - 44) / 32000.0)
     timings = {}
 
     # 1) 8403 批式转写（ASR 原文）
@@ -635,10 +671,12 @@ def run_recording(rec: dict, data_dir: Path, asr_base: str, llm_base: str,
     v = verify(asr_text, postedit_text)
     timings["verify_ms"] = round((time.perf_counter() - t0) * 1000, 1)
 
-    # 多轨帧（契约 11.3 公共字段）：源文/译文/音标当代/历史选注
-    final_text = postedit_text or asr_text
-    timeline = build_timeline(final_text, partials,
-                              timings.get("asr_stream_ms") or 0)
+    # 多轨帧（契约 11.3 公共字段）：源文/译文/音标当代/历史选注。
+    # 时间轴对齐探针用 ASR 侧段文本（部分结果是 ASR 口径），帧展示
+    # 文本用后编辑侧同序号段
+    timeline = build_timeline(asr_text, postedit_text, partials,
+                              timings.get("asr_stream_ms") or 0,
+                              wav_dur_s)
     hits = match_registry(registry, asr_text, postedit_text, rec["id"])
     # 选注双闸（§9.2.1）：快闸候选＝词表字命中后编辑全文
     phonology = None

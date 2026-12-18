@@ -33,10 +33,10 @@ fi
 
 PYTHON=${PYTHON:-python3}
 DATA=${DATA:-/mnt/data/services/narrative-stack-voice/testdata}
-# 演示期 ASR 位：8407 侧车（与 8403 同形同模型，钉 GPU1——演示期
-# 8403 被 8100 的 21GB 池挤在 GPU0 余量不足，重载失败；8403 不重启
-# 不挪位，生产真源仍是 8403）。8403 显存宽裕时可改回 8403。
-VOICE_DEMO_ASR=${VOICE_DEMO_ASR:-http://127.0.0.1:8407}
+# 演示期 ASR 位：缺省 8403 生产侧车。若 8403 被挤在 GPU0 重载失败，
+# 起 8407 侧车（asr_sidecar_start.sh，钉 GPU1）并设
+# VOICE_DEMO_ASR=http://127.0.0.1:8407（README 接入点清单）。
+VOICE_DEMO_ASR=${VOICE_DEMO_ASR:-http://127.0.0.1:8403}
 nohup env VOICE_DEMO_DATA="$DATA" VOICE_DEMO_ASR="$VOICE_DEMO_ASR" \
   "$PYTHON" server.py --port "$PORT" \
   >> "$LOG" 2>&1 &
